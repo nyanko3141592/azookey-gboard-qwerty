@@ -4128,89 +4128,6 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "・"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "・"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "、"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "、"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 22,
-          "y": 4,
-          "width": 2,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "。"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "。"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 24,
-          "y": 4,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
               "text": "空白"
             },
             "color": "special"
@@ -4258,9 +4175,69 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 27,
+          "x": 22,
           "y": 4,
-          "width": 3,
+          "width": 2,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "、"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "、"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 24,
+          "y": 4,
+          "width": 2,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "。"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "。"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 26,
+          "y": 4,
+          "width": 4,
           "height": 1
         },
         "key_type": "system",

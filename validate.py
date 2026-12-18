@@ -409,17 +409,21 @@ for ident, t in itabs.items():
     # bottom row shape + thumb zones + custom spaces + ?123 target
     bot = keys_by_row(t, 4)
     bot_spec = [(k["specifier"]["x"], k["specifier"]["width"]) for k in bot]
-    check("ipad_bottom_layout_"+ident, bot_spec==[(0,4),(4,4),(8,8),(16,6),(22,2),(24,3),(27,3)], "got=%s" % bot_spec)
+    check("ipad_bottom_layout_"+ident, bot_spec==[(0,4),(4,4),(8,8),(16,6),(22,2),(24,2),(26,4)], "got=%s" % bot_spec)
     def span(k):
         s = k["specifier"]; return s["x"], s["x"]+s["width"]
     # left-side order is the user's explicit ordering (2026-12-19
     # 00:41 / 00:43 / 00:46): ?123 at the bottom-left, then the
     # language switch -- both fill the left thumb zone (x=0..8) --
-    # then the wide left space (x=8..16); the right thumb zone
-    # (x=22..30) still fully holds 。/. , spaceR, enter.
-    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and span(bot[2])==(8,16) and span(bot[3])[0]>=8 and span(bot[3])[1]<=22 and all(span(k)[0]>=22 and span(k)[1]<=30 for k in (bot[4], bot[5], bot[6]))
+    # then the space, split at x=16 (2026-12-19 00:56: the split
+    # sits at the same position as the former bottom centre
+    # symbol key, whose span x=16..22 spaceR now takes); the
+    # right thumb zone (x=22..30) fully holds 、/, , 。/. and
+    # enter, so from the right edge the order reads enter /
+    # 。/. / 、/, / space.
+    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and span(bot[2])==(8,16) and span(bot[3])==(16,22) and all(span(k)[0]>=22 and span(k)[1]<=30 for k in (bot[4], bot[5], bot[6]))
     check("ipad_thumb_zones_"+ident, zones_ok, "spans=%s" % [span(k) for k in bot])
-    sp_l, sp_r = bot[2], bot[5]
+    sp_l, sp_r = bot[2], bot[3]
     va_l, va_r = var_actions(sp_l), var_actions(sp_r)
     lp_l = sp_l["key"].get("longpress_actions",{}).get("start",[])
     lp_r = sp_r["key"].get("longpress_actions",{}).get("start",[])
@@ -430,8 +434,8 @@ for ident, t in itabs.items():
     mt = [(a.get("tab_type"), a.get("identifier")) for k in keys if k["key_type"]=="custom" for a in k["key"].get("press_actions",[]) if a.get("type")=="move_tab"]
     other = "flick_qwerty_ipad_en" if kind=="jp" else "flick_qwerty_ipad_jp"
     check("ipad_move_tabs_"+ident, ("system","flick_numbersymbols") in mt and ("custom", other) in mt and all(x[1]!=None and "sym" not in x[1] for x in mt if x[0]=="custom"), "move_tabs=%s" % mt)
-    centre, mid = bot[3], bot[4]
-    check("ipad_centre_keys_"+ident, press(centre)==("・" if kind=="jp" else "/") and flicks(centre)=={"left": ("、" if kind=="jp" else ",")} and press(mid)==("。" if kind=="jp" else ".") and not mid["key"].get("variations"), "centre=%s flicks=%s mid=%s" % (press(centre), flicks(centre), press(mid)))
+    comma, mid = bot[4], bot[5]
+    check("ipad_bottom_punct_keys_"+ident, press(comma)==("、" if kind=="jp" else ",") and not comma["key"].get("variations") and press(mid)==("。" if kind=="jp" else ".") and not mid["key"].get("variations"), "comma=%s mid=%s" % (press(comma), press(mid)))
     # edge keys: no outward flick (space halves excepted by design)
     ok, det = True, ""
     for k in keys:
@@ -456,12 +460,15 @@ def digit_pos(t):
     return {press(k): (k["specifier"]["x"], k["specifier"]["width"]) for k in t["interface"]["keys"] if press(k) and press(k) in "1234567890"}
 check("ipad_digit_positions_jp_en", digit_pos(i_jp)==digit_pos(i_en), "%s vs %s" % (digit_pos(i_jp), digit_pos(i_en)))
 # JP extras: choon at A-row end (right flick stripped as an edge key);
-# bottom punctuation rides on the centre key's left flick since
-# 2026-12-19 00:46 (the standalone bottom punctuation key is gone)
+# bottom 、 is a standalone tap-only key at x=22 since 2026-12-19
+# 00:56 (it rode on the centre key's left flick only in the
+# 00:46 layout; the bottom centre symbol key itself is gone)
 choon = [k for k in i_jp["interface"]["keys"] if press(k)=="ー" and k["specifier"]["y"]==2]
 check("ipad_jp_choon", len(choon)==1 and (choon[0]["specifier"]["x"], choon[0]["specifier"]["y"], choon[0]["specifier"]["width"])==(28,2,2) and flicks(choon[0])=={"left":"、","top":"。","bottom":"？"}, "choon=%s" % [(k["specifier"], flicks(k)) for k in choon])
-ctr = [k for k in i_jp["interface"]["keys"] if press(k)=="・" and k["specifier"]["y"]==4]
-check("ipad_jp_bottom_punct", len(ctr)==1 and flicks(ctr[0])=={"left":"、"}, "centre=%s" % [(k["specifier"], flicks(k)) for k in ctr])
+ten = [k for k in i_jp["interface"]["keys"] if press(k)=="、" and k["specifier"]["y"]==4]
+check("ipad_jp_bottom_punct", len(ten)==1 and (ten[0]["specifier"]["x"], ten[0]["specifier"]["width"])==(22,2) and not ten[0]["key"].get("variations") and not [k for k in i_jp["interface"]["keys"] if press(k)=="・" and k["specifier"]["y"]==4], "ten=%s" % [(k["specifier"], flicks(k)) for k in ten])
+cen = [k for k in i_en["interface"]["keys"] if press(k)=="," and k["specifier"]["y"]==4]
+check("ipad_en_bottom_punct", len(cen)==1 and (cen[0]["specifier"]["x"], cen[0]["specifier"]["width"])==(22,2) and not cen[0]["key"].get("variations") and not [k for k in i_en["interface"]["keys"] if press(k)=="/" and k["specifier"]["y"]==4], "comma=%s" % [(k["specifier"], flicks(k)) for k in cen])
 apos = [k for k in i_en["interface"]["keys"] if press(k)=="'"]
 check("ipad_en_apostrophe", len(apos)==1 and (apos[0]["specifier"]["x"], apos[0]["specifier"]["y"])==(28,2), "apos=%d" % len(apos))
 for ident, t in itabs.items():
