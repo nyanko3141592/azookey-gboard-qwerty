@@ -344,13 +344,13 @@ for ident, t in itabs.items():
     widths = {p: [k for k in keys if press(k)==p][0]["specifier"]["width"] for p in "abcdefghijklmnopqrstuvwxyz" if any(press(k)==p for k in keys)}
     check("ipad_letter_widths_"+ident, all(w==(4 if (kind=="jp" and p=="w") else 2) for p, w in widths.items()), "widths=%s" % widths)
     # design condition (user, 2026-12-18 21:30, amended 21:39, order
-    # corrected 21:46): the middle third x=10..20 holds NO alphabet
-    # keys EXCEPT the redundancy duplicates of the innermost columns
-    # -- the opposite hand's column at x=10 and the own hand's column
-    # at x=18 (w2, assignment-identical copies of the originals;
-    # identity is checked separately below), with the symbol key
-    # between them at x=13. Any other alphabet key must lie
-    # completely inside a side cluster.
+    # corrected 21:46, symbol column doubled 22:06): the middle third
+    # x=10..20 holds NO alphabet keys EXCEPT the redundancy duplicates
+    # of the innermost columns -- the opposite hand's column at x=10
+    # and the own hand's column at x=18 (w2, assignment-identical
+    # copies of the originals; identity is checked separately below),
+    # with the two symbol keys between them at x=12 and x=15. Any
+    # other alphabet key must lie completely inside a side cluster.
     DUPCENTER = {1: {10: "y", 18: "t"}, 2: {10: "h", 18: "g"}, 3: {10: "n", 18: "b"}}
     def _center_ok(k, p):
         s = k["specifier"]
@@ -372,10 +372,10 @@ for ident, t in itabs.items():
             if dup is None or orig is None: dupok=False; dupdet="missing %s row%d" % (ch, y); continue
             if dup["key"] != orig["key"]: dupok=False; dupdet="assignment differs %s row%d" % (ch, y)
     check("ipad_center_duplicates_match_"+ident, dupok, dupdet or "centre duplicates identical to originals")
-    # centre symbol key: ONE w4 symbol key per letter row at x=13
-    # (BETWEEN the redundancy duplicate columns at x=10 and x=18,
-    # with 1-unit gaps), carrying a low-frequency symbol only; the
-    # check below uses the first SYMZONE entry of each row
+    # centre symbol keys: TWO w3 symbol keys per letter row at x=12
+    # and x=15 (BETWEEN the redundancy duplicate columns at x=10 and
+    # x=18, no gaps), carrying low-frequency symbols only; the check
+    # below uses both SYMZONE entries of each row
     SYMZONE = {"jp": {1: [("〜", {"left":"「","top":"…","right":"」","bottom":"～"}), ("・", {"left":"／","top":"＼","right":"｜","bottom":"："})],
                       2: [("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"}), ("※", {"left":"＊","top":"＃","right":"＆","bottom":"＠"})],
                       3: [("＋", {"left":"－","top":"×","right":"÷","bottom":"＝"}), ("％", {"left":"‰","top":"°","right":"＄","bottom":"￥"})]},
@@ -385,15 +385,15 @@ for ident, t in itabs.items():
     symzone = {}
     symok = True
     for y in (1, 2, 3):
-        kk = [k for k in keys_by_row(t, y) if 10 <= k["specifier"]["x"] and k["specifier"]["x"]+k["specifier"]["width"] <= 20 and k["key"]["design"].get("color")=="special"]
-        want = [SYMZONE[kind][y][0]]
+        kk = sorted([k for k in keys_by_row(t, y) if 10 <= k["specifier"]["x"] and k["specifier"]["x"]+k["specifier"]["width"] <= 20 and k["key"]["design"].get("color")=="special"], key=lambda k: k["specifier"]["x"])
+        want = SYMZONE[kind][y]
         got = [(k["specifier"]["x"], k["specifier"]["width"], press(k), flicks(k)) for k in kk]
         symzone[y] = got
-        if len(kk) != 1:
+        if len(kk) != 2:
             symok = False; continue
-        for k0, (want_tap, want_flicks), want_x in zip(kk, want, (13,)):
+        for k0, (want_tap, want_flicks), want_x in zip(kk, want, (12, 15)):
             lp = [a.get("text") for a in k0["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
-            if k0["specifier"]["x"] != want_x or k0["specifier"]["width"] != 4 or press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
+            if k0["specifier"]["x"] != want_x or k0["specifier"]["width"] != 3 or press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
                 symok = False
     check("ipad_symbol_zone_"+ident, symok, "symzone=%s" % symzone)
     # bottom row shape + thumb zones + hybrid space + ?123 target
