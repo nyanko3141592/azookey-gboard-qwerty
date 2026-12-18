@@ -82,13 +82,20 @@ for ident, t in main_tabs.items():
     want_sym1 = "gboard_qwerty_jp_sym1" if ident.endswith("_jp") else "gboard_qwerty_en_sym1"
     check("has_123_v2_"+ident, want_sym1 in mt and "flick_numbersymbols" not in mt and "qwerty_numbers1" not in mt, "move_tabs=%s" % mt)
     bot_spec = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(t, 4))
-    want_bot = [(0,3),(3,2),(5,3),(8,5),(13,3),(16,4)] if ident.endswith("_jp") else [(0,3),(3,2),(5,2),(7,5),(12,2),(14,3),(17,3)]
+    want_bot = [(0,2),(2,3),(5,3),(8,4),(12,1),(13,1),(14,2),(16,4)] if ident.endswith("_jp") else [(0,3),(3,2),(5,2),(7,5),(12,2),(14,3),(17,3)]
     check("bottom_row_layout_"+ident, bot_spec==want_bot, "got=%s" % bot_spec)
 
 # JP extras: choon key (y=3) + kutoten key (y=4)
 choon = [k for k in jp["interface"]["keys"] if press(k)=="ー"]
-ok = len(choon)==1 and choon[0]["specifier"]["y"]==3 and flicks(choon[0])=={"left":"、","top":"。","right":"！","bottom":"？"}
+ok = len(choon)==1 and choon[0]["specifier"]["y"]==2 and choon[0]["specifier"]["x"]==18 and flicks(choon[0])=={"left":"、","top":"。","right":"！","bottom":"？"}
 check("jp_choon_key", ok, "count=%d" % len(choon))
+# v2 JP base rows follow Gboard JP: A row starts at x=0, Z row shift/delete are w3
+arow = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(jp, 2))
+check("jp_v2_arow_layout", arow==[(0,2),(2,2),(4,2),(6,2),(8,2),(10,2),(12,2),(14,2),(16,2),(18,2)], "got=%s" % arow)
+zrow = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(jp, 3))
+check("jp_v2_zrow_layout", zrow==[(0,3),(3,2),(5,2),(7,2),(9,2),(11,2),(13,2),(15,2),(17,3)], "got=%s" % zrow)
+cursors = sorted(a.get("count") for k in jp["interface"]["keys"] for a in k["key"].get("press_actions", []) if a.get("type")=="move_cursor") if True else []
+check("jp_v2_cursor_keys", cursors==[-1, 1], "counts=%s" % cursors)
 kuto = [k for k in jp["interface"]["keys"] if press(k)=="、"]
 ok = len(kuto)==1 and kuto[0]["specifier"]["y"]==4 and flicks(kuto[0])=={"left":"。","top":"？","right":"！","bottom":"…"}
 check("jp_kutoten_key", ok, "count=%d" % len(kuto))
@@ -145,7 +152,16 @@ for ident, t in ctabs.items():
     want_sym1 = "gboard_copy_jp_sym1" if ident.endswith("_jp") else "gboard_copy_en_sym1"
     check("copy_has_123_"+ident, want_sym1 in mt and "flick_numbersymbols" not in mt, "move_tabs=%s" % mt)
 choon = [k for k in cjp["interface"]["keys"] if press(k)=="ー" and k["specifier"]["y"]==1 and k["specifier"]["x"]==18]
-check("copy_jp_choon_trailing", len(choon)==1, "count=%d" % len(choon))
+ok = len(choon)==1 and flicks(choon[0])=={"top":"-","bottom":"-"} and [a.get("text") for a in choon[0]["key"].get("longpress_actions",{}).get("start",[])]==["-"]
+check("copy_jp_choon_trailing", ok, "count=%d flicks=%s" % (len(choon), flicks(choon[0]) if choon else None))
+# copy JP bottom row = real Gboard JP order: ?123 / combined emoji-punct / EN / space / 。 / cursor / cursor / enter
+bot_spec = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(cjp, 3))
+check("copy_jp_bottom_layout", bot_spec==[(0,3),(3,2),(5,2),(7,4),(11,2),(13,2),(15,2),(17,3)], "got=%s" % bot_spec)
+ccur = sorted(a.get("count") for k in cjp["interface"]["keys"] for a in k["key"].get("press_actions", []) if a.get("type")=="move_cursor")
+check("copy_jp_cursor_keys", ccur==[-1, 1], "counts=%s" % ccur)
+comb = [k for k in keys_by_row(cjp, 3) if press(k)=="、"]
+lp = comb[0]["key"].get("longpress_actions",{}).get("start",[]) if comb else []
+check("copy_jp_combined_emoji_punct", len(comb)==1 and len(lp)==1 and lp[0].get("type")=="move_tab" and lp[0].get("identifier")=="emoji_tab", "lp=%s" % lp)
 bot_jp = [press(k) for k in keys_by_row(cjp, 3)]
 check("copy_jp_bottom_punct", "、" in bot_jp and "。" in bot_jp, "bottom=%s" % bot_jp)
 bot_en = [press(k) for k in keys_by_row(cen, 3)]
