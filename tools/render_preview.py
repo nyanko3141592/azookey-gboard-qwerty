@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render keyboard layout preview images from Custard JSON geometry.
 
-Reads the combined Custard JSON files (gboard-qwerty.json / gboard-copy.json),
+Reads the combined Custard JSON files (flick-qwerty.json / gboard-copy.json),
 draws each tab's key layout (main label in the center, flick assignments as
 small labels placed in the flick direction, long-press assignment in a corner)
 and writes PNG files to previews/<identifier>.png.
@@ -274,7 +274,7 @@ def main():
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = args.files or [
-        os.path.join(root, "gboard-qwerty.json"),
+        os.path.join(root, "flick-qwerty.json"),
         os.path.join(root, "gboard-copy.json"),
     ]
 

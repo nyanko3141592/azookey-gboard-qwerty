@@ -1,9 +1,9 @@
-# SPEC — azooKey Gboard風QWERTYカスタムタブ（v2＋完全コピー版）
+# SPEC — azooKey Gboard風QWERTYカスタムタブ（flick_qwerty＋完全コピー版）
 
 ## 版の構成
-- **v2（オリジナル進化版）**: `gboard-qwerty.json`（JP `gboard_qwerty_jp` / EN `gboard_qwerty_en`、display_name「Gboard JP v2」「Gboard EN v2」）。数字専用行＋記号フリック統合。記号面の専用タブ（`gboard_qwerty_jp_sym1/sym2`、`gboard_qwerty_en_sym1/sym2`）も含む計6タブ構成。
+- **flick_qwerty（オリジナル版）**: `flick-qwerty.json`（JP `flick_qwerty_jp` / EN `flick_qwerty_en`、display_name「Flick QWERTY JP」「Flick QWERTY EN」）。数字専用行＋記号フリック統合。記号面の専用タブ（`flick_qwerty_jp_sym1/sym2`、`flick_qwerty_en_sym1/sym2`）も含む計6タブ構成。
 - **完全コピー版**: `gboard-copy.json`（JP `gboard_copy_jp` / EN `gboard_copy_en`、display_name「Gboard Copy JP」「Gboard Copy EN」）。Gboardデフォルト状態の忠実再現。
-- 初期版（4行・最上段フリック数字のみ）から v2 へ改訂した際も identifier は不変（再読み込みで上書き可）。
+- 初期版（4行・最上段フリック数字のみ）から旧称 gboard-qwerty へ改訂した際は identifier は不変だった。2026-12-18 に flick_qwerty へ改名し、identifier も変更した（旧タブとは別タブとして追加される）。
 
 ## 調査結果（出典付き、2026-12-18確認）
 ### ローマ字入力の原則
@@ -19,7 +19,7 @@
 - 下段（10列換算）: 言語切替 1.4 / 動的切替 1.4 / スペース 4.4 / enter 2.8。3段目: 言語切替キー x=0 幅1.4、Z〜M は x=1.5 開始、delete x=8.6 幅1.4。
 - 組み込みは pc_style＋custard_version 1.2。本プロジェクトはフリックを効かせるため tenkey_style＋version 1.0 を維持する（意図的な差分）。
 ### Gboard長押し記号マップ（数字行あり／なし）
-- dCode「Android Keyboard Long Press」(https://www.dcode.fr/keyboard-android-long-press): 掲載表は**数字行あり**状態のマップで、同ページが「数字行がない場合は数字が最上段キーの長押しに移る」と明記。v2のマップはこの表を採用（W の x 表記は乗算記号 × として採用）。
+- dCode「Android Keyboard Long Press」(https://www.dcode.fr/keyboard-android-long-press): 掲載表は**数字行あり**状態のマップで、同ページが「数字行がない場合は数字が最上段キーの長押しに移る」と明記。flick_qwertyのマップはこの表を採用（W の x 表記は乗算記号 × として採用）。
 - 数字行なし状態の先頭記号マップはGoogle公式の一覧表が公開されていないため、Gboard解説記事群（techiseasy: "holding M gives ?" 等）と実機のヒント表示等の実例から復元した古典マップをコピー版に採用（下表）。
 
 ### Gboard日本語QWERTY実レイアウト（2026-12-18 追加調査、JP合わせ改修の基準）
@@ -36,22 +36,22 @@
 - この調査に基づく改修（2026-12-18）：
   - コピー版JP：ー キーのフリック句読点（、。！？）を廃止し単機能寄りに変更（フリック／長押し＝「-」。Gboardの単機能キーに対するCustard側の最接近代替で、ローマ字変換中は「-」も「ー」になる）。下段を実物の順序に再構成：?123幅3 ／ ☺・、複合キー幅2（タップ=、、長押し=絵文字タブへ move_tab）／ EN切替幅2（🌐の位置）／ スペース幅4 ／ 。幅2 ／ ◀幅2（move_cursor -1）／ ▶幅2（move_cursor +1）／ enter幅3。キー数は 36→37。
     - 代替である旨：あa1 の三状態サイクル（JP→EN→記号）は Custard の1キーでは再現できないため、?123（記号）と EN（言語）を実物の左→右順に分離した。スペースの「日本語」ラベルは system キー（next_candidate）のため変更不可。
-  - v2 JP：土台を実物に合わせた（A段を x=0 開始にし、ー キーをZ段からA段末尾 x=18 へ移動。Z段は shift／delete を幅3にしGboardの比率へ。下段を ?123／句読点フリックキー／タブ切替／スペース／◀／▶／絵文字／enter の順に再構成しカーソルキーを追加、キー数 45→47）。v2の指定済み要素（数字行・英字フリック記号・ー専用キー・下段の句読点フリックキー）は維持した。衝突・残差分は本節末尾と「v2 レイアウト」節に明記する。
+  - flick_qwerty JP：土台を実物に合わせた（A段を x=0 開始にし、ー キーをZ段からA段末尾 x=18 へ移動。Z段は shift／delete を幅3にしGboardの比率へ。下段を ?123／句読点フリックキー／タブ切替／スペース／◀／▶／絵文字／enter の順に再構成しカーソルキーを追加、キー数 45→47）。flick_qwertyの指定済み要素（数字行・英字フリック記号・ー専用キー・下段の句読点フリックキー）は維持した。衝突・残差分は本節末尾と「flick_qwerty レイアウト」節に明記する。
 
-## v2 レイアウト（grid_fit 20×5、tenkey_style、custard_version 1.0）
+## flick_qwerty レイアウト（grid_fit 20×5、tenkey_style、custard_version 1.0）
 - y=0 数字行: 1〜0 各幅2、タップのみ（フリック／長押しなし）
 - y=1: Q〜P 各幅2（記号フリック）
 - y=2 JP: A〜L 各幅2、x=0開始 ＋ **「ー」キー幅2（x=18、A段末尾＝Gboard JP実物の位置）**
-  - 「ー」キー: タップ＝ー、フリック 左=、 上=。 右=！ 下=？（azooKey組み込みの長押しバリエーション [。 、 ！ ？ ・] をフリックに読み替え。・は H のフリックに配置済み）。v2指定要素として維持（コピー版の単機能寄せとは異なる）
+  - 「ー」キー: タップ＝ー、フリック 左=、 上=。 右=！ 下=？（azooKey組み込みの長押しバリエーション [。 、 ！ ？ ・] をフリックに読み替え。・は H のフリックに配置済み）。flick_qwertyの指定要素として維持（コピー版の単機能寄せとは異なる）
 - y=2 EN: A〜L 各幅2、x=1開始（中央寄せ、従来通り）
 - y=3 JP: shift(upper_lower)幅3 / Z〜M 各幅2（x=3開始）/ delete幅3（Gboard JP実物の比率に合わせた）
 - y=3 EN: shift幅3 / Z〜M 各幅2（x=3開始）/ delete幅3（従来通り）
-- y=4 JP: **?123幅2（move_tab custom → `gboard_qwerty_jp_sym1`）** / **句読点キー幅3（タップ=、、左=。 上=？ 右=！ 下=…、Gboard 12キーの「、。?!」キー方式を QWERTY 下段に移植）** / 相手タブ切替幅3 / next_candidate幅4 / カーソル◀幅1（move_cursor -1）/ カーソル▶幅1（move_cursor +1）/ 絵文字幅2 / enter幅4（Gboard JP下段の左→右順に再構成。カーソルキーは実物より細い幅1＝グリッド整数幅の制約）
-- y=4 EN: 相手タブ切替幅3 / ?123幅2（move_tab custom → `gboard_qwerty_en_sym1`）/ 「,」幅2 / next_candidate幅5 / 「.」幅2 / 絵文字幅3 / enter幅3
-- ?123 キーは当初 v2 で廃止したが、後に**記号面専用タブとセットで復活**した（下記「v2 記号面」節）。記号入力はフリック統合と記号面の二経路併存が v2 の形。メインのキー数は JP 47キー／EN 45キー。
-- v2 JP で指定済み要素と衝突して残した差分（Gboard JP実物との差）：(1) 数字行（y=0）は実物デフォルトに無いが v2 の指定要素として維持。(2) 英字キーの記号フリックは実物の長押し記号の代替として維持（実物はフリック入力自体が無い）。(3) ー キーの句読点フリック（、。！？）は実物では単機能キーだが、v2 の指定要素として維持。(4) 下段の句読点フリックキーは実物の「☺＋、複合キー」とは別設計（タップ＝、＋4方向フリック）として維持し、絵文字は独立キーのまま（実物は複合キー）。(5) 下段のキー順は実物に寄せたが、タブ切替（🌐相当）は句読点キーの後ろに置いた（実物は ☺＋、 の後ろ＝句読点の後ろで実質同順）。
+- y=4 JP: **?123幅2（move_tab custom → `flick_qwerty_jp_sym1`）** / **句読点キー幅3（タップ=、、左=。 上=？ 右=！ 下=…、Gboard 12キーの「、。?!」キー方式を QWERTY 下段に移植）** / 相手タブ切替幅3 / next_candidate幅4 / カーソル◀幅1（move_cursor -1）/ カーソル▶幅1（move_cursor +1）/ 絵文字幅2 / enter幅4（Gboard JP下段の左→右順に再構成。カーソルキーは実物より細い幅1＝グリッド整数幅の制約）
+- y=4 EN: 相手タブ切替幅3 / ?123幅2（move_tab custom → `flick_qwerty_en_sym1`）/ 「,」幅2 / next_candidate幅5 / 「.」幅2 / 絵文字幅3 / enter幅3
+- ?123 キーは当初 flick_qwerty で廃止したが、後に**記号面専用タブとセットで復活**した（下記「flick_qwerty 記号面」節）。記号入力はフリック統合と記号面の二経路併存が flick_qwerty の形。メインのキー数は JP 47キー／EN 45キー。
+- flick_qwerty JP で指定済み要素と衝突して残した差分（Gboard JP実物との差）：(1) 数字行（y=0）は実物デフォルトに無いが flick_qwerty の指定要素として維持。(2) 英字キーの記号フリックは実物の長押し記号の代替として維持（実物はフリック入力自体が無い）。(3) ー キーの句読点フリック（、。！？）は実物では単機能キーだが、flick_qwerty の指定要素として維持。(4) 下段の句読点フリックキーは実物の「☺＋、複合キー」とは別設計（タップ＝、＋4方向フリック）として維持し、絵文字は独立キーのまま（実物は複合キー）。(5) 下段のキー順は実物に寄せたが、タブ切替（🌐相当）は句読点キーの後ろに置いた（実物は ☺＋、 の後ろ＝句読点の後ろで実質同順）。
 
-### v2 記号マップ（フリック上・下同一＋長押し start にも併記、ラベル sub 表示）
+### flick_qwerty 記号マップ（フリック上・下同一＋長押し start にも併記、ラベル sub 表示）
 EN（dCode表そのまま）: A=@ B=; C=\" D=$ E=÷ F=% G=^ H=& I=> J=* K=( L=) M=¿ N=¡ O=[ P=] Q=+ R== S=# T=/ U=< V=: W=× X=' Y=_ Z=-
 JP差し替え（10キーのみ。英字段の位置関係を大きく崩さない範囲で日本語頻用記号へ）:
 | キー | EN | JP | 理由 |
@@ -107,14 +107,14 @@ JP差し替え（10キーのみ。英字段の位置関係を大きく崩さな�
 - ファイル：combined `gboard-copy.json` は計6タブ（メイン2＋記号4）。個別版は従来2つ＋記号4つ（gboard-copy-jp-sym1.json 等）。
 
 
-## v2 記号面（専用タブ追加、2026-12-18）
+## flick_qwerty 記号面（専用タブ追加、2026-12-18）
 
-コピー版に続き、v2 にも ?123 キーと記号面専用タブを追加した。
+コピー版に続き、flick_qwerty にも ?123 キーと記号面専用タブを追加した。
 
-- 記号タブはコピー版の記号面（上記「コピー版 記号面」節）と**同一レイアウト・同一の記号並び・同一のJP/EN差**（grid_fit 20×4、tenkey_style、custard_version 1.0、各35キー、language "none"／input_style "direct"、JP sym1 の $→¥ 置換を含む）。コピー版の個別ファイルを土台に identifier／display_name／move_tab 遷移先を v2 セットへ読み替えて作成した。
-- identifier: `gboard_qwerty_jp_sym1` / `gboard_qwerty_jp_sym2` / `gboard_qwerty_en_sym1` / `gboard_qwerty_en_sym2`。display_name: 「Gboard JP v2 記号1」「Gboard JP v2 記号2」「Gboard EN v2 Sym1」「Gboard EN v2 Sym2」。
-- 遷移は v2 セット内で閉じる：メインの ?123 → 自言語 sym1、sym1 の =\< → 自言語 sym2、sym2 の ?123 → 自言語 sym1、両面の ABC → 自言語メイン（`gboard_qwerty_jp` / `gboard_qwerty_en`）。
-- ファイル：combined `gboard-qwerty.json` は計6タブ（メイン2＋記号4）。個別版は従来2つ＋記号4つ（gboard-qwerty-jp-sym1.json 等）。コピー版は変更なし。
+- 記号タブはコピー版の記号面（上記「コピー版 記号面」節）と**同一レイアウト・同一の記号並び・同一のJP/EN差**（grid_fit 20×4、tenkey_style、custard_version 1.0、各35キー、language "none"／input_style "direct"、JP sym1 の $→¥ 置換を含む）。コピー版の個別ファイルを土台に identifier／display_name／move_tab 遷移先を flick_qwerty セットへ読み替えて作成した。
+- identifier: `flick_qwerty_jp_sym1` / `flick_qwerty_jp_sym2` / `flick_qwerty_en_sym1` / `flick_qwerty_en_sym2`。display_name: 「Flick QWERTY JP 記号1」「Flick QWERTY JP 記号2」「Flick QWERTY EN Sym1」「Flick QWERTY EN Sym2」。
+- 遷移は flick_qwerty セット内で閉じる：メインの ?123 → 自言語 sym1、sym1 の =\< → 自言語 sym2、sym2 の ?123 → 自言語 sym1、両面の ABC → 自言語メイン（`flick_qwerty_jp` / `flick_qwerty_en`）。
+- ファイル：combined `flick-qwerty.json` は計6タブ（メイン2＋記号4）。個別版は従来2つ＋記号4つ（flick-qwerty-jp-sym1.json 等）。コピー版は変更なし。
 - フリック記号は従来どおり残してある。記号面はフリックで出しにくい記号（通貨・数学・括弧類）への到達経路として併存させる位置づけ。
 
 ## シフトキーの挙動（2026-12-18 調査、一次情報＝azooKey/azooKey の AzooKeyCore ソース）
@@ -122,7 +122,7 @@ JP差し替え（10キーのみ。英字段の位置関係を大きく崩さな�
 目標とする挙動：1回押し＝次の1文字だけ大文字、2回押し（ダブルタップ）＝Caps Lock固定、もう1回で解除（Gboard／iOS標準式）。
 
 ### 現行JSONの定義
-- v2（gboard_qwerty_jp／en）とコピー版メイン（gboard_copy_jp／en）の4タブとも、シフト位置のキーは system キー `upper_lower`（単体指定、variation なし）。
+- flick_qwerty（flick_qwerty_jp／en）とコピー版メイン（gboard_copy_jp／en）の4タブとも、シフト位置のキーは system キー `upper_lower`（単体指定、variation なし）。
 
 ### upper_lower の実挙動（tenkey_style の場合）
 - 根拠：AzooKeyCore `KeyboardViews/View/CustomKeyboard/CustomKeyboard.swift`。system `.upperLower` は key_style で分岐し、tenkey_style では `FlickAaKeyModel`、pc_style では `QwertyAaKeyModel` に割り当たる。本プロジェクトは全タブ tenkey_style なので FlickAaKeyModel が効く。
@@ -138,7 +138,7 @@ JP差し替え（10キーのみ。英字段の位置関係を大きく崩さな�
 - 組み込み QWERTY（`KeyboardViews/Custard/QwertyCustards.swift`、key_style は pc_style）は `.qwertyShift` を使用しており、組み込みでは Gboard 式が実現している。
 
 ### Custard JSON から qwerty_shift を使えない理由
-1. 公開 CustardKit 仕様（azooKey/CustardKit、custard_version 1.0〜1.2）の `CustardInterfaceSystemKey` に `qwerty_shift` が存在しない（change_keyboard／enter／upper_lower／next_candidate／flick 系のみ）。実測：gboard-qwerty-en.json の upper_lower を qwerty_shift に差し替えたテストファイルは custard-validate で DecodingError（invalid String value qwerty_shift）となり exit 1（現行ファイルは PASS）。
+1. 公開 CustardKit 仕様（azooKey/CustardKit、custard_version 1.0〜1.2）の `CustardInterfaceSystemKey` に `qwerty_shift` が存在しない（change_keyboard／enter／upper_lower／next_candidate／flick 系のみ）。実測：flick-qwerty-en.json の upper_lower を qwerty_shift に差し替えたテストファイルは custard-validate で DecodingError（invalid String value qwerty_shift）となり exit 1（現行ファイルは PASS）。
 2. アプリ内蔵版 CustardKit（AzooKeyCore の CustardKit.swift）には `qwertyShift` があるが、`CustardInterface.validate()`（Codable の init から呼ばれる）が QWERTY 系システムキー（qwerty_shift 等）を `key_style == pc_style` かつ grid_fit の場合にのみ許可し、それ以外は `qwertySystemKeyRequiresPCStyleGridFit` を throw する。本プロジェクトのタブはフリック variation を使うため tenkey_style が前提で、条件を満たせない。
 
 ### 代替案の検討（いずれも実装せず）

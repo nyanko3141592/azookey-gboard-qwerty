@@ -1,11 +1,11 @@
 [
   {
-    "identifier": "gboard_qwerty_jp",
+    "identifier": "flick_qwerty_jp",
     "language": "ja_JP",
     "input_style": "roman2kana",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard JP v2"
+      "display_name": "Flick QWERTY JP"
     },
     "interface": {
       "key_layout": {
@@ -2609,7 +2609,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp_sym1"
+                "identifier": "flick_qwerty_jp_sym1"
               }
             ],
             "longpress_actions": {
@@ -2760,7 +2760,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en"
+                "identifier": "flick_qwerty_en"
               }
             ],
             "longpress_actions": {
@@ -2891,12 +2891,12 @@
     }
   },
   {
-    "identifier": "gboard_qwerty_en",
+    "identifier": "flick_qwerty_en",
     "language": "en_US",
     "input_style": "direct",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard EN v2"
+      "display_name": "Flick QWERTY EN"
     },
     "interface": {
       "key_layout": {
@@ -5381,7 +5381,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp"
+                "identifier": "flick_qwerty_jp"
               }
             ],
             "longpress_actions": {
@@ -5412,7 +5412,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en_sym1"
+                "identifier": "flick_qwerty_en_sym1"
               }
             ],
             "longpress_actions": {
@@ -5543,12 +5543,12 @@
     }
   },
   {
-    "identifier": "gboard_qwerty_jp_sym1",
+    "identifier": "flick_qwerty_jp_sym1",
     "language": "none",
     "input_style": "direct",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard JP v2 記号1"
+      "display_name": "Flick QWERTY JP 記号1"
     },
     "interface": {
       "key_layout": {
@@ -6229,7 +6229,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp_sym2"
+                "identifier": "flick_qwerty_jp_sym2"
               }
             ],
             "longpress_actions": {
@@ -6550,7 +6550,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp"
+                "identifier": "flick_qwerty_jp"
               }
             ],
             "longpress_actions": {
@@ -6681,12 +6681,12 @@
     }
   },
   {
-    "identifier": "gboard_qwerty_jp_sym2",
+    "identifier": "flick_qwerty_jp_sym2",
     "language": "none",
     "input_style": "direct",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard JP v2 記号2"
+      "display_name": "Flick QWERTY JP 記号2"
     },
     "interface": {
       "key_layout": {
@@ -7317,7 +7317,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp_sym1"
+                "identifier": "flick_qwerty_jp_sym1"
               }
             ],
             "longpress_actions": {
@@ -7683,7 +7683,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_jp"
+                "identifier": "flick_qwerty_jp"
               }
             ],
             "longpress_actions": {
@@ -7814,12 +7814,12 @@
     }
   },
   {
-    "identifier": "gboard_qwerty_en_sym1",
+    "identifier": "flick_qwerty_en_sym1",
     "language": "none",
     "input_style": "direct",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard EN v2 Sym1"
+      "display_name": "Flick QWERTY EN Sym1"
     },
     "interface": {
       "key_layout": {
@@ -8450,7 +8450,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en_sym2"
+                "identifier": "flick_qwerty_en_sym2"
               }
             ],
             "longpress_actions": {
@@ -8771,7 +8771,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en"
+                "identifier": "flick_qwerty_en"
               }
             ],
             "longpress_actions": {
@@ -8902,12 +8902,12 @@
     }
   },
   {
-    "identifier": "gboard_qwerty_en_sym2",
+    "identifier": "flick_qwerty_en_sym2",
     "language": "none",
     "input_style": "direct",
     "metadata": {
       "custard_version": "1.0",
-      "display_name": "Gboard EN v2 Sym2"
+      "display_name": "Flick QWERTY EN Sym2"
     },
     "interface": {
       "key_layout": {
@@ -9538,7 +9538,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en_sym1"
+                "identifier": "flick_qwerty_en_sym1"
               }
             ],
             "longpress_actions": {
@@ -9904,7 +9904,7 @@
               {
                 "type": "move_tab",
                 "tab_type": "custom",
-                "identifier": "gboard_qwerty_en"
+                "identifier": "flick_qwerty_en"
               }
             ],
             "longpress_actions": {

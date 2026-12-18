@@ -1,10 +1,10 @@
 {
-  "identifier": "gboard_qwerty_en",
+  "identifier": "flick_qwerty_en",
   "language": "en_US",
   "input_style": "direct",
   "metadata": {
     "custard_version": "1.0",
-    "display_name": "Gboard EN v2"
+    "display_name": "Flick QWERTY EN"
   },
   "interface": {
     "key_layout": {
@@ -2489,7 +2489,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_jp"
+              "identifier": "flick_qwerty_jp"
             }
           ],
           "longpress_actions": {
@@ -2520,7 +2520,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_en_sym1"
+              "identifier": "flick_qwerty_en_sym1"
             }
           ],
           "longpress_actions": {

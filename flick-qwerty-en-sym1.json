@@ -1,10 +1,10 @@
 {
-  "identifier": "gboard_qwerty_en_sym2",
+  "identifier": "flick_qwerty_en_sym1",
   "language": "none",
   "input_style": "direct",
   "metadata": {
     "custard_version": "1.0",
-    "display_name": "Gboard EN v2 Sym2"
+    "display_name": "Flick QWERTY EN Sym1"
   },
   "interface": {
     "key_layout": {
@@ -27,14 +27,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "~"
+              "text": "1"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "~"
+              "text": "1"
             }
           ],
           "longpress_actions": {
@@ -57,14 +57,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "`"
+              "text": "2"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "`"
+              "text": "2"
             }
           ],
           "longpress_actions": {
@@ -87,14 +87,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "|"
+              "text": "3"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "|"
+              "text": "3"
             }
           ],
           "longpress_actions": {
@@ -117,14 +117,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "•"
+              "text": "4"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "•"
+              "text": "4"
             }
           ],
           "longpress_actions": {
@@ -147,14 +147,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "√"
+              "text": "5"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "√"
+              "text": "5"
             }
           ],
           "longpress_actions": {
@@ -177,14 +177,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "π"
+              "text": "6"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "π"
+              "text": "6"
             }
           ],
           "longpress_actions": {
@@ -207,14 +207,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "÷"
+              "text": "7"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "÷"
+              "text": "7"
             }
           ],
           "longpress_actions": {
@@ -237,14 +237,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "×"
+              "text": "8"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "×"
+              "text": "8"
             }
           ],
           "longpress_actions": {
@@ -267,14 +267,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "¶"
+              "text": "9"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "¶"
+              "text": "9"
             }
           ],
           "longpress_actions": {
@@ -297,14 +297,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "∆"
+              "text": "0"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "∆"
+              "text": "0"
             }
           ],
           "longpress_actions": {
@@ -327,14 +327,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "£"
+              "text": "@"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "£"
+              "text": "@"
             }
           ],
           "longpress_actions": {
@@ -357,14 +357,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "¢"
+              "text": "#"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "¢"
+              "text": "#"
             }
           ],
           "longpress_actions": {
@@ -387,14 +387,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "€"
+              "text": "$"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "€"
+              "text": "$"
             }
           ],
           "longpress_actions": {
@@ -417,14 +417,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "¥"
+              "text": "%"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "¥"
+              "text": "%"
             }
           ],
           "longpress_actions": {
@@ -447,14 +447,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "^"
+              "text": "&"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "^"
+              "text": "&"
             }
           ],
           "longpress_actions": {
@@ -477,14 +477,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "°"
+              "text": "-"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "°"
+              "text": "-"
             }
           ],
           "longpress_actions": {
@@ -507,14 +507,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "="
+              "text": "+"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "="
+              "text": "+"
             }
           ],
           "longpress_actions": {
@@ -537,14 +537,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "{"
+              "text": "("
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "{"
+              "text": "("
             }
           ],
           "longpress_actions": {
@@ -567,14 +567,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "}"
+              "text": ")"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "}"
+              "text": ")"
             }
           ],
           "longpress_actions": {
@@ -597,14 +597,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "\\"
+              "text": "_"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "\\"
+              "text": "_"
             }
           ],
           "longpress_actions": {
@@ -627,7 +627,7 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "?123"
+              "text": "=\\<"
             },
             "color": "special"
           },
@@ -635,7 +635,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_en_sym1"
+              "identifier": "flick_qwerty_en_sym2"
             }
           ],
           "longpress_actions": {
@@ -658,14 +658,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "%"
+              "text": "*"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "%"
+              "text": "*"
             }
           ],
           "longpress_actions": {
@@ -688,14 +688,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "©"
+              "text": "\""
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "©"
+              "text": "\""
             }
           ],
           "longpress_actions": {
@@ -718,14 +718,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "®"
+              "text": "'"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "®"
+              "text": "'"
             }
           ],
           "longpress_actions": {
@@ -748,14 +748,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "™"
+              "text": ":"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "™"
+              "text": ":"
             }
           ],
           "longpress_actions": {
@@ -778,14 +778,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "✓"
+              "text": ";"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "✓"
+              "text": ";"
             }
           ],
           "longpress_actions": {
@@ -808,66 +808,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "["
+              "text": "!"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "["
+              "text": "!"
             }
           ],
           "longpress_actions": {
             "start": [],
             "repeat": []
           },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "<"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "<"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "<"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "<"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
+          "variations": []
         }
       },
       {
@@ -883,14 +838,14 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "]"
+              "text": "?"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "]"
+              "text": "?"
             }
           ],
           "longpress_actions": {
@@ -905,13 +860,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ">"
+                    "text": "/"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ">"
+                    "text": "/"
                   }
                 ],
                 "longpress_actions": {
@@ -927,13 +882,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ">"
+                    "text": "/"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ">"
+                    "text": "/"
                   }
                 ],
                 "longpress_actions": {
@@ -1001,7 +956,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_en"
+              "identifier": "flick_qwerty_en"
             }
           ],
           "longpress_actions": {

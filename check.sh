@@ -17,7 +17,7 @@ if [ ! -x "$BIN" ]; then
   (cd tools/CustardValidator && swift build -c release) || rc=1
 fi
 if [ -x "$BIN" ]; then
-  "$BIN" gboard-qwerty.json gboard-qwerty-jp.json gboard-qwerty-en.json gboard-qwerty-jp-sym1.json gboard-qwerty-jp-sym2.json gboard-qwerty-en-sym1.json gboard-qwerty-en-sym2.json gboard-copy.json gboard-copy-jp.json gboard-copy-en.json gboard-copy-jp-sym1.json gboard-copy-jp-sym2.json gboard-copy-en-sym1.json gboard-copy-en-sym2.json || rc=1
+  "$BIN" flick-qwerty.json flick-qwerty-jp.json flick-qwerty-en.json flick-qwerty-jp-sym1.json flick-qwerty-jp-sym2.json flick-qwerty-en-sym1.json flick-qwerty-en-sym2.json gboard-copy.json gboard-copy-jp.json gboard-copy-en.json gboard-copy-jp-sym1.json gboard-copy-jp-sym2.json gboard-copy-en-sym1.json gboard-copy-en-sym2.json || rc=1
 else
   echo "FAIL: validator binary not found and build failed"
   rc=1

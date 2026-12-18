@@ -1,10 +1,10 @@
 {
-  "identifier": "gboard_qwerty_jp_sym1",
+  "identifier": "flick_qwerty_jp_sym1",
   "language": "none",
   "input_style": "direct",
   "metadata": {
     "custard_version": "1.0",
-    "display_name": "Gboard JP v2 記号1"
+    "display_name": "Flick QWERTY JP 記号1"
   },
   "interface": {
     "key_layout": {
@@ -685,7 +685,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_jp_sym2"
+              "identifier": "flick_qwerty_jp_sym2"
             }
           ],
           "longpress_actions": {
@@ -1006,7 +1006,7 @@
             {
               "type": "move_tab",
               "tab_type": "custom",
-              "identifier": "gboard_qwerty_jp"
+              "identifier": "flick_qwerty_jp"
             }
           ],
           "longpress_actions": {

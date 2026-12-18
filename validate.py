@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# v2 structural validation for azooKey Gboard-style QWERTY custard JSONs.
+# flick_qwerty structural validation for azooKey Gboard-style QWERTY custard JSONs.
 import json, os, sys
 base = os.path.dirname(os.path.abspath(__file__)) + "/"
 results = []
@@ -10,22 +10,22 @@ def check(name, ok, detail=""):
 EN_SYM = {'a':'@','b':';','c':'"','d':'$','e':'÷','f':'%','g':'^','h':'&','i':'>','j':'*','k':'(','l':')','m':'¿','n':'¡','o':'[','p':']','q':'+','r':'=','s':'#','t':'/','u':'<','v':':','w':'×','x':"'",'y':'_','z':'-'}
 JP_SYM = dict(EN_SYM)
 JP_SYM.update({'d':'¥','g':'〜','h':'・','k':'（','l':'）','c':'「','v':'」','b':'；','n':'！','m':'？'})
-SYMS = {"gboard_qwerty_jp": JP_SYM, "gboard_qwerty_en": EN_SYM}
+SYMS = {"flick_qwerty_jp": JP_SYM, "flick_qwerty_en": EN_SYM}
 
-combined = json.load(open(base+"gboard-qwerty.json"))
-jp = json.load(open(base+"gboard-qwerty-jp.json"))
-en = json.load(open(base+"gboard-qwerty-en.json"))
-v2s = {i: json.load(open(base+f)) for i, f in {
-    "gboard_qwerty_jp_sym1": "gboard-qwerty-jp-sym1.json",
-    "gboard_qwerty_jp_sym2": "gboard-qwerty-jp-sym2.json",
-    "gboard_qwerty_en_sym1": "gboard-qwerty-en-sym1.json",
-    "gboard_qwerty_en_sym2": "gboard-qwerty-en-sym2.json",
+combined = json.load(open(base+"flick-qwerty.json"))
+jp = json.load(open(base+"flick-qwerty-jp.json"))
+en = json.load(open(base+"flick-qwerty-en.json"))
+flick_tabs = {i: json.load(open(base+f)) for i, f in {
+    "flick_qwerty_jp_sym1": "flick-qwerty-jp-sym1.json",
+    "flick_qwerty_jp_sym2": "flick-qwerty-jp-sym2.json",
+    "flick_qwerty_en_sym1": "flick-qwerty-en-sym1.json",
+    "flick_qwerty_en_sym2": "flick-qwerty-en-sym2.json",
 }.items()}
-check("a_json_valid", True, "all 7 v2 files parsed")
+check("a_json_valid", True, "all 7 flick_qwerty files parsed")
 check("combined_is_list6", isinstance(combined, list) and len(combined)==6, "tabs=%s" % [t["identifier"] for t in combined])
 tabs = {t["identifier"]: t for t in combined}
-main_tabs = {i: tabs[i] for i in ("gboard_qwerty_jp", "gboard_qwerty_en") if i in tabs}
-exp = {"gboard_qwerty_jp": ("Gboard JP v2","ja_JP","roman2kana"), "gboard_qwerty_en": ("Gboard EN v2","en_US","direct")}
+main_tabs = {i: tabs[i] for i in ("flick_qwerty_jp", "flick_qwerty_en") if i in tabs}
+exp = {"flick_qwerty_jp": ("Flick QWERTY JP","ja_JP","roman2kana"), "flick_qwerty_en": ("Flick QWERTY EN","en_US","direct")}
 ok, det = True, []
 for ident,(dn,lang,style) in exp.items():
     t = tabs.get(ident)
@@ -33,7 +33,7 @@ for ident,(dn,lang,style) in exp.items():
     got = (t["metadata"]["display_name"], t["language"], t["input_style"])
     if got != (dn,lang,style): ok=False; det.append("%s got=%s" % (ident,got))
 check("b_tab_fields", ok, "; ".join(det) or "all match")
-check("combined_matches_individual", tabs == dict({"gboard_qwerty_jp": jp, "gboard_qwerty_en": en}, **v2s))
+check("combined_matches_individual", tabs == dict({"flick_qwerty_jp": jp, "flick_qwerty_en": en}, **flick_tabs))
 check("layout_20x5", all(t["interface"]["key_layout"]=={"type":"grid_fit","row_count":20,"column_count":5} for t in main_tabs.values()), str([t["interface"]["key_layout"] for t in main_tabs.values()]))
 check("key_style_tenkey", all(t["interface"]["key_style"]=="tenkey_style" for t in combined))
 check("e_custard_version", all(t["metadata"]["custard_version"]=="1.0" for t in combined))
@@ -79,8 +79,8 @@ for ident, t in main_tabs.items():
     check("letter_flick_symbols_"+ident, ok, det or "26 letters match SPEC map")
     # ?123 key revived: move_tab custom -> own sym1 (never the system numbersymbols tab)
     mt = [k["key"]["press_actions"][0].get("identifier") for k in keys if k["key_type"]=="custom" and k["key"]["press_actions"][0].get("type")=="move_tab"]
-    want_sym1 = "gboard_qwerty_jp_sym1" if ident.endswith("_jp") else "gboard_qwerty_en_sym1"
-    check("has_123_v2_"+ident, want_sym1 in mt and "flick_numbersymbols" not in mt and "qwerty_numbers1" not in mt, "move_tabs=%s" % mt)
+    want_sym1 = "flick_qwerty_jp_sym1" if ident.endswith("_jp") else "flick_qwerty_en_sym1"
+    check("has_123_flick_"+ident, want_sym1 in mt and "flick_numbersymbols" not in mt and "qwerty_numbers1" not in mt, "move_tabs=%s" % mt)
     bot_spec = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(t, 4))
     want_bot = [(0,2),(2,3),(5,3),(8,4),(12,1),(13,1),(14,2),(16,4)] if ident.endswith("_jp") else [(0,3),(3,2),(5,2),(7,5),(12,2),(14,3),(17,3)]
     check("bottom_row_layout_"+ident, bot_spec==want_bot, "got=%s" % bot_spec)
@@ -89,13 +89,13 @@ for ident, t in main_tabs.items():
 choon = [k for k in jp["interface"]["keys"] if press(k)=="ー"]
 ok = len(choon)==1 and choon[0]["specifier"]["y"]==2 and choon[0]["specifier"]["x"]==18 and flicks(choon[0])=={"left":"、","top":"。","right":"！","bottom":"？"}
 check("jp_choon_key", ok, "count=%d" % len(choon))
-# v2 JP base rows follow Gboard JP: A row starts at x=0, Z row shift/delete are w3
+# flick_qwerty JP base rows follow Gboard JP: A row starts at x=0, Z row shift/delete are w3
 arow = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(jp, 2))
-check("jp_v2_arow_layout", arow==[(0,2),(2,2),(4,2),(6,2),(8,2),(10,2),(12,2),(14,2),(16,2),(18,2)], "got=%s" % arow)
+check("jp_flick_arow_layout", arow==[(0,2),(2,2),(4,2),(6,2),(8,2),(10,2),(12,2),(14,2),(16,2),(18,2)], "got=%s" % arow)
 zrow = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in keys_by_row(jp, 3))
-check("jp_v2_zrow_layout", zrow==[(0,3),(3,2),(5,2),(7,2),(9,2),(11,2),(13,2),(15,2),(17,3)], "got=%s" % zrow)
+check("jp_flick_zrow_layout", zrow==[(0,3),(3,2),(5,2),(7,2),(9,2),(11,2),(13,2),(15,2),(17,3)], "got=%s" % zrow)
 cursors = sorted(a.get("count") for k in jp["interface"]["keys"] for a in k["key"].get("press_actions", []) if a.get("type")=="move_cursor") if True else []
-check("jp_v2_cursor_keys", cursors==[-1, 1], "counts=%s" % cursors)
+check("jp_flick_cursor_keys", cursors==[-1, 1], "counts=%s" % cursors)
 kuto = [k for k in jp["interface"]["keys"] if press(k)=="、"]
 ok = len(kuto)==1 and kuto[0]["specifier"]["y"]==4 and flicks(kuto[0])=={"left":"。","top":"？","right":"！","bottom":"…"}
 check("jp_kutoten_key", ok, "count=%d" % len(kuto))
@@ -233,15 +233,15 @@ for ident, t in sym_tabs.items():
         check("sym2_row2_"+ident, got2==SYM2_ROW2, "row2=%s" % got2)
         lb = [k for k in keys if press(k)=="["][0]; rb = [k for k in keys if press(k)=="]"][0]
         check("sym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
-# ---- v2: dedicated symbol tabs (sym1/sym2 per language, cloned from copy) ----
-V2_SYM_EXP = {
-    "gboard_qwerty_jp_sym1": "Gboard JP v2 記号1",
-    "gboard_qwerty_jp_sym2": "Gboard JP v2 記号2",
-    "gboard_qwerty_en_sym1": "Gboard EN v2 Sym1",
-    "gboard_qwerty_en_sym2": "Gboard EN v2 Sym2",
+# ---- flick_qwerty: dedicated symbol tabs (sym1/sym2 per language, cloned from copy) ----
+FLICK_SYM_EXP = {
+    "flick_qwerty_jp_sym1": "Flick QWERTY JP 記号1",
+    "flick_qwerty_jp_sym2": "Flick QWERTY JP 記号2",
+    "flick_qwerty_en_sym1": "Flick QWERTY EN Sym1",
+    "flick_qwerty_en_sym2": "Flick QWERTY EN Sym2",
 }
-check("v2sym_fields", all(t["language"]=="none" and t["input_style"]=="direct" and t["metadata"]["custard_version"]=="1.0" and t["metadata"]["display_name"]==V2_SYM_EXP[i] and t["interface"]["key_layout"]=={"type":"grid_fit","row_count":20,"column_count":4} and t["interface"]["key_style"]=="tenkey_style" for i, t in v2s.items()))
-for ident, t in v2s.items():
+check("flicksym_fields", all(t["language"]=="none" and t["input_style"]=="direct" and t["metadata"]["custard_version"]=="1.0" and t["metadata"]["display_name"]==FLICK_SYM_EXP[i] and t["interface"]["key_layout"]=={"type":"grid_fit","row_count":20,"column_count":4} and t["interface"]["key_style"]=="tenkey_style" for i, t in flick_tabs.items()))
+for ident, t in flick_tabs.items():
     kind = "jp" if "_jp_" in ident else "en"
     page = 1 if ident.endswith("sym1") else 2
     keys = t["interface"]["keys"]
@@ -251,36 +251,36 @@ for ident, t in v2s.items():
         if x<0 or y<0 or x+w>20 or y+h>4: ok=False; det="out of bounds %s" % ((x,y,w,h),); break
         for (x2,y2,w2,h2) in rects[i+1:]:
             if x < x2+w2 and x2 < x+w and y < y2+h2 and y2 < y+h: ok=False; det="overlap %s vs %s" % ((x,y,w,h),(x2,y2,w2,h2)); break
-    check("v2sym_geometry_"+ident, ok, det or "%d keys no overlap, within 20x4" % len(rects))
+    check("flicksym_geometry_"+ident, ok, det or "%d keys no overlap, within 20x4" % len(rects))
     mt = move_targets(t)
-    want_page = ("gboard_qwerty_%s_sym2" % kind) if page==1 else ("gboard_qwerty_%s_sym1" % kind)
+    want_page = ("flick_qwerty_%s_sym2" % kind) if page==1 else ("flick_qwerty_%s_sym1" % kind)
     want_label = "=\\<" if page==1 else "?123"
-    check("v2sym_page_switch_"+ident, mt.get(want_label)==want_page, "moves=%s" % mt)
-    check("v2sym_abc_return_"+ident, mt.get("ABC")=="gboard_qwerty_%s" % kind, "ABC->%s" % mt.get("ABC"))
+    check("flicksym_page_switch_"+ident, mt.get(want_label)==want_page, "moves=%s" % mt)
+    check("flicksym_abc_return_"+ident, mt.get("ABC")=="flick_qwerty_%s" % kind, "ABC->%s" % mt.get("ABC"))
     has_del = any(k["key_type"]=="custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type")=="delete" for k in keys)
     has_enter = any(k["key_type"]=="system" and k["key"].get("type")=="enter" for k in keys)
     has_space = any(k["key_type"]=="system" and k["key"].get("type")=="next_candidate" for k in keys)
-    check("v2sym_common_keys_"+ident, has_del and has_enter and has_space, "delete=%s enter=%s space=%s" % (has_del, has_enter, has_space))
+    check("flicksym_common_keys_"+ident, has_del and has_enter and has_space, "delete=%s enter=%s space=%s" % (has_del, has_enter, has_space))
     bot = [press(k) for k in keys_by_row(t, 3)]
     want_punct = ("、" in bot and "。" in bot) if kind=="jp" else ("," in bot and "." in bot)
-    check("v2sym_bottom_punct_"+ident, want_punct, "bottom=%s" % bot)
+    check("flicksym_bottom_punct_"+ident, want_punct, "bottom=%s" % bot)
     if page==1:
         got0 = [press(k) for k in keys_by_row(t, 0)]
-        check("v2sym1_digits_"+ident, got0==list("1234567890"), "row0=%s" % got0)
+        check("flicksym1_digits_"+ident, got0==list("1234567890"), "row0=%s" % got0)
         got1 = [press(k) for k in keys_by_row(t, 1)]
-        check("v2sym1_row1_"+ident, got1==(SYM1_ROW1_JP if kind=="jp" else SYM1_ROW1_EN), "row1=%s" % got1)
+        check("flicksym1_row1_"+ident, got1==(SYM1_ROW1_JP if kind=="jp" else SYM1_ROW1_EN), "row1=%s" % got1)
         got2 = [press(k) for k in keys_by_row(t, 2) if press(k)]
-        check("v2sym1_row2_"+ident, got2==SYM1_ROW2, "row2=%s" % got2)
+        check("flicksym1_row2_"+ident, got2==SYM1_ROW2, "row2=%s" % got2)
     else:
         got0 = [press(k) for k in keys_by_row(t, 0)]
-        check("v2sym2_row0_"+ident, got0==SYM2_ROW0, "row0=%s" % got0)
+        check("flicksym2_row0_"+ident, got0==SYM2_ROW0, "row0=%s" % got0)
         got1 = [press(k) for k in keys_by_row(t, 1)]
-        check("v2sym2_row1_"+ident, got1==SYM2_ROW1, "row1=%s" % got1)
+        check("flicksym2_row1_"+ident, got1==SYM2_ROW1, "row1=%s" % got1)
         got2 = [press(k) for k in keys_by_row(t, 2) if press(k)]
-        check("v2sym2_row2_"+ident, got2==SYM2_ROW2, "row2=%s" % got2)
+        check("flicksym2_row2_"+ident, got2==SYM2_ROW2, "row2=%s" % got2)
         lb = [k for k in keys if press(k)=="["][0]; rb = [k for k in keys if press(k)=="]"][0]
-        check("v2sym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
-for ident, t in v2s.items():
+        check("flicksym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
+for ident, t in flick_tabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
 for ident, t in sym_tabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
