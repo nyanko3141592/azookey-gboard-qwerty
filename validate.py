@@ -281,7 +281,7 @@ for ident, t in flick_tabs.items():
         lb = [k for k in keys if press(k)=="["][0]; rb = [k for k in keys if press(k)=="]"][0]
         check("flicksym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
 
-# ---- iPad version: flick_qwerty_ipad_jp / flick_qwerty_ipad_en (grid 24x5) ----
+# ---- iPad version: flick_qwerty_ipad_jp / flick_qwerty_ipad_en (grid 30x5) ----
 icomb = json.load(open(base+"flick-qwerty-ipad.json"))
 i_jp = json.load(open(base+"flick-qwerty-ipad-jp.json"))
 i_en = json.load(open(base+"flick-qwerty-ipad-en.json"))
@@ -296,7 +296,7 @@ for ident,(dn,lang,style) in iexp.items():
     got = (t["metadata"]["display_name"], t["language"], t["input_style"])
     if got != (dn,lang,style): ok=False; det.append("%s got=%s" % (ident,got))
 check("ipad_tab_fields", ok, "; ".join(det) or "all match")
-check("ipad_layout_24x5", all(t["interface"]["key_layout"]=={"type":"grid_fit","row_count":24,"column_count":5} for t in itabs.values()))
+check("ipad_layout_30x5", all(t["interface"]["key_layout"]=={"type":"grid_fit","row_count":30,"column_count":5} for t in itabs.values()))
 check("ipad_key_style_tenkey", all(t["interface"]["key_style"]=="tenkey_style" for t in itabs.values()))
 check("ipad_custard_version", all(t["metadata"]["custard_version"]=="1.0" for t in itabs.values()))
 IPAD_SYMS = {"flick_qwerty_ipad_jp": JP_SYM, "flick_qwerty_ipad_en": EN_SYM}
@@ -308,19 +308,20 @@ for ident, t in itabs.items():
     rects = [(k["specifier"]["x"],k["specifier"]["y"],k["specifier"]["width"],k["specifier"]["height"]) for k in keys]
     ok, det = True, ""
     for i,(x,y,w,h) in enumerate(rects):
-        if x<0 or y<0 or x+w>24 or y+h>5: ok=False; det="out of bounds %s" % ((x,y,w,h),); break
+        if x<0 or y<0 or x+w>30 or y+h>5: ok=False; det="out of bounds %s" % ((x,y,w,h),); break
         for (x2,y2,w2,h2) in rects[i+1:]:
             if x < x2+w2 and x2 < x+w and y < y2+h2 and y2 < y+h: ok=False; det="overlap %s vs %s" % ((x,y,w,h),(x2,y2,w2,h2)); break
-    check("ipad_geometry_"+ident, ok, det or "%d keys no overlap, within 24x5" % len(rects))
-    # number row: digits tap-only at fixed x; bracket pair key(s) between 5 and 6
+    check("ipad_geometry_"+ident, ok, det or "%d keys no overlap, within 30x5" % len(rects))
+    # number row: digits tap-only in the side clusters (1-5 left, 6-0
+    # right); bracket pair key(s) + one symbol key in the centre x=10..20
     row0 = keys_by_row(t, 0)
     dpos = {press(k): (k["specifier"]["x"], k["specifier"]["width"]) for k in row0 if press(k) and press(k) in "1234567890"}
-    check("ipad_digits_"+ident, dpos=={d: ((int(d)-1)*2 if d!="0" else 22, 2) if d in "12345" else (14+(int(d)-6)*2 if d!="0" else 22, 2) for d in "1234567890"} and all(not k["key"].get("variations") for k in row0 if press(k) in "1234567890"), "dpos=%s" % dpos)
+    check("ipad_digits_"+ident, dpos=={d: ((int(d)-1)*2, 2) if d in "12345" else ((20+(int(d)-6)*2) if d!="0" else 28, 2) for d in "1234567890"} and all(not k["key"].get("variations") for k in row0 if press(k) in "1234567890"), "dpos=%s" % dpos)
     pairs = [k for k in row0 if not (press(k) and press(k) in "1234567890")]
     if kind=="jp":
-        pok = len(pairs)==2 and press(pairs[0])=="「」" and flicks(pairs[0])=={"left":"「","right":"」"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,2) and press(pairs[1])=="（）" and flicks(pairs[1])=={"left":"（","right":"）"} and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(12,2)
+        pok = len(pairs)==3 and press(pairs[0])=="「」" and flicks(pairs[0])=={"left":"「","right":"」"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,3) and press(pairs[1])=="（）" and flicks(pairs[1])=={"left":"（","right":"）"} and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(13,3) and press(pairs[2])=="〜" and flicks(pairs[2])=={"left":"「","top":"…","right":"」","bottom":"～"} and (pairs[2]["specifier"]["x"],pairs[2]["specifier"]["width"])==(16,4)
     else:
-        pok = len(pairs)==1 and press(pairs[0])=="()" and flicks(pairs[0])=={"left":"(","right":")"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,4)
+        pok = len(pairs)==2 and press(pairs[0])=="()" and flicks(pairs[0])=={"left":"(","right":")"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,4) and press(pairs[1])=="~" and flicks(pairs[1])=={"left":"`","top":"^","right":"|","bottom":"\\"} and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(14,6)
     check("ipad_pair_keys_"+ident, pok, "pairs=%s" % [(press(k), k["specifier"]) for k in pairs])
     # letter flick symbols: same maps as flick_qwerty (JP has no Q key)
     sym = IPAD_SYMS[ident]; ok, det = True, ""
@@ -338,41 +339,44 @@ for ident, t in itabs.items():
         lp = [a.get("text") for a in k["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
         if lp!=[want]: ok=False; det+=" %s longpress=%s" % (ch,lp)
     check("ipad_letter_flick_symbols_"+ident, ok, det or "letters match flick_qwerty map (JP: Q merged into W)")
-    # wide keys are 1.5 keys (w3)
-    wides = {p: [k for k in keys if press(k)==p][0]["specifier"]["width"] for p in "tyghbn"}
-    check("ipad_wide_keys_"+ident, all(w==3 for w in wides.values()), "widths=%s" % wides)
-    # symbol column at x=11 on all three letter rows (T|Y, G|H, V|B).
-    # Contents are low-frequency symbols only (user principle
-    # 2026-12-18 21:02: the middle third x=8..16 is thumb-unreachable,
-    # so only low-frequency keys may sit there; the high-frequency
-    # punctuation taps that used to be here were removed and live
-    # solely on the thumb-zone keys of the bottom row).
-    SYMCOL = {"jp": {1: ("〜", {"left":"「","top":"…","right":"」","bottom":"～"}),
-                     2: ("・", {"left":"／","top":"＼","right":"｜","bottom":"："}),
-                     3: ("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"})},
-              "en": {1: ("~", {"left":"`","top":"^","right":"|","bottom":"\\"}),
-                     2: ("`", {"left":"'","top":"\"","right":"«","bottom":"»"}),
-                     3: ("|", {"left":"/","top":"\\","right":":","bottom":";"})}}
-    symcol = {}
+    # letter widths: no wide (1.5-key) keys remain -- every letter is
+    # w2 except the JP W (w4, Q merged into W)
+    widths = {p: [k for k in keys if press(k)==p][0]["specifier"]["width"] for p in "abcdefghijklmnopqrstuvwxyz" if any(press(k)==p for k in keys)}
+    check("ipad_letter_widths_"+ident, all(w==(4 if (kind=="jp" and p=="w") else 2) for p, w in widths.items()), "widths=%s" % widths)
+    # design condition (user, 2026-12-18 21:30): NO alphabet key in
+    # the middle third x=10..20 -- every letter key lies completely
+    # inside the left cluster (x+w<=10) or the right cluster (x>=20)
+    center_alpha = [(p, (k["specifier"]["x"], k["specifier"]["width"])) for k in keys for p in [press(k)] if p and len(p)==1 and p in "abcdefghijklmnopqrstuvwxyz" and not (k["specifier"]["x"]+k["specifier"]["width"]<=10 or k["specifier"]["x"]>=20)]
+    check("ipad_no_alphabet_in_center_third_"+ident, not center_alpha, "violations=%s" % center_alpha)
+    # symbol zone: two w5 symbol keys per letter row at x=10 and
+    # x=15, filling the centre with low-frequency symbols only
+    SYMZONE = {"jp": {1: [("〜", {"left":"「","top":"…","right":"」","bottom":"～"}), ("・", {"left":"／","top":"＼","right":"｜","bottom":"："})],
+                      2: [("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"}), ("※", {"left":"＊","top":"＃","right":"＆","bottom":"＠"})],
+                      3: [("＋", {"left":"－","top":"×","right":"÷","bottom":"＝"}), ("％", {"left":"‰","top":"°","right":"＄","bottom":"￥"})]},
+               "en": {1: [("~", {"left":"`","top":"^","right":"|","bottom":"\\"}), ("`", {"left":"'","top":"\"","right":"«","bottom":"»"})],
+                      2: [("|", {"left":"/","top":"\\","right":":","bottom":";"}), ("^", {"left":"<","top":">","right":"{","bottom":"}"})],
+                      3: [("<", {"left":"«","top":"(","right":"[","bottom":"{"}), (">", {"left":"»","top":")","right":"]","bottom":"}"})]}}
+    symzone = {}
     symok = True
     for y in (1, 2, 3):
-        kk = [k for k in keys_by_row(t, y) if k["specifier"]["x"]==11]
-        want_tap, want_flicks = SYMCOL[kind][y]
-        if not kk:
-            symok = False; symcol[y] = None; continue
-        k0 = kk[0]
-        lp = [a.get("text") for a in k0["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
-        symcol[y] = (press(k0), flicks(k0))
-        if press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
-            symok = False
-    check("ipad_symbol_column_"+ident, symok, "symcol=%s" % symcol)
+        kk = [k for k in keys_by_row(t, y) if 10 <= k["specifier"]["x"] and k["specifier"]["x"]+k["specifier"]["width"] <= 20 and k["key"]["design"].get("color")=="special"]
+        want = SYMZONE[kind][y]
+        got = [(k["specifier"]["x"], k["specifier"]["width"], press(k), flicks(k)) for k in kk]
+        symzone[y] = got
+        if len(kk) != 2:
+            symok = False; continue
+        for k0, (want_tap, want_flicks), want_x in zip(kk, want, (10, 15)):
+            lp = [a.get("text") for a in k0["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
+            if k0["specifier"]["x"] != want_x or k0["specifier"]["width"] != 5 or press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
+                symok = False
+    check("ipad_symbol_zone_"+ident, symok, "symzone=%s" % symzone)
     # bottom row shape + thumb zones + hybrid space + ?123 target
     bot = keys_by_row(t, 4)
     bot_spec = [(k["specifier"]["x"], k["specifier"]["width"]) for k in bot]
-    check("ipad_bottom_layout_"+ident, bot_spec==[(0,5),(5,3),(8,3),(11,3),(14,2),(16,2),(18,3),(21,3)], "got=%s" % bot_spec)
+    check("ipad_bottom_layout_"+ident, bot_spec==[(0,5),(5,3),(8,4),(12,4),(16,6),(22,2),(24,3),(27,3)], "got=%s" % bot_spec)
     def span(k):
         s = k["specifier"]; return s["x"], s["x"]+s["width"]
-    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and all(span(k)[0]>=16 and span(k)[1]<=24 for k in (bot[5], bot[6], bot[7])) and all(span(k)[0]>=8 and span(k)[1]<=16 for k in (bot[2], bot[3], bot[4]))
+    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and all(span(k)[0]>=22 and span(k)[1]<=30 for k in (bot[5], bot[6], bot[7])) and all(span(k)[0]>=8 and span(k)[1]<=22 for k in (bot[2], bot[3], bot[4]))
     check("ipad_thumb_zones_"+ident, zones_ok, "spans=%s" % [span(k) for k in bot])
     sp_l, sp_r = bot[0], bot[6]
     va = var_actions(sp_r)
@@ -390,7 +394,7 @@ for ident, t in itabs.items():
         s = k["specifier"]
         for v in k["key"].get("variations",[]):
             if s["x"]==0 and v.get("direction")=="left": ok=False; det="left flick at x=0 %s" % (s,)
-            if s["x"]+s["width"]==24 and v.get("direction")=="right": ok=False; det="right flick at x=24 %s" % (s,)
+            if s["x"]+s["width"]==30 and v.get("direction")=="right": ok=False; det="right flick at x=30 %s" % (s,)
     check("ipad_edge_flicks_"+ident, ok, det or "no outward flicks on edge keys")
 # JP/EN letter + digit positions identical except the Q/W area
 def letter_pos(t):
@@ -408,11 +412,11 @@ def digit_pos(t):
 check("ipad_digit_positions_jp_en", digit_pos(i_jp)==digit_pos(i_en), "%s vs %s" % (digit_pos(i_jp), digit_pos(i_en)))
 # JP extras: choon at A-row end (right flick stripped as an edge key), bottom punct flicks
 choon = [k for k in i_jp["interface"]["keys"] if press(k)=="ー" and k["specifier"]["y"]==2]
-check("ipad_jp_choon", len(choon)==1 and (choon[0]["specifier"]["x"], choon[0]["specifier"]["y"], choon[0]["specifier"]["width"])==(22,2,2) and flicks(choon[0])=={"left":"、","top":"。","bottom":"？"}, "choon=%s" % [(k["specifier"], flicks(k)) for k in choon])
+check("ipad_jp_choon", len(choon)==1 and (choon[0]["specifier"]["x"], choon[0]["specifier"]["y"], choon[0]["specifier"]["width"])==(28,2,2) and flicks(choon[0])=={"left":"、","top":"。","bottom":"？"}, "choon=%s" % [(k["specifier"], flicks(k)) for k in choon])
 kuto = [k for k in i_jp["interface"]["keys"] if press(k)=="、" and k["specifier"]["y"]==4]
 check("ipad_jp_bottom_punct", len(kuto)==1 and flicks(kuto[0])=={"left":"。","top":"？","right":"！","bottom":"…"}, "kuto=%s" % [flicks(k) for k in kuto])
 apos = [k for k in i_en["interface"]["keys"] if press(k)=="'"]
-check("ipad_en_apostrophe", len(apos)==1 and (apos[0]["specifier"]["x"], apos[0]["specifier"]["y"])==(22,2), "apos=%d" % len(apos))
+check("ipad_en_apostrophe", len(apos)==1 and (apos[0]["specifier"]["x"], apos[0]["specifier"]["y"])==(28,2), "apos=%d" % len(apos))
 for ident, t in itabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
 
