@@ -313,16 +313,26 @@ for ident, t in itabs.items():
             if x < x2+w2 and x2 < x+w and y < y2+h2 and y2 < y+h: ok=False; det="overlap %s vs %s" % ((x,y,w,h),(x2,y2,w2,h2)); break
     check("ipad_geometry_"+ident, ok, det or "%d keys no overlap, within 30x5" % len(rects))
     # number row: digits tap-only in the side clusters (1-5 left, 6-0
-    # right); bracket pair key(s) + one symbol key in the centre x=10..20
+    # right); centre x=10..20 is symmetric on both tabs (user,
+    # 2026-12-18 22:24 / 22:25): pair key (w3, x=10) / symbol key
+    # (w4, x=13) / pair key (w3, x=17). Pair tap = [input both
+    # brackets, move_cursor -1] so the cursor lands inside the pair;
+    # flicks are opening-only (left) / closing-only (right).
     row0 = keys_by_row(t, 0)
     dpos = {press(k): (k["specifier"]["x"], k["specifier"]["width"]) for k in row0 if press(k) and press(k) in "1234567890"}
-    check("ipad_digits_"+ident, dpos=={d: ((int(d)-1)*2, 2) if d in "12345" else ((20+(int(d)-6)*2) if d!="0" else 28, 2) for d in "1234567890"} and all(not k["key"].get("variations") for k in row0 if press(k) in "1234567890"), "dpos=%s" % dpos)
+    check("ipad_digits_"+ident, dpos=={d: ((int(d)-1)*2, 2) if d in "12345" else ((20+(int(d)-6)*2) if d!="0" else 28, 2) for d in "1234567890"} and all(not k["key"].get("variations") for k in row0 if press(k) and press(k) in "1234567890"), "dpos=%s" % dpos)
     pairs = [k for k in row0 if not (press(k) and press(k) in "1234567890")]
+    def pair_ok(k, pair_text, open_t, close_t, x, w):
+        want_actions = [{"type":"input","text":pair_text},{"type":"move_cursor","count":-1}]
+        return k["key"].get("press_actions")==want_actions and flicks(k)=={"left":open_t,"right":close_t} and (k["specifier"]["x"],k["specifier"]["width"])==(x,w)
     if kind=="jp":
-        pok = len(pairs)==3 and press(pairs[0])=="「」" and flicks(pairs[0])=={"left":"「","right":"」"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,3) and press(pairs[1])=="（）" and flicks(pairs[1])=={"left":"（","right":"）"} and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(13,3) and press(pairs[2])=="〜" and flicks(pairs[2])=={"left":"「","top":"…","right":"」","bottom":"～"} and (pairs[2]["specifier"]["x"],pairs[2]["specifier"]["width"])==(16,4)
+        want_lr = [("「」","「","」",10,3), ("（）","（","）",17,3)]
+        sym_tap, sym_flicks = "〜", {"left":"「","top":"…","right":"」","bottom":"～"}
     else:
-        pok = len(pairs)==2 and press(pairs[0])=="()" and flicks(pairs[0])=={"left":"(","right":")"} and (pairs[0]["specifier"]["x"],pairs[0]["specifier"]["width"])==(10,4) and press(pairs[1])=="~" and flicks(pairs[1])=={"left":"`","top":"^","right":"|","bottom":"\\"} and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(14,6)
-    check("ipad_pair_keys_"+ident, pok, "pairs=%s" % [(press(k), k["specifier"]) for k in pairs])
+        want_lr = [("[]","[","]",10,3), ("()","(",")",17,3)]
+        sym_tap, sym_flicks = "~", {"left":"`","top":"^","right":"|","bottom":"\\"}
+    pok = len(pairs)==3 and pair_ok(pairs[0], *want_lr[0]) and press(pairs[1])==sym_tap and flicks(pairs[1])==sym_flicks and (pairs[1]["specifier"]["x"],pairs[1]["specifier"]["width"])==(13,4) and pair_ok(pairs[2], *want_lr[1])
+    check("ipad_pair_keys_"+ident, pok, "pairs=%s" % [(press(k), k["key"].get("press_actions"), k["specifier"]) for k in pairs])
     # letter flick symbols: same maps as flick_qwerty (JP has no Q key)
     sym = IPAD_SYMS[ident]; ok, det = True, ""
     letters = {}
@@ -374,14 +384,14 @@ for ident, t in itabs.items():
     check("ipad_center_duplicates_match_"+ident, dupok, dupdet or "centre duplicates identical to originals")
     # centre symbol keys: TWO w3 symbol keys per letter row at x=12
     # and x=15 (BETWEEN the redundancy duplicate columns at x=10 and
-    # x=18, no gaps), carrying low-frequency symbols only; the check
+    # x=18, no gaps), carrying high-frequency symbols (taps revised 2026-12-18 22:21); the check
     # below uses both SYMZONE entries of each row
-    SYMZONE = {"jp": {1: [("〜", {"left":"「","top":"…","right":"」","bottom":"～"}), ("・", {"left":"／","top":"＼","right":"｜","bottom":"："})],
-                      2: [("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"}), ("※", {"left":"＊","top":"＃","right":"＆","bottom":"＠"})],
-                      3: [("＋", {"left":"－","top":"×","right":"÷","bottom":"＝"}), ("％", {"left":"‰","top":"°","right":"＄","bottom":"￥"})]},
-               "en": {1: [("~", {"left":"`","top":"^","right":"|","bottom":"\\"}), ("`", {"left":"'","top":"\"","right":"«","bottom":"»"})],
-                      2: [("|", {"left":"/","top":"\\","right":":","bottom":";"}), ("^", {"left":"<","top":">","right":"{","bottom":"}"})],
-                      3: [("<", {"left":"«","top":"(","right":"[","bottom":"{"}), (">", {"left":"»","top":")","right":"]","bottom":"}"})]}}
+    SYMZONE = {"jp": {1: [("！", {"left":"‼","top":"⁉","right":"？","bottom":"!"}), ("？", {"left":"！","top":"⁇","right":"⁈","bottom":"?"})],
+                      2: [("：", {"left":"；","top":"…","right":"‥","bottom":":"}), ("・", {"left":"／","top":"＼","right":"｜","bottom":"："})],
+                      3: [("〜", {"left":"～","top":"…","right":"‥","bottom":"ー"}), ("＆", {"left":"＊","top":"＃","right":"＠","bottom":"&"})]},
+               "en": {1: [("!", {"left":"¡","top":"‼","right":"?","bottom":"⁉"}), ("?", {"left":"!","top":"⁇","right":"¿","bottom":"⁈"})],
+                      2: [(":", {"left":";","top":"…","right":"·","bottom":"‥"}), (";", {"left":":","top":"·","right":"…","bottom":","})],
+                      3: [("&", {"left":"@","top":"#","right":"*","bottom":"§"}), ("*", {"left":"×","top":"†","right":"·","bottom":"°"})]}}
     symzone = {}
     symok = True
     for y in (1, 2, 3):

@@ -169,7 +169,7 @@
         "specifier": {
           "x": 10,
           "y": 0,
-          "width": 4,
+          "width": 3,
           "height": 1
         },
         "key_type": "custom",
@@ -177,14 +177,18 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "()"
+              "text": "[]"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "()"
+              "text": "[]"
+            },
+            {
+              "type": "move_cursor",
+              "count": -1
             }
           ],
           "longpress_actions": {
@@ -199,13 +203,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "("
+                    "text": "["
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "("
+                    "text": "["
                   }
                 ],
                 "longpress_actions": {
@@ -221,13 +225,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ")"
+                    "text": "]"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ")"
+                    "text": "]"
                   }
                 ],
                 "longpress_actions": {
@@ -242,9 +246,9 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 14,
+          "x": 13,
           "y": 0,
-          "width": 6,
+          "width": 4,
           "height": 1
         },
         "key_type": "custom",
@@ -352,6 +356,85 @@
                   {
                     "type": "input",
                     "text": "\\"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 17,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "()"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "()"
+            },
+            {
+              "type": "move_cursor",
+              "count": -1
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "("
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "("
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": ")"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": ")"
                   }
                 ],
                 "longpress_actions": {
@@ -1012,21 +1095,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "~"
+              "text": "!"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "~"
+              "text": "!"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": "^"
+                "text": "‼"
               }
             ],
             "repeat": []
@@ -1039,13 +1122,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "`"
+                    "text": "¡"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "`"
+                    "text": "¡"
                   }
                 ],
                 "longpress_actions": {
@@ -1061,13 +1144,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "^"
+                    "text": "‼"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "^"
+                    "text": "‼"
                   }
                 ],
                 "longpress_actions": {
@@ -1083,13 +1166,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "|"
+                    "text": "?"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "|"
+                    "text": "?"
                   }
                 ],
                 "longpress_actions": {
@@ -1105,13 +1188,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "\\"
+                    "text": "⁉"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "\\"
+                    "text": "⁉"
                   }
                 ],
                 "longpress_actions": {
@@ -1136,21 +1219,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "`"
+              "text": "?"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "`"
+              "text": "?"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": "\""
+                "text": "⁇"
               }
             ],
             "repeat": []
@@ -1163,13 +1246,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "'"
+                    "text": "!"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "'"
+                    "text": "!"
                   }
                 ],
                 "longpress_actions": {
@@ -1185,13 +1268,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "\""
+                    "text": "⁇"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "\""
+                    "text": "⁇"
                   }
                 ],
                 "longpress_actions": {
@@ -1207,13 +1290,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "«"
+                    "text": "¿"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "«"
+                    "text": "¿"
                   }
                 ],
                 "longpress_actions": {
@@ -1229,13 +1312,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "»"
+                    "text": "⁈"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "»"
+                    "text": "⁈"
                   }
                 ],
                 "longpress_actions": {
@@ -2232,21 +2315,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "|"
+              "text": ":"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "|"
+              "text": ":"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": "\\"
+                "text": "…"
               }
             ],
             "repeat": []
@@ -2259,13 +2342,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "/"
+                    "text": ";"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "/"
+                    "text": ";"
                   }
                 ],
                 "longpress_actions": {
@@ -2281,13 +2364,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "\\"
+                    "text": "…"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "\\"
+                    "text": "…"
                   }
                 ],
                 "longpress_actions": {
@@ -2303,13 +2386,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ":"
+                    "text": "·"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ":"
+                    "text": "·"
                   }
                 ],
                 "longpress_actions": {
@@ -2325,13 +2408,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ";"
+                    "text": "‥"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ";"
+                    "text": "‥"
                   }
                 ],
                 "longpress_actions": {
@@ -2356,21 +2439,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "^"
+              "text": ";"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "^"
+              "text": ";"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": ">"
+                "text": "·"
               }
             ],
             "repeat": []
@@ -2383,13 +2466,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "<"
+                    "text": ":"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "<"
+                    "text": ":"
                   }
                 ],
                 "longpress_actions": {
@@ -2405,13 +2488,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ">"
+                    "text": "·"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ">"
+                    "text": "·"
                   }
                 ],
                 "longpress_actions": {
@@ -2427,13 +2510,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "{"
+                    "text": "…"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "{"
+                    "text": "…"
                   }
                 ],
                 "longpress_actions": {
@@ -2449,13 +2532,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "}"
+                    "text": ","
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "}"
+                    "text": ","
                   }
                 ],
                 "longpress_actions": {
@@ -3333,21 +3416,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": "<"
+              "text": "&"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "<"
+              "text": "&"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": "("
+                "text": "#"
               }
             ],
             "repeat": []
@@ -3360,13 +3443,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "«"
+                    "text": "@"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "«"
+                    "text": "@"
                   }
                 ],
                 "longpress_actions": {
@@ -3382,13 +3465,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "("
+                    "text": "#"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "("
+                    "text": "#"
                   }
                 ],
                 "longpress_actions": {
@@ -3404,13 +3487,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "["
+                    "text": "*"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "["
+                    "text": "*"
                   }
                 ],
                 "longpress_actions": {
@@ -3426,13 +3509,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "{"
+                    "text": "§"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "{"
+                    "text": "§"
                   }
                 ],
                 "longpress_actions": {
@@ -3457,21 +3540,21 @@
           "design": {
             "label": {
               "type": "text",
-              "text": ">"
+              "text": "*"
             },
             "color": "special"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": ">"
+              "text": "*"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": ")"
+                "text": "†"
               }
             ],
             "repeat": []
@@ -3484,13 +3567,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "»"
+                    "text": "×"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "»"
+                    "text": "×"
                   }
                 ],
                 "longpress_actions": {
@@ -3506,13 +3589,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ")"
+                    "text": "†"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ")"
+                    "text": "†"
                   }
                 ],
                 "longpress_actions": {
@@ -3528,13 +3611,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "]"
+                    "text": "·"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "]"
+                    "text": "·"
                   }
                 ],
                 "longpress_actions": {
@@ -3550,13 +3633,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "}"
+                    "text": "°"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "}"
+                    "text": "°"
                   }
                 ],
                 "longpress_actions": {
