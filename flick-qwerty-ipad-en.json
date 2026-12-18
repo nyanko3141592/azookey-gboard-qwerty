@@ -3335,22 +3335,22 @@
           "design": {
             "label": {
               "type": "main_and_sub",
-              "main": "N",
-              "sub": "¡"
+              "main": "B",
+              "sub": ";"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "n"
+              "text": "b"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": "¡"
+                "text": ";"
               }
             ],
             "repeat": []
@@ -3363,13 +3363,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "¡"
+                    "text": ";"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "¡"
+                    "text": ";"
                   }
                 ],
                 "longpress_actions": {
@@ -3385,13 +3385,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": "¡"
+                    "text": ";"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": "¡"
+                    "text": ";"
                   }
                 ],
                 "longpress_actions": {
@@ -3664,22 +3664,22 @@
           "design": {
             "label": {
               "type": "main_and_sub",
-              "main": "B",
-              "sub": ";"
+              "main": "V",
+              "sub": ":"
             },
             "color": "normal"
           },
           "press_actions": [
             {
               "type": "input",
-              "text": "b"
+              "text": "v"
             }
           ],
           "longpress_actions": {
             "start": [
               {
                 "type": "input",
-                "text": ";"
+                "text": ":"
               }
             ],
             "repeat": []
@@ -3692,13 +3692,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ";"
+                    "text": ":"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ";"
+                    "text": ":"
                   }
                 ],
                 "longpress_actions": {
@@ -3714,13 +3714,13 @@
                 "design": {
                   "label": {
                     "type": "text",
-                    "text": ";"
+                    "text": ":"
                   }
                 },
                 "press_actions": [
                   {
                     "type": "input",
-                    "text": ";"
+                    "text": ":"
                   }
                 ],
                 "longpress_actions": {

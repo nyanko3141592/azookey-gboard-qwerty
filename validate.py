@@ -361,7 +361,7 @@ for ident, t in itabs.items():
     # copies of the originals; identity is checked separately below),
     # with the two symbol keys between them at x=12 and x=15. Any
     # other alphabet key must lie completely inside a side cluster.
-    DUPCENTER = {1: {10: "y", 18: "t"}, 2: {10: "h", 18: "g"}, 3: {10: "n", 18: "b"}}
+    DUPCENTER = {1: {10: "y", 18: "t"}, 2: {10: "h", 18: "g"}, 3: {10: "b", 18: "v"}}
     def _center_ok(k, p):
         s = k["specifier"]
         if s["x"]+s["width"]<=10 or s["x"]>=20: return True
@@ -371,7 +371,7 @@ for ident, t in itabs.items():
     # redundancy duplicates must be assignment-identical to the
     # originals in the side clusters (the whole key object: design /
     # press_actions / longpress_actions / variations)
-    DUP_PAIRS = {1: [(10, "y", 20), (18, "t", 8)], 2: [(10, "h", 20), (18, "g", 8)], 3: [(10, "n", 22), (18, "b", 20)]}
+    DUP_PAIRS = {1: [(10, "y", 20), (18, "t", 8)], 2: [(10, "h", 20), (18, "g", 8)], 3: [(10, "b", 20), (18, "v", 8)]}
     by_pos = {}
     for k in keys:
         s = k["specifier"]; by_pos[(s["y"], s["x"], press(k))] = k
