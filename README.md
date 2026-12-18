@@ -4,11 +4,12 @@
 
 Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard: flick the top row for digits, flick letter keys for symbols, with dedicated Gboard-style symbol pages.
 
-## 2つの版
+## 3つの版
 
 - **flick_qwerty（オリジナル版）** `flick-qwerty.json` — 数字専用行（最上段）＋全英字キーに記号フリックを統合した独自版。JPは土台をGboard日本語QWERTYに合わせ、「ー」専用キーをA段末尾に、「、。?!」フリック句読点キーを下段に配置し、カーソルキー（◀▶）も備えます。さらに ?123 キーとGboard式記号面（専用タブ、言語別2面）も備え、フリックと記号面の二経路で記号が打てます。
 - **完全コピー版** `gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。JPは実機スクリーンショットで確認した日本語QWERTYの並び（2段目末尾の「ー」キー、下段の句読点・カーソルキー配置）に合わせています。
-- どちらの版もメイン2タブ（JP／EN）＋記号4タブの計6タブ入り。identifier が違うので両方読み込んで使い比べできます。
+- flick_qwerty／完全コピー版はどちらもメイン2タブ（JP／EN）＋記号4タブの計6タブ入り。identifier が違うので両方読み込んで使い比べできます。
+- **iPad版** `flick-qwerty-ipad.json` — iPad（分割キーボード想定）向けの flick_qwerty 派生。グリッド24単位×5段、中央に記号列を追加したメイン2タブ（JP／EN）のみ。詳細は下記「iPad版」節。
 
 ## プレビュー
 
@@ -46,18 +47,50 @@ EN:
 
 <img src="previews/gboard_copy_en_sym1.png" width="49%"> <img src="previews/gboard_copy_en_sym2.png" width="49%">
 
+### iPad版
+
+![Flick QWERTY iPad JP](previews/flick_qwerty_ipad_jp.png)
+
+![Flick QWERTY iPad EN](previews/flick_qwerty_ipad_en.png)
+
+## iPad版（flick-qwerty-ipad.json）
+
+iPad を両手で持って分割キーボード的に使う想定の、flick_qwerty の派生セットです。メイン2タブ（JP／EN）のみで、グリッドは24単位×5段です。
+
+### 設計根拠
+
+- **親指ゾーン**: iPad を両手で持つと、親指が届くのは左右それぞれ端から4キー幅まで（実測的な目安）。高頻度のスペース・句読点（、／。）・改行はこのゾーン（グリッドで左 x=0〜8／右 x=16〜24）の中に完全に収め、低頻度の ?123・言語切替・中央記号キーは中央のデッドゾーン（x=8〜16）に寄せました。
+- **記号列**: 中央の空きを埋める記号列を新設。T-Y の間／G-H の間／V-B の間に置き、幅広キー（T／G）が段差を吸収して3段とも x=11 に縦一直線で揃います。JP は 、／。／ー、EN は .／,／-（いずれもフリック付き）。
+- **幅広キー**: T／Y／G／H／B／N は1.5キー分（幅3）。2キー分では大きすぎるためこの幅に調整しました。
+- **Q統合（JPのみ）**: ローマ字入力で使わない Q を廃止し、W に統合（W は幅4）。EN は Q を残すため、英字位置の JP／EN の差は Q／W 周辺のみで、他の英字と数字の位置は完全一致です。
+- **記号フリック統合**: 全英字キーに flick_qwerty と同じ記号フリック割り当てを載せ、記号面へ遷移しなくても記号が打てます（これが記号面を後回しにできる根拠です）。
+- **カッコペアキー**: 数字行中央のカッコはペアキー化。タップ＝両方のカッコを入力、左フリック＝開きだけ、右フリック＝閉じだけ。
+- **スペース混在案**: スペースは左右2分割。左半分は system の次候補キー（空白／次候補の二役と組み込みフリックを維持）、右半分はカスタムキー（タップ＝半角スペース、右フリック＝カーソル+1、長押し＝カーソルバー切替）。
+- **端キー**: 画面端に接するキーには外向きフリックを付けていません（端では外方向へのフリックがしづらいため）。外した記号は長押し側に残しています。
+
+### iPad版の制約
+
+- カッコペアキーをタップすると、カーソルは閉じカッコの後ろに来ます（カッコの内側にカーソルを残す指定は Custard にありません）。
+- スペースは左右で実装が違う（左＝system、右＝custom）ため非対称です。変換中に右半分を押すと、次候補へ進まず空白が入力されます。
+- 実機（iPad + azooKey）でのフリック発火・混在スペースの実挙動は未検証です。
+
+### 保留項目
+
+- iPad 用記号面（sym1／sym2）は**今後追加予定の保留項目**で、今回のセットには含めていません。?123 は azooKey 組み込みの記号面へ遷移します。
+
 ## ファイル
 
 - `flick-qwerty.json`（6タブ combined）/ `flick-qwerty-jp.json` / `flick-qwerty-en.json` / `flick-qwerty-jp-sym1.json` / `flick-qwerty-jp-sym2.json` / `flick-qwerty-en-sym1.json` / `flick-qwerty-en-sym2.json` — flick_qwerty（combined／個別。sym1＝?123面、sym2＝=\<面）
 - `gboard-copy.json`（6タブ combined）/ `gboard-copy-jp.json` / `gboard-copy-en.json` / `gboard-copy-jp-sym1.json` / `gboard-copy-jp-sym2.json` / `gboard-copy-en-sym1.json` / `gboard-copy-en-sym2.json` — コピー版（combined／個別）
+- `flick-qwerty-ipad.json`（2タブ combined）/ `flick-qwerty-ipad-jp.json` / `flick-qwerty-ipad-en.json` — iPad版（combined／個別）
 - `SPEC.md` — 仕様・調査出典・記号マップ・シフト挙動の調査記録
 - `validate.py` / `check.sh` — JSONの整合性チェック（下記）
-- `previews/` — 全12タブのレイアウトプレビュー画像（`tools/render_preview.py` でJSONから生成）
+- `previews/` — 全14タブのレイアウトプレビュー画像（`tools/render_preview.py` でJSONから生成）
 - `tools/CustardValidator/` — CustardKit の Codable 型でJSONをデコード検証する小さなSwift製CLI（依存は GitHub 上の [azooKey/CustardKit](https://github.com/azooKey/CustardKit) を参照）
 
 ## 読み込み手順
 
-1. 使いたい combined JSON（`flick-qwerty.json` または `gboard-copy.json`）を iPhone で開ける場所へ置く（iCloud Drive 等）。
+1. 使いたい combined JSON（`flick-qwerty.json`、`gboard-copy.json` または `flick-qwerty-ipad.json`）を iPhone で開ける場所へ置く（iCloud Drive 等）。
 2. azooKey アプリ →「拡張」→「カスタムタブの管理」→「読み込む」→ ファイルを選ぶ。
 3. 読み込まれたら「保存」。
 4. キーボードで変換候補欄を長押ししてタブバーを表示し、「Flick QWERTY JP」「Gboard Copy JP」等を選ぶ。
@@ -69,6 +102,7 @@ EN:
 - flick_qwerty: 数字は最上段の専用行。記号は各英字キーを上／下フリック（長押しでも可）、または下段の ?123 から記号面（1面目）→ =\< で2面目、?123／ABC で戻る。JPの句読点は下段の「、。」キー（フリックで 。？！…）。JP記号面は $ の位置が ¥（$ は ¥ のフリック／長押し）。
 - コピー版: Gboard通り、最上段 Q〜P のフリック／長押しで数字、英字キーのフリック／長押しで記号、記号面は ?123 から専用タブ（1面目）→ =\< で2面目、?123／ABC で戻る。JP記号面は $ の位置が ¥（$ は ¥ のフリック／長押し）。JPメインの下段は実物の順序（?123／「、」キー（長押しで絵文字）／EN切替／スペース／「。」／◀／▶／改行）で、「ー」は2段目末尾の専用キーです。
 - シフトキー: タップで大文字／小文字を切り替え（持続）、上フリックで Caps Lock ON。Gboard式の「1回押し＝次の1文字だけ、ダブルタップ＝Caps固定」は Custard の仕様上再現できません（調査結果は SPEC.md の「シフトキーの挙動」節）。
+- iPad版: 記号は英字キーのフリックが主経路です。?123 は azooKey 組み込みの記号面へ移動します（iPad用記号面は保留項目）。スペースは左右2分割で、左半分＝次候補キー（空白／次候補）、右半分＝カスタムキー（タップ＝半角スペース、右フリック＝カーソル+1、長押し＝カーソルバー切替）。数字行中央のカッコキーはペア入力（タップ＝両方、左フリック＝開きのみ、右フリック＝閉じのみ）です。
 
 ## 既知の制約
 
@@ -93,8 +127,8 @@ Gboard 本体の機能で、Custard JSON では再現できないもの（無理
 ## 検証方法（check.sh）
 
 - 実行: このフォルダで `./check.sh`（exit 0 = 全PASS）。Stage 2 の初回実行時は SwiftPM が CustardKit を取得して検証ツールをビルドします（ネットワークと Swift が必要）。
-- Stage 1: `validate.py` — flick_qwerty／コピー版両方の JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version を機械チェック
-- Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で14ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
+- Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版の JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version を機械チェック
+- Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で17ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
 
 ## ライセンス
 
