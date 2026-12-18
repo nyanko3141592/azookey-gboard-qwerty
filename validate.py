@@ -409,19 +409,20 @@ for ident, t in itabs.items():
     # bottom row shape + thumb zones + custom spaces + ?123 target
     bot = keys_by_row(t, 4)
     bot_spec = [(k["specifier"]["x"], k["specifier"]["width"]) for k in bot]
-    check("ipad_bottom_layout_"+ident, bot_spec==[(0,4),(4,4),(8,8),(16,6),(22,2),(24,2),(26,4)], "got=%s" % bot_spec)
+    check("ipad_bottom_layout_"+ident, bot_spec==[(0,4),(4,4),(8,7),(15,7),(22,2),(24,2),(26,4)], "got=%s" % bot_spec)
     def span(k):
         s = k["specifier"]; return s["x"], s["x"]+s["width"]
     # left-side order is the user's explicit ordering (2026-12-19
     # 00:41 / 00:43 / 00:46): ?123 at the bottom-left, then the
     # language switch -- both fill the left thumb zone (x=0..8) --
-    # then the space, split at x=16 (2026-12-19 00:56: the split
-    # sits at the same position as the former bottom centre
-    # symbol key, whose span x=16..22 spaceR now takes); the
+    # then the space, split at x=15 (2026-12-19 01:07: the split
+    # sits at the boundary between the two centre symbol keys
+    # of the letter rows, x=12..15 and x=15..18, so both space
+    # halves are w7); the
     # right thumb zone (x=22..30) fully holds 、/, , 。/. and
     # enter, so from the right edge the order reads enter /
     # 。/. / 、/, / space.
-    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and span(bot[2])==(8,16) and span(bot[3])==(16,22) and all(span(k)[0]>=22 and span(k)[1]<=30 for k in (bot[4], bot[5], bot[6]))
+    zones_ok = all(span(k)[0]>=0 and span(k)[1]<=8 for k in (bot[0], bot[1])) and span(bot[2])==(8,15) and span(bot[3])==(15,22) and all(span(k)[0]>=22 and span(k)[1]<=30 for k in (bot[4], bot[5], bot[6]))
     check("ipad_thumb_zones_"+ident, zones_ok, "spans=%s" % [span(k) for k in bot])
     sp_l, sp_r = bot[2], bot[3]
     va_l, va_r = var_actions(sp_l), var_actions(sp_r)

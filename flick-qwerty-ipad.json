@@ -4064,7 +4064,7 @@
           "specifier": {
             "x": 8,
             "y": 4,
-            "width": 8,
+            "width": 7,
             "height": 1
           },
           "key_type": "custom",
@@ -4119,9 +4119,9 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
-            "x": 16,
+            "x": 15,
             "y": 4,
-            "width": 6,
+            "width": 7,
             "height": 1
           },
           "key_type": "custom",
@@ -8328,7 +8328,7 @@
           "specifier": {
             "x": 8,
             "y": 4,
-            "width": 8,
+            "width": 7,
             "height": 1
           },
           "key_type": "custom",
@@ -8383,9 +8383,9 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
-            "x": 16,
+            "x": 15,
             "y": 4,
-            "width": 6,
+            "width": 7,
             "height": 1
           },
           "key_type": "custom",
