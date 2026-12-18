@@ -1,0 +1,22 @@
+{
+  "pins" : [
+    {
+      "identity" : "custardkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/azooKey/CustardKit.git",
+      "state" : {
+        "revision" : "7bddc14eb3f8f0145c6f3a4fea20cf394f8104e8"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    }
+  ],
+  "version" : 2
+}

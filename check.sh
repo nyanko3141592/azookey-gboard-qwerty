@@ -1,0 +1,26 @@
+#!/bin/bash
+# azooKey Gboard-style QWERTY - one-command check
+# Stage 1: validate.py (structure / geometry / flick symbol maps / extra keys)
+# Stage 2: CustardKit Codable decode check (tools/CustardValidator).
+#   If the validator binary has not been built yet, it is built with SwiftPM
+#   (fetches azooKey/CustardKit from GitHub; requires network and Swift).
+set -u
+cd "$(dirname "$0")"
+rc=0
+echo "== Stage 1: validate.py =="
+python3 validate.py || rc=1
+echo
+echo "== Stage 2: CustardKit decode (custard-validate) =="
+BIN="tools/CustardValidator/.build/release/custard-validate"
+if [ ! -x "$BIN" ]; then
+  echo "validator not built; building with SwiftPM..."
+  (cd tools/CustardValidator && swift build -c release) || rc=1
+fi
+if [ -x "$BIN" ]; then
+  "$BIN" gboard-qwerty.json gboard-qwerty-jp.json gboard-qwerty-en.json gboard-qwerty-jp-sym1.json gboard-qwerty-jp-sym2.json gboard-qwerty-en-sym1.json gboard-qwerty-en-sym2.json gboard-copy.json gboard-copy-jp.json gboard-copy-en.json gboard-copy-jp-sym1.json gboard-copy-jp-sym2.json gboard-copy-en-sym1.json gboard-copy-en-sym2.json || rc=1
+else
+  echo "FAIL: validator binary not found and build failed"
+  rc=1
+fi
+echo "check.sh exit code: $rc"
+exit $rc

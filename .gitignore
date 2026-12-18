@@ -1,0 +1,17 @@
+# Internal work files (not published)
+PROGRESS.md
+backup-*/
+logs/
+run_*.sh
+tools/make_*.py
+
+# Local clone of azooKey/CustardKit (referenced via SwiftPM instead)
+tools/CustardKit/
+
+# SwiftPM build artifacts
+.build/
+tools/CustardValidator/custard-validate
+
+# Misc
+.DS_Store
+__pycache__/

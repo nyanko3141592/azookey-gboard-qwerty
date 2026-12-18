@@ -1,0 +1,129 @@
+# SPEC — azooKey Gboard風QWERTYカスタムタブ（v2＋完全コピー版）
+
+## 版の構成
+- **v2（オリジナル進化版）**: `gboard-qwerty.json`（JP `gboard_qwerty_jp` / EN `gboard_qwerty_en`、display_name「Gboard JP v2」「Gboard EN v2」）。数字専用行＋記号フリック統合。記号面の専用タブ（`gboard_qwerty_jp_sym1/sym2`、`gboard_qwerty_en_sym1/sym2`）も含む計6タブ構成。
+- **完全コピー版**: `gboard-copy.json`（JP `gboard_copy_jp` / EN `gboard_copy_en`、display_name「Gboard Copy JP」「Gboard Copy EN」）。Gboardデフォルト状態の忠実再現。
+- 初期版（4行・最上段フリック数字のみ）から v2 へ改訂した際も identifier は不変（再読み込みで上書き可）。
+
+## 調査結果（出典付き、2026-12-18確認）
+### ローマ字入力の原則
+- 長音「ー」はローマ字入力ではハイフンキー `-` の入力（ko-hi- → コーヒー）。句読点は `,` キー→「、」／`.` キー→「。」に割り当てられるのがローマ字入力の標準。
+  - 出典: rikee.jp「How to Type in Japanese」(https://rikee.jp/en/blog/japanese-input-method/)、naraio.app Japanese keyboard online、nihongo-picks.pages.dev（いずれも2026-12-18検索で確認）
+### Gboard 12キーの句読点キー（フリック配置の参考）
+- 右下の句読点キー：タップ＝「、」、左フリック＝「。」、上＝「？」、右＝「！」。長音は「わ」右フリック（12キー）。
+  - 出典: パソニュー（Gboard実機画面解説、https://pasonyu.com/smartphone-keyboard-settings/）、Android公式ガイド（android.com/intl/ja_jp/articles/129）
+### azooKey組み込み qwertyJapanese（最重要の一次情報）
+- 出典: azooKey/azooKey `AzooKeyCore/Sources/KeyboardViews/Custard/QwertyCustards.swift`（main, commit b86ae27d7ef5414857f40f1f6bb6511f063903f6、GitHub APIで全文取得）
+- JP: **2段目（A段）の末尾キー（10列グリッドの x=9）に「ー」キー**を置き、その長押しバリエーションが [ー, 。, 、, ！, ？, ・]。つまりJP QWERTYでは ー と句読点がこの1キーに集約されている。
+- EN（shift bottom 配置時）: 2段目末尾は「.」キーでバリエーション [., ,, !, ?, ', \"]。
+- 下段（10列換算）: 言語切替 1.4 / 動的切替 1.4 / スペース 4.4 / enter 2.8。3段目: 言語切替キー x=0 幅1.4、Z〜M は x=1.5 開始、delete x=8.6 幅1.4。
+- 組み込みは pc_style＋custard_version 1.2。本プロジェクトはフリックを効かせるため tenkey_style＋version 1.0 を維持する（意図的な差分）。
+### Gboard長押し記号マップ（数字行あり／なし）
+- dCode「Android Keyboard Long Press」(https://www.dcode.fr/keyboard-android-long-press): 掲載表は**数字行あり**状態のマップで、同ページが「数字行がない場合は数字が最上段キーの長押しに移る」と明記。v2のマップはこの表を採用（W の x 表記は乗算記号 × として採用）。
+- 数字行なし状態の先頭記号マップはGoogle公式の一覧表が公開されていないため、Gboard解説記事群（techiseasy: "holding M gives ?" 等）と実機のヒント表示等の実例から復元した古典マップをコピー版に採用（下表）。
+
+## v2 レイアウト（grid_fit 20×5、tenkey_style、custard_version 1.0）
+- y=0 数字行: 1〜0 各幅2、タップのみ（フリック／長押しなし）
+- y=1: Q〜P 各幅2（記号フリック）
+- y=2: A〜L 各幅2、x=1開始（中央寄せ）
+- y=3 JP: shift(upper_lower)幅2 / Z〜M 各幅2（x=2開始）/ **「ー」キー幅2（x=16）** / delete幅2（x=18）
+  - 「ー」キー: タップ＝ー、フリック 左=、 上=。 右=！ 下=？（azooKey組み込みの長押しバリエーション [。 、 ！ ？ ・] をフリックに読み替え。・は H のフリックに配置済み）
+- y=3 EN: shift幅3 / Z〜M 各幅2（x=3開始）/ delete幅3（従来通り）
+- y=4 JP: 相手タブ切替幅3 / **?123幅2（move_tab custom → `gboard_qwerty_jp_sym1`）** / **句読点キー幅3（タップ=、、左=。 上=？ 右=！ 下=…、Gboard 12キーの「、。?!」キー方式を QWERTY 下段に移植）** / next_candidate幅5 / 絵文字幅3 / enter幅4
+- y=4 EN: 相手タブ切替幅3 / ?123幅2（move_tab custom → `gboard_qwerty_en_sym1`）/ 「,」幅2 / next_candidate幅5 / 「.」幅2 / 絵文字幅3 / enter幅3
+- ?123 キーは当初 v2 で廃止したが、後に**記号面専用タブとセットで復活**した（下記「v2 記号面」節）。幅はスペース（next_candidate）を幅7→5 に縮めて捻出した。記号入力はフリック統合と記号面の二経路併存が v2 の形。メインのキー数は各45キー（44＋?123）。
+
+### v2 記号マップ（フリック上・下同一＋長押し start にも併記、ラベル sub 表示）
+EN（dCode表そのまま）: A=@ B=; C=\" D=$ E=÷ F=% G=^ H=& I=> J=* K=( L=) M=¿ N=¡ O=[ P=] Q=+ R== S=# T=/ U=< V=: W=× X=' Y=_ Z=-
+JP差し替え（10キーのみ。英字段の位置関係を大きく崩さない範囲で日本語頻用記号へ）:
+| キー | EN | JP | 理由 |
+|---|---|---|---|
+| D | $ | ¥ | 日本では通貨記号は¥が主 |
+| G | ^ | 〜 | 波ダッシュは日本語頻用 |
+| H | & | ・ | 中黒は日本語頻用 |
+| K | ( | （ | 全角括弧 |
+| L | ) | ） | 全角括弧 |
+| C | \" | 「 | 鉤括弧（開始） |
+| V | : | 」 | 鉤括弧（終了）。Cと対で括弧の並びを維持 |
+| B | ; | ； | 全角セミコロン |
+| N | ¡ | ！ | 逆さ→通常の感嘆符（全角） |
+| M | ¿ | ？ | 逆さ→通常の疑問符（全角） |
+
+## 完全コピー版レイアウト（grid_fit 20×4、数字行なし）
+- y=0: Q〜P。フリック上・下＋長押し start = 数字 1〜0（v1方式）、ラベル sub=数字
+- y=1 JP: A〜L を x=0 開始で並べ、**末尾 x=18 に「ー」キー**（azooKey組み込みJP QWERTYの配置を踏襲。タップ=ー、フリック 左=、 上=。 右=！ 下=？ ※組み込みは長押しバリエーションだが tenkey_style では長押しバリエーションが使えないためフリックで代替し、・のみ省略＝?123面で代替）
+- y=1 EN: A〜L を x=1 開始（中央寄せ、末尾キーなし）
+- y=2: shift幅3 / Z〜M 各幅2 / delete幅3
+- y=3（Gboard式下段）: 相手タブ切替幅3 / ?123幅2（move_tab custom → 自言語の記号面 sym1。当初は system flick_numbersymbols で代替していたが、記号面の専用タブ化で差し替え。下記「コピー版 記号面」節）/ JP=「、」・EN=「,」幅2 / next_candidate幅6 / JP=「。」・EN=「.」幅2 / 絵文字幅2 / enter幅3
+- 記号マップ（数字行なし状態）: A=@ S=# D=$ F=% G=& H=- J=+ K=( L=) Z=* X=\" C=' V=: B=; N=! M=?（フリック上・下＋長押し start に割当、ラベル sub 表示）。JP/EN共通（Gboard JP QWERTYのヒント記号も同系のため）
+
+## 共通仕様・制約
+- key_style は両版とも tenkey_style（pc_style では flick_variation が無視されるため。CustardKit公式コードの警告に基づく）
+- tenkey_style では longpress_variation が使えない。長押しは longpress_actions.start の単一アクションで代替
+- 検証: validate.py（構造・配置・フリックマップ・追加キー）＋ CustardKit Codable デコード（tools/CustardValidator）。`./check.sh` で一括実行できる
+
+## コピー版 記号面（専用タブ化、2026-12-18追加）
+再現度を上げるため、コピー版の ?123 遷移先を azooKey標準 `flick_numbersymbols` から自作の記号タブへ差し替えた。
+
+### 調査（出典）
+- Gboard記号面は2ページ構成：?123 で1ページ目（数字＋日常記号）、=\< で2ページ目（通貨・数学・括弧・©®™・°等）。出典: SymbolHub「How to Type Symbols on Android (Gboard & Samsung)」(https://symbolhub.getinfotoyou.com/guides/how-to-type-symbols-on-android.html)、howtotypethis.com「Special Characters on Android」、altcodeunicode.com。Google公式の一覧表は非公開で、段ごとの完全な並びを明記した一次資料はない。
+- 2ページ目の記号列は SymbolHub の一覧を採用：`~ ` | • √ π ÷ × ¶ ∆ £ ¢ € ¥ ^ ° = { } \ % © ® ™ ✓ [ ] < >`（∆ は U+2206 INCREMENT と同ページが注記）。
+- 1ページ目は AOSP 系キーボード以来の標準並び（数字段／@ # $ % & - + ( )／=\<＋* " ' : ; ! ?＋delete）を採用。`_` は1ページ目にあるとする資料（ぱんだツールズ）と2ページ目にあるとする資料があり**資料により差異あり**。本実装は1ページ目2段目の末尾に `_` を配置した。
+- `/` と `<` `>` の段内位置も資料で割れるため、記号自体は落とさず補完配置した：`/` は1ページ目 `?` キーのフリック、`<` は2ページ目 `[` のフリック、`>` は `]` のフリック。いずれも「Gboard実レイアウトの確定情報」ではなく補完であることを明記する。
+- JP／EN差：Gboard JP の記号面では通貨が ¥ 中心になる。本実装では JP sym1 の2段目で `$` の位置を `¥` に置換し、`$` は ¥ キーのフリック／長押しに残した。その他の段は JP／EN共通（Gboardでも大半が共通）。全角句読点は下段の 、／。 で対応。
+- 長押しバリエーション（- の長押しで – —、$ の長押しで他通貨、数字の長押しで分数・上付き等）は tenkey_style では再現できないため未実装。3ページ目以降（矢印・ギリシャ文字等があるとする資料あり）も未実装。
+
+### 記号タブのレイアウト（grid_fit 20×4、tenkey_style、custard_version 1.0、各35キー）
+| 段 | sym1（?123面） | sym2（=\<面） |
+|---|---|---|
+| y=0 | 1 2 3 4 5 6 7 8 9 0（各幅2） | ~ ` \| • √ π ÷ × ¶ ∆（各幅2） |
+| y=1 | @ # $ % & - + ( ) _（各幅2。JPは $→¥） | £ ¢ € ¥ ^ ° = { } \（各幅2） |
+| y=2 | =\<（幅3、自言語sym2へ）／ * " ' : ; ! ?（各幅2）／ delete（幅3） | ?123（幅3、自言語sym1へ戻る）／ % © ® ™ ✓ [ ]（各幅2）／ delete（幅3） |
+| y=3 | ABC（幅3、自言語メインへ）／ 、or ,（幅2）／ next_candidate（幅8）／ 。or .（幅2）／ 絵文字（幅2）／ enter（幅3） | 同左 |
+
+- identifier: `gboard_copy_jp_sym1` / `gboard_copy_jp_sym2` / `gboard_copy_en_sym1` / `gboard_copy_en_sym2`。display_name: 「Gboard Copy JP 記号1」「Gboard Copy JP 記号2」「Gboard Copy EN Sym1」「Gboard Copy EN Sym2」。
+- language／input_style の判断：記号タブは全て `language: "none"`、`input_style: "direct"`。根拠：azooKey組み込みの数字・記号タブは Tab.language が nil（言語なし）扱いで、変換対象にしない設計（azooKey/azooKey の Tab 定義）。Custard の "none" は「変換なし」に相当し、記号・数字が roman2kana 変換に巻き込まれずそのまま入る。JPメイン（roman2kana）から遷移しても記号が変換候補化しない点で、組み込み記号タブの挙動に最も近い。
+- メイン側の変更：コピー版メイン2タブの ?123 キーを `move_tab custom → 自言語の sym1` に差し替え（system flick_numbersymbols は廃止）。ABC キーは `move_tab custom → 自言語メイン`。
+- ファイル：combined `gboard-copy.json` は計6タブ（メイン2＋記号4）。個別版は従来2つ＋記号4つ（gboard-copy-jp-sym1.json 等）。
+
+
+## v2 記号面（専用タブ追加、2026-12-18）
+
+コピー版に続き、v2 にも ?123 キーと記号面専用タブを追加した。
+
+- 記号タブはコピー版の記号面（上記「コピー版 記号面」節）と**同一レイアウト・同一の記号並び・同一のJP/EN差**（grid_fit 20×4、tenkey_style、custard_version 1.0、各35キー、language "none"／input_style "direct"、JP sym1 の $→¥ 置換を含む）。コピー版の個別ファイルを土台に identifier／display_name／move_tab 遷移先を v2 セットへ読み替えて作成した。
+- identifier: `gboard_qwerty_jp_sym1` / `gboard_qwerty_jp_sym2` / `gboard_qwerty_en_sym1` / `gboard_qwerty_en_sym2`。display_name: 「Gboard JP v2 記号1」「Gboard JP v2 記号2」「Gboard EN v2 Sym1」「Gboard EN v2 Sym2」。
+- 遷移は v2 セット内で閉じる：メインの ?123 → 自言語 sym1、sym1 の =\< → 自言語 sym2、sym2 の ?123 → 自言語 sym1、両面の ABC → 自言語メイン（`gboard_qwerty_jp` / `gboard_qwerty_en`）。
+- ファイル：combined `gboard-qwerty.json` は計6タブ（メイン2＋記号4）。個別版は従来2つ＋記号4つ（gboard-qwerty-jp-sym1.json 等）。コピー版は変更なし。
+- フリック記号は従来どおり残してある。記号面はフリックで出しにくい記号（通貨・数学・括弧類）への到達経路として併存させる位置づけ。
+
+## シフトキーの挙動（2026-12-18 調査、一次情報＝azooKey/azooKey の AzooKeyCore ソース）
+
+目標とする挙動：1回押し＝次の1文字だけ大文字、2回押し（ダブルタップ）＝Caps Lock固定、もう1回で解除（Gboard／iOS標準式）。
+
+### 現行JSONの定義
+- v2（gboard_qwerty_jp／en）とコピー版メイン（gboard_copy_jp／en）の4タブとも、シフト位置のキーは system キー `upper_lower`（単体指定、variation なし）。
+
+### upper_lower の実挙動（tenkey_style の場合）
+- 根拠：AzooKeyCore `KeyboardViews/View/CustomKeyboard/CustomKeyboard.swift`。system `.upperLower` は key_style で分岐し、tenkey_style では `FlickAaKeyModel`、pc_style では `QwertyAaKeyModel` に割り当たる。本プロジェクトは全タブ tenkey_style なので FlickAaKeyModel が効く。
+- FlickAaKeyModel（`KeyboardViews/View/UnifiedKey/KeyModels/Flick/FlickAaKeyModel.swift`）：
+  - タップ：Caps Lock 中なら Caps 解除、それ以外は `changeCharacterType(.default)` ＝大文字／小文字の文字種トグル（1文字だけではなく、切り替えたまま持続するタイプ切替）。
+  - 上フリック variation：Caps Lock ON（capslock アイコン）。
+  - 長押し：なし。ダブルタップ：なし。
+- つまり現行の挙動は Gboard 式ではない（ワンショットシフトなし、ダブルタップ Caps なし。Caps は上フリックで入る）。
+
+### Gboard式そのもののモデルは本体に存在する
+- `QwertyShiftKeyModel`（同 Qwerty フォルダ）：タップ＝ isShifted の ON／OFF（Caps 中なら Caps 解除）、ダブルタップ＝ Caps Lock ON、長押し＝ Caps Lock トグル。ラベルも shift／shift.fill／capslock.fill と状態連動。
+- ワンショットの根拠：`Keyboard/Display/KeyboardActionManager.swift` の doAction(.input) が、isCapsLocked または isShifted かつ言語 en_US／el_GR のとき入力を大文字化し、入力のたびに `shiftStateOff` で isShifted を false に戻す。よって isShifted は「次の1文字だけ」が本体仕様。
+- 組み込み QWERTY（`KeyboardViews/Custard/QwertyCustards.swift`、key_style は pc_style）は `.qwertyShift` を使用しており、組み込みでは Gboard 式が実現している。
+
+### Custard JSON から qwerty_shift を使えない理由
+1. 公開 CustardKit 仕様（azooKey/CustardKit、custard_version 1.0〜1.2）の `CustardInterfaceSystemKey` に `qwerty_shift` が存在しない（change_keyboard／enter／upper_lower／next_candidate／flick 系のみ）。実測：gboard-qwerty-en.json の upper_lower を qwerty_shift に差し替えたテストファイルは custard-validate で DecodingError（invalid String value qwerty_shift）となり exit 1（現行ファイルは PASS）。
+2. アプリ内蔵版 CustardKit（AzooKeyCore の CustardKit.swift）には `qwertyShift` があるが、`CustardInterface.validate()`（Codable の init から呼ばれる）が QWERTY 系システムキー（qwerty_shift 等）を `key_style == pc_style` かつ grid_fit の場合にのみ許可し、それ以外は `qwertySystemKeyRequiresPCStyleGridFit` を throw する。本プロジェクトのタブはフリック variation を使うため tenkey_style が前提で、条件を満たせない。
+
+### 代替案の検討（いずれも実装せず）
+- カスタムキーで press_actions に `toggle_caps_lock_state`（CodableActionData に実在。ActionUtils で isCapsLocked の toggle に変換される）を使う案：Caps の ON／OFF は作れるが、ワンショットシフト（isShifted を立てるアクション）は CodableActionData に存在しないため「1回押し＝次の1文字だけ」が作れず、Gboard 式にならない。
+- メインタブを pc_style に変えて qwerty_shift を使う案：シフトは Gboard 式になるが、フリック variation は tenkey_style の機能という前提（プロジェクトの当初調査）と衝突し、本プロジェクトの核である数字・記号フリックが失われる／挙動が版依存になる恐れがある。トレードオフが大きいため実施しない。
+
+### 結論
+- 現行の tenkey_style のままでは、Custard JSON 側の手段でシフトを Gboard 式にはできない（コア実装＋仕様の制約）。JSON は変更しない。
