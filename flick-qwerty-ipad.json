@@ -4002,139 +4002,6 @@
           "specifier": {
             "x": 0,
             "y": 4,
-            "width": 5,
-            "height": 1
-          },
-          "key_type": "system",
-          "key": {
-            "type": "next_candidate"
-          }
-        },
-        {
-          "specifier_type": "grid_fit",
-          "specifier": {
-            "x": 5,
-            "y": 4,
-            "width": 3,
-            "height": 1
-          },
-          "key_type": "custom",
-          "key": {
-            "design": {
-              "label": {
-                "type": "main_and_sub",
-                "main": "、",
-                "sub": "。"
-              },
-              "color": "special"
-            },
-            "press_actions": [
-              {
-                "type": "input",
-                "text": "、"
-              }
-            ],
-            "longpress_actions": {
-              "start": [],
-              "repeat": []
-            },
-            "variations": [
-              {
-                "type": "flick_variation",
-                "direction": "left",
-                "key": {
-                  "design": {
-                    "label": {
-                      "type": "text",
-                      "text": "。"
-                    }
-                  },
-                  "press_actions": [
-                    {
-                      "type": "input",
-                      "text": "。"
-                    }
-                  ],
-                  "longpress_actions": {
-                    "start": [],
-                    "repeat": []
-                  }
-                }
-              },
-              {
-                "type": "flick_variation",
-                "direction": "top",
-                "key": {
-                  "design": {
-                    "label": {
-                      "type": "text",
-                      "text": "？"
-                    }
-                  },
-                  "press_actions": [
-                    {
-                      "type": "input",
-                      "text": "？"
-                    }
-                  ],
-                  "longpress_actions": {
-                    "start": [],
-                    "repeat": []
-                  }
-                }
-              },
-              {
-                "type": "flick_variation",
-                "direction": "right",
-                "key": {
-                  "design": {
-                    "label": {
-                      "type": "text",
-                      "text": "！"
-                    }
-                  },
-                  "press_actions": [
-                    {
-                      "type": "input",
-                      "text": "！"
-                    }
-                  ],
-                  "longpress_actions": {
-                    "start": [],
-                    "repeat": []
-                  }
-                }
-              },
-              {
-                "type": "flick_variation",
-                "direction": "bottom",
-                "key": {
-                  "design": {
-                    "label": {
-                      "type": "text",
-                      "text": "…"
-                    }
-                  },
-                  "press_actions": [
-                    {
-                      "type": "input",
-                      "text": "…"
-                    }
-                  ],
-                  "longpress_actions": {
-                    "start": [],
-                    "repeat": []
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "specifier_type": "grid_fit",
-          "specifier": {
-            "x": 8,
-            "y": 4,
             "width": 4,
             "height": 1
           },
@@ -4164,7 +4031,7 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
-            "x": 12,
+            "x": 4,
             "y": 4,
             "width": 4,
             "height": 1
@@ -4195,6 +4062,63 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
+            "x": 8,
+            "y": 4,
+            "width": 8,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "空白"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": " "
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "toggle_cursor_bar"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
             "x": 16,
             "y": 4,
             "width": 6,
@@ -4219,7 +4143,30 @@
               "start": [],
               "repeat": []
             },
-            "variations": []
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "、"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "、"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
           }
         },
         {
@@ -8342,49 +8289,6 @@
           "specifier": {
             "x": 0,
             "y": 4,
-            "width": 5,
-            "height": 1
-          },
-          "key_type": "system",
-          "key": {
-            "type": "next_candidate"
-          }
-        },
-        {
-          "specifier_type": "grid_fit",
-          "specifier": {
-            "x": 5,
-            "y": 4,
-            "width": 3,
-            "height": 1
-          },
-          "key_type": "custom",
-          "key": {
-            "design": {
-              "label": {
-                "type": "text",
-                "text": ","
-              },
-              "color": "normal"
-            },
-            "press_actions": [
-              {
-                "type": "input",
-                "text": ","
-              }
-            ],
-            "longpress_actions": {
-              "start": [],
-              "repeat": []
-            },
-            "variations": []
-          }
-        },
-        {
-          "specifier_type": "grid_fit",
-          "specifier": {
-            "x": 8,
-            "y": 4,
             "width": 4,
             "height": 1
           },
@@ -8414,7 +8318,7 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
-            "x": 12,
+            "x": 4,
             "y": 4,
             "width": 4,
             "height": 1
@@ -8445,6 +8349,63 @@
         {
           "specifier_type": "grid_fit",
           "specifier": {
+            "x": 8,
+            "y": 4,
+            "width": 8,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "Space"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": " "
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "toggle_cursor_bar"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
             "x": 16,
             "y": 4,
             "width": 6,
@@ -8469,7 +8430,30 @@
               "start": [],
               "repeat": []
             },
-            "variations": []
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": ","
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": ","
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
           }
         },
         {
