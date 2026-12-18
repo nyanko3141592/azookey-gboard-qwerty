@@ -10,12 +10,49 @@ Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard
 - **完全コピー版** `gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。
 - どちらの版もメイン2タブ（JP／EN）＋記号4タブの計6タブ入り。identifier が違うので両方読み込んで使い比べできます。
 
+## プレビュー
+
+※ 画像は実機のスクリーンショットではなく、JSONの幾何情報から生成したレイアウト図です（生成: `tools/render_preview.py`）。小さい文字はフリック割り当て（置かれた位置＝フリック方向）と長押し割り当てを示します。
+
+### v2（オリジナル進化版）
+
+![Gboard JP v2](previews/gboard_qwerty_jp.png)
+
+![Gboard EN v2](previews/gboard_qwerty_en.png)
+
+記号面（左: 1面目 ?123面 / 右: 2面目 =\<面）
+
+JP:
+
+<img src="previews/gboard_qwerty_jp_sym1.png" width="49%"> <img src="previews/gboard_qwerty_jp_sym2.png" width="49%">
+
+EN:
+
+<img src="previews/gboard_qwerty_en_sym1.png" width="49%"> <img src="previews/gboard_qwerty_en_sym2.png" width="49%">
+
+### 完全コピー版
+
+![Gboard Copy JP](previews/gboard_copy_jp.png)
+
+![Gboard Copy EN](previews/gboard_copy_en.png)
+
+記号面（左: 1面目 ?123面 / 右: 2面目 =\<面）
+
+JP:
+
+<img src="previews/gboard_copy_jp_sym1.png" width="49%"> <img src="previews/gboard_copy_jp_sym2.png" width="49%">
+
+EN:
+
+<img src="previews/gboard_copy_en_sym1.png" width="49%"> <img src="previews/gboard_copy_en_sym2.png" width="49%">
+
 ## ファイル
 
 - `gboard-qwerty.json`（6タブ combined）/ `gboard-qwerty-jp.json` / `gboard-qwerty-en.json` / `gboard-qwerty-jp-sym1.json` / `gboard-qwerty-jp-sym2.json` / `gboard-qwerty-en-sym1.json` / `gboard-qwerty-en-sym2.json` — v2（combined／個別。sym1＝?123面、sym2＝=\<面）
 - `gboard-copy.json`（6タブ combined）/ `gboard-copy-jp.json` / `gboard-copy-en.json` / `gboard-copy-jp-sym1.json` / `gboard-copy-jp-sym2.json` / `gboard-copy-en-sym1.json` / `gboard-copy-en-sym2.json` — コピー版（combined／個別）
 - `SPEC.md` — 仕様・調査出典・記号マップ・シフト挙動の調査記録
 - `validate.py` / `check.sh` — JSONの整合性チェック（下記）
+- `previews/` — 全12タブのレイアウトプレビュー画像（`tools/render_preview.py` でJSONから生成）
 - `tools/CustardValidator/` — CustardKit の Codable 型でJSONをデコード検証する小さなSwift製CLI（依存は GitHub 上の [azooKey/CustardKit](https://github.com/azooKey/CustardKit) を参照）
 
 ## 読み込み手順
