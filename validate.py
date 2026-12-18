@@ -343,13 +343,38 @@ for ident, t in itabs.items():
     # w2 except the JP W (w4, Q merged into W)
     widths = {p: [k for k in keys if press(k)==p][0]["specifier"]["width"] for p in "abcdefghijklmnopqrstuvwxyz" if any(press(k)==p for k in keys)}
     check("ipad_letter_widths_"+ident, all(w==(4 if (kind=="jp" and p=="w") else 2) for p, w in widths.items()), "widths=%s" % widths)
-    # design condition (user, 2026-12-18 21:30): NO alphabet key in
-    # the middle third x=10..20 -- every letter key lies completely
-    # inside the left cluster (x+w<=10) or the right cluster (x>=20)
-    center_alpha = [(p, (k["specifier"]["x"], k["specifier"]["width"])) for k in keys for p in [press(k)] if p and len(p)==1 and p in "abcdefghijklmnopqrstuvwxyz" and not (k["specifier"]["x"]+k["specifier"]["width"]<=10 or k["specifier"]["x"]>=20)]
+    # design condition (user, 2026-12-18 21:30, amended 21:39): the
+    # middle third x=10..20 holds NO alphabet keys EXCEPT the
+    # redundancy duplicates of the innermost columns -- the opposite
+    # hand's column at x=10 and the own hand's column at x=12 (w2,
+    # assignment-identical copies of the originals; identity is
+    # checked separately below). Any other alphabet key must lie
+    # completely inside a side cluster.
+    DUPCENTER = {1: {10: "y", 12: "t"}, 2: {10: "h", 12: "g"}, 3: {10: "n", 12: "b"}}
+    def _center_ok(k, p):
+        s = k["specifier"]
+        if s["x"]+s["width"]<=10 or s["x"]>=20: return True
+        return DUPCENTER.get(s["y"], {}).get(s["x"]) == p and s["width"] == 2
+    center_alpha = [(p, (k["specifier"]["x"], k["specifier"]["y"], k["specifier"]["width"])) for k in keys for p in [press(k)] if p and len(p)==1 and p in "abcdefghijklmnopqrstuvwxyz" and not _center_ok(k, p)]
     check("ipad_no_alphabet_in_center_third_"+ident, not center_alpha, "violations=%s" % center_alpha)
-    # symbol zone: two w5 symbol keys per letter row at x=10 and
-    # x=15, filling the centre with low-frequency symbols only
+    # redundancy duplicates must be assignment-identical to the
+    # originals in the side clusters (the whole key object: design /
+    # press_actions / longpress_actions / variations)
+    DUP_PAIRS = {1: [(10, "y", 20), (12, "t", 8)], 2: [(10, "h", 20), (12, "g", 8)], 3: [(10, "n", 22), (12, "b", 20)]}
+    by_pos = {}
+    for k in keys:
+        s = k["specifier"]; by_pos[(s["y"], s["x"], press(k))] = k
+    dupok, dupdet = True, ""
+    for y, pairs in DUP_PAIRS.items():
+        for dup_x, ch, orig_x in pairs:
+            dup, orig = by_pos.get((y, dup_x, ch)), by_pos.get((y, orig_x, ch))
+            if dup is None or orig is None: dupok=False; dupdet="missing %s row%d" % (ch, y); continue
+            if dup["key"] != orig["key"]: dupok=False; dupdet="assignment differs %s row%d" % (ch, y)
+    check("ipad_center_duplicates_match_"+ident, dupok, dupdet or "centre duplicates identical to originals")
+    # centre symbol key: ONE w4 symbol key per letter row at x=15
+    # (flanked by the redundancy duplicate columns at x=10/12 and
+    # 1-unit gaps), carrying a low-frequency symbol only; the check
+    # below uses the first SYMZONE entry of each row
     SYMZONE = {"jp": {1: [("〜", {"left":"「","top":"…","right":"」","bottom":"～"}), ("・", {"left":"／","top":"＼","right":"｜","bottom":"："})],
                       2: [("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"}), ("※", {"left":"＊","top":"＃","right":"＆","bottom":"＠"})],
                       3: [("＋", {"left":"－","top":"×","right":"÷","bottom":"＝"}), ("％", {"left":"‰","top":"°","right":"＄","bottom":"￥"})]},
@@ -360,14 +385,14 @@ for ident, t in itabs.items():
     symok = True
     for y in (1, 2, 3):
         kk = [k for k in keys_by_row(t, y) if 10 <= k["specifier"]["x"] and k["specifier"]["x"]+k["specifier"]["width"] <= 20 and k["key"]["design"].get("color")=="special"]
-        want = SYMZONE[kind][y]
+        want = [SYMZONE[kind][y][0]]
         got = [(k["specifier"]["x"], k["specifier"]["width"], press(k), flicks(k)) for k in kk]
         symzone[y] = got
-        if len(kk) != 2:
+        if len(kk) != 1:
             symok = False; continue
-        for k0, (want_tap, want_flicks), want_x in zip(kk, want, (10, 15)):
+        for k0, (want_tap, want_flicks), want_x in zip(kk, want, (15,)):
             lp = [a.get("text") for a in k0["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
-            if k0["specifier"]["x"] != want_x or k0["specifier"]["width"] != 5 or press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
+            if k0["specifier"]["x"] != want_x or k0["specifier"]["width"] != 4 or press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
                 symok = False
     check("ipad_symbol_zone_"+ident, symok, "symzone=%s" % symzone)
     # bottom row shape + thumb zones + hybrid space + ?123 target
