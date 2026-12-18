@@ -341,12 +341,31 @@ for ident, t in itabs.items():
     # wide keys are 1.5 keys (w3)
     wides = {p: [k for k in keys if press(k)==p][0]["specifier"]["width"] for p in "tyghbn"}
     check("ipad_wide_keys_"+ident, all(w==3 for w in wides.values()), "widths=%s" % wides)
-    # symbol column at x=11 on all three letter rows (T|Y, G|H, V|B)
+    # symbol column at x=11 on all three letter rows (T|Y, G|H, V|B).
+    # Contents are low-frequency symbols only (user principle
+    # 2026-12-18 21:02: the middle third x=8..16 is thumb-unreachable,
+    # so only low-frequency keys may sit there; the high-frequency
+    # punctuation taps that used to be here were removed and live
+    # solely on the thumb-zone keys of the bottom row).
+    SYMCOL = {"jp": {1: ("〜", {"left":"「","top":"…","right":"」","bottom":"～"}),
+                     2: ("・", {"left":"／","top":"＼","right":"｜","bottom":"："}),
+                     3: ("＝", {"left":"＋","top":"－","right":"×","bottom":"÷"})},
+              "en": {1: ("~", {"left":"`","top":"^","right":"|","bottom":"\\"}),
+                     2: ("`", {"left":"'","top":"\"","right":"«","bottom":"»"}),
+                     3: ("|", {"left":"/","top":"\\","right":":","bottom":";"})}}
     symcol = {}
-    for y, want in ((1, "、" if kind=="jp" else "."), (2, "。" if kind=="jp" else ","), (3, "ー" if kind=="jp" else "-")):
+    symok = True
+    for y in (1, 2, 3):
         kk = [k for k in keys_by_row(t, y) if k["specifier"]["x"]==11]
-        symcol[y] = (press(kk[0]) if kk else None, bool(kk and kk[0]["key"].get("variations")))
-    check("ipad_symbol_column_"+ident, all(symcol[y][0]==w and symcol[y][1] for y, w in ((1, "、" if kind=="jp" else "."), (2, "。" if kind=="jp" else ","), (3, "ー" if kind=="jp" else "-"))), "symcol=%s" % symcol)
+        want_tap, want_flicks = SYMCOL[kind][y]
+        if not kk:
+            symok = False; symcol[y] = None; continue
+        k0 = kk[0]
+        lp = [a.get("text") for a in k0["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
+        symcol[y] = (press(k0), flicks(k0))
+        if press(k0) != want_tap or flicks(k0) != want_flicks or lp != [want_flicks["top"]]:
+            symok = False
+    check("ipad_symbol_column_"+ident, symok, "symcol=%s" % symcol)
     # bottom row shape + thumb zones + hybrid space + ?123 target
     bot = keys_by_row(t, 4)
     bot_spec = [(k["specifier"]["x"], k["specifier"]["width"]) for k in bot]
