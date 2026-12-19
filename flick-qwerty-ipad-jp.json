@@ -4016,8 +4016,8 @@
           "press_actions": [
             {
               "type": "move_tab",
-              "tab_type": "system",
-              "identifier": "flick_numbersymbols"
+              "tab_type": "custom",
+              "identifier": "flick_qwerty_ipad_jp_sym1"
             }
           ],
           "longpress_actions": {

@@ -281,13 +281,20 @@ for ident, t in flick_tabs.items():
         lb = [k for k in keys if press(k)=="["][0]; rb = [k for k in keys if press(k)=="]"][0]
         check("flicksym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
 
-# ---- iPad version: flick_qwerty_ipad_jp / flick_qwerty_ipad_en (grid 30x5) ----
+# ---- iPad version: mains + symbol tabs (grid 30x5) ----
 icomb = json.load(open(base+"flick-qwerty-ipad.json"))
 i_jp = json.load(open(base+"flick-qwerty-ipad-jp.json"))
 i_en = json.load(open(base+"flick-qwerty-ipad-en.json"))
+i_sym_tabs = {}
+for _i, _f in {"flick_qwerty_ipad_jp_sym1": "flick-qwerty-ipad-jp-sym1.json",
+               "flick_qwerty_ipad_jp_sym2": "flick-qwerty-ipad-jp-sym2.json",
+               "flick_qwerty_ipad_en_sym1": "flick-qwerty-ipad-en-sym1.json",
+               "flick_qwerty_ipad_en_sym2": "flick-qwerty-ipad-en-sym2.json"}.items():
+    i_sym_tabs[_i] = json.load(open(base+_f))
 itabs = {t["identifier"]: t for t in icomb}
-check("ipad_combined_is_list2", isinstance(icomb, list) and len(icomb)==2 and set(itabs)=={"flick_qwerty_ipad_jp","flick_qwerty_ipad_en"}, "tabs=%s" % [t["identifier"] for t in icomb])
-check("ipad_combined_matches_individual", itabs == {"flick_qwerty_ipad_jp": i_jp, "flick_qwerty_ipad_en": i_en})
+check("ipad_combined_is_list6", isinstance(icomb, list) and len(icomb)==6 and set(itabs)=={"flick_qwerty_ipad_jp","flick_qwerty_ipad_en"} | set(i_sym_tabs), "tabs=%s" % [t["identifier"] for t in icomb])
+check("ipad_combined_matches_individual", itabs == dict({"flick_qwerty_ipad_jp": i_jp, "flick_qwerty_ipad_en": i_en}, **i_sym_tabs))
+imains = {"flick_qwerty_ipad_jp": i_jp, "flick_qwerty_ipad_en": i_en}
 iexp = {"flick_qwerty_ipad_jp": ("Flick QWERTY iPad JP","ja_JP","roman2kana"), "flick_qwerty_ipad_en": ("Flick QWERTY iPad EN","en_US","direct")}
 ok, det = True, []
 for ident,(dn,lang,style) in iexp.items():
@@ -302,7 +309,7 @@ check("ipad_custard_version", all(t["metadata"]["custard_version"]=="1.0" for t 
 IPAD_SYMS = {"flick_qwerty_ipad_jp": JP_SYM, "flick_qwerty_ipad_en": EN_SYM}
 def var_actions(k):
     return {v["direction"]: v["key"]["press_actions"][0] for v in k["key"].get("variations",[]) if v["type"]=="flick_variation" and v["key"].get("press_actions")}
-for ident, t in itabs.items():
+for ident, t in imains.items():
     kind = "jp" if ident.endswith("_jp") else "en"
     keys = t["interface"]["keys"]
     rects = [(k["specifier"]["x"],k["specifier"]["y"],k["specifier"]["width"],k["specifier"]["height"]) for k in keys]
@@ -438,7 +445,8 @@ for ident, t in itabs.items():
     check("ipad_space_custom_"+ident, sp_l["key_type"]=="custom" and press(sp_l)==" " and set(va_l)=={"left","right"} and va_l["left"].get("type")=="move_cursor" and va_l["left"].get("count")==(-1) and va_l["right"].get("type")=="move_cursor" and va_l["right"].get("count")==1 and [a.get("type") for a in lp_l]==["toggle_cursor_bar"] and press(sp_r)==" " and set(va_r)=={"left","right"} and va_r["left"].get("type")=="move_cursor" and va_r["left"].get("count")==(-1) and va_r["right"].get("type")=="move_cursor" and va_r["right"].get("count")==1 and [a.get("type") for a in lp_r]==["toggle_cursor_bar"], "spaceL vars=%s lp=%s spaceR vars=%s lp=%s" % (list(va_l), lp_l, list(va_r), lp_r))
     mt = [(a.get("tab_type"), a.get("identifier")) for k in keys if k["key_type"]=="custom" for a in k["key"].get("press_actions",[]) if a.get("type")=="move_tab"]
     other = "flick_qwerty_ipad_en" if kind=="jp" else "flick_qwerty_ipad_jp"
-    check("ipad_move_tabs_"+ident, ("system","flick_numbersymbols") in mt and ("custom", other) in mt and all(x[1]!=None and "sym" not in x[1] for x in mt if x[0]=="custom"), "move_tabs=%s" % mt)
+    own_sym1 = "flick_qwerty_ipad_" + kind + "_sym1"
+    check("ipad_move_tabs_"+ident, ("custom", own_sym1) in mt and ("custom", other) in mt and ("system","flick_numbersymbols") not in mt and all(x[1] in (own_sym1, other) for x in mt if x[0]=="custom"), "move_tabs=%s" % mt)
     comma, mid = bot[4], bot[5]
     check("ipad_bottom_punct_keys_"+ident, press(comma)==("、" if kind=="jp" else ",") and not comma["key"].get("variations") and press(mid)==("。" if kind=="jp" else ".") and not mid["key"].get("variations"), "comma=%s mid=%s" % (press(comma), press(mid)))
     # edge keys: no outward flick (space halves excepted by design)
@@ -450,6 +458,123 @@ for ident, t in itabs.items():
             if s["x"]==0 and v.get("direction")=="left": ok=False; det="left flick at x=0 %s" % (s,)
             if s["x"]+s["width"]==30 and v.get("direction")=="right": ok=False; det="right flick at x=30 %s" % (s,)
     check("ipad_edge_flicks_"+ident, ok, det or "no outward flicks on edge keys")
+# ---- iPad symbol tabs (2026-12-19): same split skeleton as the
+# mains; symbol sets / flick / long-press assignments are the phone
+# flick_qwerty symbol tabs' (the authority), spread over three
+# symbol rows with boundary duplicates and two centre symbol keys
+# per row; the bottom row is the mains' shape with a return key at
+# x=0 and the page switch at the number-row centre (x=13, w4) ----
+BS = chr(92)
+ISYM_OUTER = {
+ "flick_qwerty_ipad_jp_sym1": {1: (["@","#","¥","%","&"], ["-","+","(",")","_"]),
+                               2: (["*","\"","'",":",";"], ["!","?","$","／","…"]),
+                               3: (["『","』","【","】","※"], ["→","←","☆"])},
+ "flick_qwerty_ipad_en_sym1": {1: (["@","#","$","%","&"], ["-","+","(",")","_"]),
+                               2: (["*","\"","'",":",";"], ["!","?","/","`","="]),
+                               3: (["£","€","¢","¥","§"], ["©","®","™"])},
+ "flick_qwerty_ipad_jp_sym2": {1: (["~","`","|","•","√"], ["π","÷","×","¶","∆"]),
+                               2: (["£","¢","€","¥","^"], ["°","=","{","}",BS]),
+                               3: (["%","©","®","™","✓"], ["[","]","†"])},
+ "flick_qwerty_ipad_en_sym2": {1: (["~","`","|","•","√"], ["π","÷","×","¶","∆"]),
+                               2: (["£","¢","€","¥","^"], ["°","=","{","}",BS]),
+                               3: (["%","©","®","™","✓"], ["[","]","»"])},
+}
+ISYM_CENTRE_EXTRA = {
+ ("jp",1,3): [("↑", {"left":"←","top":"↗","right":"→","bottom":"↓"}), ("♪", {"left":"♫","top":"♬","right":"★","bottom":"☆"})],
+ ("en",1,3): [("•", {"left":"·","top":"‥","right":"…","bottom":"●"}), ("°", {"left":"′","top":"″","right":"ª","bottom":"º"})],
+ ("jp",2,2): [("＝", {"left":"≠","top":"≒","right":"≤","bottom":"≥"}), ("∞", {"left":"π","top":"Ω","right":"µ","bottom":"°"})],
+ ("jp",2,3): [("※", {"left":"§","top":"¶","right":"†","bottom":"‡"}), ("♪", {"left":"♫","top":"♬","right":"★","bottom":"☆"})],
+ ("en",2,2): [("=", {"left":"≠","top":"≈","right":"≤","bottom":"≥"}), ("§", {"left":"¶","top":"†","right":"‡","bottom":"•"})],
+ ("en",2,3): [("†", {"left":"‡","top":"§","right":"¶","bottom":"•"}), ("«", {"left":"»","top":"‹","right":"›","bottom":"„"})],
+}
+def isym_centre(kind, page, y):
+    if (kind, page, y) in ISYM_CENTRE_EXTRA: return ISYM_CENTRE_EXTRA[(kind, page, y)]
+    if page == 1 and y in (1, 2): return SYMZONE[kind][y]
+    if page == 2 and y == 1: return SYMZONE[kind][3]
+    raise KeyError((kind, page, y))
+ISYM_EXP = {"flick_qwerty_ipad_jp_sym1": "Flick QWERTY iPad JP 記号1", "flick_qwerty_ipad_jp_sym2": "Flick QWERTY iPad JP 記号2",
+            "flick_qwerty_ipad_en_sym1": "Flick QWERTY iPad EN Sym1", "flick_qwerty_ipad_en_sym2": "Flick QWERTY iPad EN Sym2"}
+for ident, t in i_sym_tabs.items():
+    kind = "jp" if "_jp_" in ident else "en"
+    page = 1 if ident.endswith("sym1") else 2
+    own_main = "flick_qwerty_ipad_" + kind
+    other_main = "flick_qwerty_ipad_en" if kind == "jp" else "flick_qwerty_ipad_jp"
+    sibling = own_main + ("_sym2" if page == 1 else "_sym1")
+    keys = t["interface"]["keys"]
+    check("ipad_sym_fields_"+ident, t["metadata"]["display_name"]==ISYM_EXP[ident] and t["language"]=="none" and t["input_style"]=="direct" and t["metadata"]["custard_version"]=="1.0", "display=%s lang=%s style=%s" % (t["metadata"]["display_name"], t["language"], t["input_style"]))
+    rects = [(k["specifier"]["x"],k["specifier"]["y"],k["specifier"]["width"],k["specifier"]["height"]) for k in keys]
+    ok, det = True, ""
+    for i,(x,y,w,h) in enumerate(rects):
+        if x<0 or y<0 or x+w>30 or y+h>5: ok=False; det="out of bounds %s" % ((x,y,w,h),); break
+        for (x2,y2,w2,h2) in rects[i+1:]:
+            if x < x2+w2 and x2 < x+w and y < y2+h2 and y2 < y+h: ok=False; det="overlap %s vs %s" % ((x,y,w,h),(x2,y2,w2,h2)); break
+    check("ipad_sym_geometry_"+ident, ok, det or "%d keys no overlap, within 30x5" % len(rects))
+    by_pos = {}
+    for k in keys:
+        s = k["specifier"]; by_pos[(s["y"], s["x"])] = k
+    # number row: digits as on the mains; pair keys flank the page switch
+    row0 = keys_by_row(t, 0)
+    dpos = {press(k): (k["specifier"]["x"], k["specifier"]["width"]) for k in row0 if press(k) and press(k) in "1234567890"}
+    check("ipad_sym_digits_"+ident, dpos=={d: ((int(d)-1)*2, 2) if d in "12345" else ((20+(int(d)-6)*2) if d!="0" else 28, 2) for d in "1234567890"} and all(not k["key"].get("variations") for k in row0 if press(k) and press(k) in "1234567890"), "dpos=%s" % dpos)
+    want_pairs = [("「」","「","」"), ("（）","（","）")] if kind=="jp" else [("[]","[","]"), ("()","(",")")]
+    pok = True
+    for (pair_text, open_t, close_t), px in zip(want_pairs, (10, 17)):
+        pk = by_pos.get((0, px))
+        if not pk or pk["key"].get("press_actions") != [{"type":"input","text":pair_text},{"type":"move_cursor","count":-1}] or flicks(pk) != {"left":open_t,"right":close_t} or pk["specifier"]["width"] != 3: pok = False
+    psw = by_pos.get((0, 13))
+    want_label = "=\\" + "<" if page == 1 else "?123"
+    if not psw or psw["specifier"]["width"] != 4 or psw["key"]["design"]["label"].get("text") != want_label or psw["key"].get("press_actions") != [{"type":"move_tab","tab_type":"custom","identifier":sibling}]: pok = False
+    check("ipad_sym_number_row_"+ident, pok, "pairs + page switch (label=%s -> %s)" % (want_label, sibling))
+    # symbol rows: outer taps, centre duplicates identical, centre groups
+    symok, symdet = True, ""
+    for y in (1, 2, 3):
+        want_l, want_r = ISYM_OUTER[ident][y]
+        got_l = [press(by_pos.get((y, x))) for x in (0, 2, 4, 6, 8)]
+        got_r = [press(by_pos.get((y, x))) for x in (20, 22, 24, 26, 28)[:len(want_r)]]
+        if got_l != want_l or got_r != want_r: symok=False; symdet="row%d outer L=%s R=%s" % (y, got_l, got_r)
+        if by_pos[(y, 10)]["key"] != by_pos[(y, 20)]["key"] or by_pos[(y, 18)]["key"] != by_pos[(y, 8)]["key"]: symok=False; symdet="row%d centre duplicate differs" % y
+        for sx, (want_tap, want_flicks) in zip((12, 15), isym_centre(kind, page, y)):
+            ck = by_pos.get((y, sx))
+            lp = [a.get("text") for a in ck["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"] if ck else []
+            if not ck or ck["specifier"]["width"] != 3 or press(ck) != want_tap or flicks(ck) != want_flicks or lp != [want_flicks["top"]]: symok=False; symdet="row%d centre x=%d got=%s" % (y, sx, (press(ck) if ck else None, flicks(ck) if ck else None))
+    check("ipad_sym_rows_"+ident, symok, symdet or "outer taps / duplicates / centre groups match")
+    # phone-face extras kept: JP sym1 ¥ (LP $, flick $) and ? (flick /);
+    # sym2 [ ] carry the < > flicks
+    exok, exdet = True, ""
+    if ident == "flick_qwerty_ipad_jp_sym1":
+        yen = by_pos.get((1, 4)); ques = by_pos.get((2, 22))
+        ylp = [a.get("text") for a in yen["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"] if yen else []
+        if not yen or press(yen) != "¥" or flicks(yen) != {"top":"$","bottom":"$"} or ylp != ["$"]: exok=False; exdet="¥ extras=%s %s" % (flicks(yen) if yen else None, ylp)
+        if not ques or press(ques) != "?" and press(ques) != "？": exok=False; exdet="? key missing"
+        if ques and flicks(ques) != {"top":"/","bottom":"/"}: exok=False; exdet="? flicks=%s" % flicks(ques)
+    if page == 2:
+        ob, cb = by_pos.get((3, 20)), by_pos.get((3, 22))
+        if not ob or press(ob) != "[" or flicks(ob) != {"top":"<","bottom":"<"}: exok=False; exdet="[ flicks=%s" % (flicks(ob) if ob else None)
+        if not cb or press(cb) != "]" or flicks(cb) != {"top":">","bottom":">"}: exok=False; exdet="] flicks=%s" % (flicks(cb) if cb else None)
+    check("ipad_sym_extras_"+ident, exok, exdet or "phone-face flick/LP extras kept")
+    dele = by_pos.get((3, 26))
+    check("ipad_sym_delete_"+ident, dele is not None and dele["specifier"]["width"]==4 and dele["key"].get("press_actions")==[{"type":"delete","count":1}], "delete=%s" % (dele["key"].get("press_actions") if dele else None))
+    # bottom row: mains' shape; return -> own main, switch -> other
+    # main, spaces object-identical to the mains' spaces
+    bot = keys_by_row(t, 4)
+    bot_spec = [(k["specifier"]["x"], k["specifier"]["width"]) for k in bot]
+    mbot = keys_by_row(imains[own_main], 4)
+    bok = bot_spec == [(0,4),(4,4),(8,7),(15,7),(22,2),(24,2),(26,4)]
+    bok = bok and bot[0]["key"].get("press_actions") == [{"type":"move_tab","tab_type":"custom","identifier":own_main}] and bot[0]["key"]["design"]["label"].get("text") == ("あa1" if kind=="jp" else "ABC")
+    bok = bok and bot[1]["key"].get("press_actions") == [{"type":"move_tab","tab_type":"custom","identifier":other_main}]
+    bok = bok and bot[2]["key"] == mbot[2]["key"] and bot[3]["key"] == mbot[3]["key"]
+    bok = bok and press(bot[4]) == ("、" if kind=="jp" else ",") and not bot[4]["key"].get("variations") and press(bot[5]) == ("。" if kind=="jp" else ".") and not bot[5]["key"].get("variations")
+    check("ipad_sym_bottom_"+ident, bok, "spec=%s ret=%s sw=%s" % (bot_spec, bot[0]["key"].get("press_actions"), bot[1]["key"].get("press_actions")))
+    mt = {(a.get("tab_type"), a.get("identifier")) for k in keys if k["key_type"]=="custom" for a in k["key"].get("press_actions",[]) if a.get("type")=="move_tab"}
+    check("ipad_sym_move_tabs_"+ident, mt == {("custom", own_main), ("custom", other_main), ("custom", sibling)}, "move_tabs=%s" % mt)
+    ok, det = True, ""
+    for k in keys:
+        if k["key_type"]!="custom" or press(k)==" ": continue
+        s = k["specifier"]
+        for v in k["key"].get("variations",[]):
+            if s["x"]==0 and v.get("direction")=="left": ok=False; det="left flick at x=0 %s" % (s,)
+            if s["x"]+s["width"]==30 and v.get("direction")=="right": ok=False; det="right flick at x=30 %s" % (s,)
+    check("ipad_sym_edge_flicks_"+ident, ok, det or "no outward flicks on edge keys")
 # JP/EN letter + digit positions identical except the Q/W area
 def letter_pos(t):
     out = {}
