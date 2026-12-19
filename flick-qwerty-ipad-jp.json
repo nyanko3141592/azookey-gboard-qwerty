@@ -176,8 +176,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "「」"
+              "type": "main_and_directions",
+              "main": "「」",
+              "directions": {
+                "left": "「",
+                "right": "」"
+              }
             },
             "color": "normal"
           },
@@ -255,8 +259,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "〜"
+              "type": "main_and_directions",
+              "main": "〜",
+              "directions": {
+                "left": "「",
+                "top": "…",
+                "right": "」",
+                "bottom": "～"
+              }
             },
             "color": "special"
           },
@@ -379,8 +389,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "（）"
+              "type": "main_and_directions",
+              "main": "（）",
+              "directions": {
+                "left": "（",
+                "right": "）"
+              }
             },
             "color": "normal"
           },
@@ -608,9 +622,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "W",
-              "sub": "×"
+              "directions": {
+                "top": "×",
+                "bottom": "×"
+              }
             },
             "color": "normal"
           },
@@ -689,9 +706,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "E",
-              "sub": "÷"
+              "directions": {
+                "top": "÷",
+                "bottom": "÷"
+              }
             },
             "color": "normal"
           },
@@ -770,9 +790,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "R",
-              "sub": "="
+              "directions": {
+                "top": "=",
+                "bottom": "="
+              }
             },
             "color": "normal"
           },
@@ -851,9 +874,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "T",
-              "sub": "/"
+              "directions": {
+                "top": "/",
+                "bottom": "/"
+              }
             },
             "color": "normal"
           },
@@ -932,9 +958,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "Y",
-              "sub": "_"
+              "directions": {
+                "top": "_",
+                "bottom": "_"
+              }
             },
             "color": "normal"
           },
@@ -1013,8 +1042,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "！"
+              "type": "main_and_directions",
+              "main": "！",
+              "directions": {
+                "left": "‼",
+                "top": "⁉",
+                "right": "？",
+                "bottom": "!"
+              }
             },
             "color": "special"
           },
@@ -1137,8 +1172,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "？"
+              "type": "main_and_directions",
+              "main": "？",
+              "directions": {
+                "left": "！",
+                "top": "⁇",
+                "right": "⁈",
+                "bottom": "?"
+              }
             },
             "color": "special"
           },
@@ -1261,9 +1302,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "T",
-              "sub": "/"
+              "directions": {
+                "top": "/",
+                "bottom": "/"
+              }
             },
             "color": "normal"
           },
@@ -1342,9 +1386,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "Y",
-              "sub": "_"
+              "directions": {
+                "top": "_",
+                "bottom": "_"
+              }
             },
             "color": "normal"
           },
@@ -1423,9 +1470,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "U",
-              "sub": "<"
+              "directions": {
+                "top": "<",
+                "bottom": "<"
+              }
             },
             "color": "normal"
           },
@@ -1504,9 +1554,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "I",
-              "sub": ">"
+              "directions": {
+                "top": ">",
+                "bottom": ">"
+              }
             },
             "color": "normal"
           },
@@ -1585,9 +1638,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "O",
-              "sub": "["
+              "directions": {
+                "top": "[",
+                "bottom": "["
+              }
             },
             "color": "normal"
           },
@@ -1666,9 +1722,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "P",
-              "sub": "]"
+              "directions": {
+                "top": "]",
+                "bottom": "]"
+              }
             },
             "color": "normal"
           },
@@ -1747,9 +1806,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "A",
-              "sub": "@"
+              "directions": {
+                "top": "@",
+                "bottom": "@"
+              }
             },
             "color": "normal"
           },
@@ -1828,9 +1890,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "S",
-              "sub": "#"
+              "directions": {
+                "top": "#",
+                "bottom": "#"
+              }
             },
             "color": "normal"
           },
@@ -1909,9 +1974,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "D",
-              "sub": "¥"
+              "directions": {
+                "top": "¥",
+                "bottom": "¥"
+              }
             },
             "color": "normal"
           },
@@ -1990,9 +2058,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "F",
-              "sub": "%"
+              "directions": {
+                "top": "%",
+                "bottom": "%"
+              }
             },
             "color": "normal"
           },
@@ -2071,9 +2142,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "G",
-              "sub": "〜"
+              "directions": {
+                "top": "〜",
+                "bottom": "〜"
+              }
             },
             "color": "normal"
           },
@@ -2152,9 +2226,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "H",
-              "sub": "・"
+              "directions": {
+                "top": "・",
+                "bottom": "・"
+              }
             },
             "color": "normal"
           },
@@ -2233,8 +2310,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "："
+              "type": "main_and_directions",
+              "main": "：",
+              "directions": {
+                "left": "；",
+                "top": "…",
+                "right": "‥",
+                "bottom": ":"
+              }
             },
             "color": "special"
           },
@@ -2357,8 +2440,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "・"
+              "type": "main_and_directions",
+              "main": "・",
+              "directions": {
+                "left": "／",
+                "top": "＼",
+                "right": "｜",
+                "bottom": "："
+              }
             },
             "color": "special"
           },
@@ -2481,9 +2570,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "G",
-              "sub": "〜"
+              "directions": {
+                "top": "〜",
+                "bottom": "〜"
+              }
             },
             "color": "normal"
           },
@@ -2562,9 +2654,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "H",
-              "sub": "・"
+              "directions": {
+                "top": "・",
+                "bottom": "・"
+              }
             },
             "color": "normal"
           },
@@ -2643,9 +2738,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "J",
-              "sub": "*"
+              "directions": {
+                "top": "*",
+                "bottom": "*"
+              }
             },
             "color": "normal"
           },
@@ -2724,9 +2822,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "K",
-              "sub": "（"
+              "directions": {
+                "top": "（",
+                "bottom": "（"
+              }
             },
             "color": "normal"
           },
@@ -2805,9 +2906,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "L",
-              "sub": "）"
+              "directions": {
+                "top": "）",
+                "bottom": "）"
+              }
             },
             "color": "normal"
           },
@@ -2886,8 +2990,13 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "ー"
+              "type": "main_and_directions",
+              "main": "ー",
+              "directions": {
+                "left": "、",
+                "top": "。",
+                "bottom": "？"
+              }
             },
             "color": "normal"
           },
@@ -2996,9 +3105,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "Z",
-              "sub": "-"
+              "directions": {
+                "top": "-",
+                "bottom": "-"
+              }
             },
             "color": "normal"
           },
@@ -3077,9 +3189,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "X",
-              "sub": "'"
+              "directions": {
+                "top": "'",
+                "bottom": "'"
+              }
             },
             "color": "normal"
           },
@@ -3158,9 +3273,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "C",
-              "sub": "「"
+              "directions": {
+                "top": "「",
+                "bottom": "「"
+              }
             },
             "color": "normal"
           },
@@ -3239,9 +3357,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "V",
-              "sub": "」"
+              "directions": {
+                "top": "」",
+                "bottom": "」"
+              }
             },
             "color": "normal"
           },
@@ -3320,9 +3441,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "B",
-              "sub": "；"
+              "directions": {
+                "top": "；",
+                "bottom": "；"
+              }
             },
             "color": "normal"
           },
@@ -3401,8 +3525,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "〜"
+              "type": "main_and_directions",
+              "main": "〜",
+              "directions": {
+                "left": "～",
+                "top": "…",
+                "right": "‥",
+                "bottom": "ー"
+              }
             },
             "color": "special"
           },
@@ -3525,8 +3655,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "＆"
+              "type": "main_and_directions",
+              "main": "＆",
+              "directions": {
+                "left": "＊",
+                "top": "＃",
+                "right": "＠",
+                "bottom": "&"
+              }
             },
             "color": "special"
           },
@@ -3649,9 +3785,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "V",
-              "sub": "」"
+              "directions": {
+                "top": "」",
+                "bottom": "」"
+              }
             },
             "color": "normal"
           },
@@ -3730,9 +3869,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "B",
-              "sub": "；"
+              "directions": {
+                "top": "；",
+                "bottom": "；"
+              }
             },
             "color": "normal"
           },
@@ -3811,9 +3953,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "N",
-              "sub": "！"
+              "directions": {
+                "top": "！",
+                "bottom": "！"
+              }
             },
             "color": "normal"
           },
@@ -3892,9 +4037,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "main_and_sub",
+              "type": "main_and_directions",
               "main": "M",
-              "sub": "？"
+              "directions": {
+                "top": "？",
+                "bottom": "？"
+              }
             },
             "color": "normal"
           },
@@ -4070,8 +4218,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "空白"
+              "type": "main_and_directions",
+              "main": "空白",
+              "directions": {
+                "left": "←",
+                "right": "→"
+              }
             },
             "color": "special"
           },
@@ -4149,8 +4301,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "空白"
+              "type": "main_and_directions",
+              "main": "空白",
+              "directions": {
+                "left": "←",
+                "right": "→"
+              }
             },
             "color": "special"
           },

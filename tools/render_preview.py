@@ -122,7 +122,18 @@ def label_of(key_obj):
         return label.get("text", ""), None
     if t == "main_and_sub":
         return label.get("main", ""), label.get("sub")
+    if t == "main_and_directions":
+        return label.get("main", ""), None
     return "", None
+
+
+def directions_of(key_obj):
+    """Directional labels declared on the key face itself
+    (label type main_and_directions) -- what azooKey draws on the key."""
+    label = key_obj.get("design", {}).get("label", {}) or {}
+    if label.get("type") == "main_and_directions":
+        return dict(label.get("directions", {}) or {})
+    return {}
 
 
 def input_texts(actions):
@@ -197,6 +208,7 @@ def render_tab(custard, out_path, fonts):
                     t, _ = label_of(v.get("key", {}))
                     if t:
                         flicks[v["direction"]] = t
+            flicks.update(directions_of(key_obj))
             longpress = input_texts(
                 (key_obj.get("longpress_actions") or {}).get("start")
             )
@@ -234,7 +246,7 @@ def render_tab(custard, out_path, fonts):
         if top:
             subfont.draw(d, S(cx), S(y0 + 13), top, TEXT_SUB, anchor="center")
             shown.add(top)
-        if bottom and bottom != top:
+        if bottom:
             subfont.draw(d, S(cx), S(y1 - 13), bottom, TEXT_SUB, anchor="center")
             shown.add(bottom)
         if left:

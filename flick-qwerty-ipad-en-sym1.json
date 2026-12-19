@@ -176,8 +176,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "[]"
+              "type": "main_and_directions",
+              "main": "[]",
+              "directions": {
+                "left": "[",
+                "right": "]"
+              }
             },
             "color": "normal"
           },
@@ -286,8 +290,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "()"
+              "type": "main_and_directions",
+              "main": "()",
+              "directions": {
+                "left": "(",
+                "right": ")"
+              }
             },
             "color": "normal"
           },
@@ -695,8 +703,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "!"
+              "type": "main_and_directions",
+              "main": "!",
+              "directions": {
+                "left": "¡",
+                "top": "‼",
+                "right": "?",
+                "bottom": "⁉"
+              }
             },
             "color": "special"
           },
@@ -819,8 +833,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "?"
+              "type": "main_and_directions",
+              "main": "?",
+              "directions": {
+                "left": "!",
+                "top": "⁇",
+                "right": "¿",
+                "bottom": "⁈"
+              }
             },
             "color": "special"
           },
@@ -1303,8 +1323,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": ":"
+              "type": "main_and_directions",
+              "main": ":",
+              "directions": {
+                "left": ";",
+                "top": "…",
+                "right": "·",
+                "bottom": "‥"
+              }
             },
             "color": "special"
           },
@@ -1427,8 +1453,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": ";"
+              "type": "main_and_directions",
+              "main": ";",
+              "directions": {
+                "left": ":",
+                "top": "·",
+                "right": "…",
+                "bottom": ","
+              }
             },
             "color": "special"
           },
@@ -1911,8 +1943,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "•"
+              "type": "main_and_directions",
+              "main": "•",
+              "directions": {
+                "left": "·",
+                "top": "‥",
+                "right": "…",
+                "bottom": "●"
+              }
             },
             "color": "special"
           },
@@ -2035,8 +2073,14 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "°"
+              "type": "main_and_directions",
+              "main": "°",
+              "directions": {
+                "left": "′",
+                "top": "″",
+                "right": "ª",
+                "bottom": "º"
+              }
             },
             "color": "special"
           },
@@ -2376,8 +2420,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "Space"
+              "type": "main_and_directions",
+              "main": "Space",
+              "directions": {
+                "left": "←",
+                "right": "→"
+              }
             },
             "color": "special"
           },
@@ -2455,8 +2503,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "Space"
+              "type": "main_and_directions",
+              "main": "Space",
+              "directions": {
+                "left": "←",
+                "right": "→"
+              }
             },
             "color": "special"
           },

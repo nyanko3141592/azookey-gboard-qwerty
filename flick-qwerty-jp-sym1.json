@@ -386,8 +386,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "¥"
+              "type": "main_and_directions",
+              "main": "¥",
+              "directions": {
+                "top": "$",
+                "bottom": "$"
+              }
             },
             "color": "normal"
           },
@@ -887,8 +891,12 @@
         "key": {
           "design": {
             "label": {
-              "type": "text",
-              "text": "?"
+              "type": "main_and_directions",
+              "main": "?",
+              "directions": {
+                "top": "/",
+                "bottom": "/"
+              }
             },
             "color": "normal"
           },

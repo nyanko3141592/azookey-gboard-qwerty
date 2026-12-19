@@ -144,6 +144,13 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 - シフトキー: タップで大文字／小文字を切り替え（持続）、上フリックで Caps Lock ON。Gboard式の「1回押し＝次の1文字だけ、ダブルタップ＝Caps固定」は Custard の仕様上再現できません（調査結果は SPEC.md の「シフトキーの挙動」節）。
 - iPad版: 記号は英字キーのフリックが主経路で、?123 からは自作の記号面（1面目）→ 数字行中央の「=\<」で2面目へ移れます（戻りは記号面左下の「あa1」／「ABC」）。スペースは左右2分割で、両方ともカスタムキーです（タップ＝半角スペース、左右どちらの半分でも左フリック／右フリックでカーソル移動、長押し＝カーソルバー切替）。次候補キーとしては使えません。数字行中央のカッコキーはペア入力（タップ＝両方、左フリック＝開きのみ、右フリック＝閉じのみ）です。
 
+## フリックラベル（キー面表示）
+
+- フリック割り当てのある全キーに、Custard のラベル形式 `main_and_directions` を使って、キー面の上下左右にフリック先の文字を表示しています（CustardKit 公式ドキュメント `json/howToMake.md` のラベル仕様に基づきます。バリエーション側のラベルはフリック中のポップアップ表示用で、キー面に常時表示されるのはメインキー側のラベルです）。
+- 変換は `tools/apply_direction_labels.py` が全 JSON に一括適用します（冪等）。再生成時は生成スクリプトの後にこのスクリプトを実行してから `./check.sh` を通してください。validate.py が全キーで directions とバリエーションラベルの一致を検査します。
+- トレードオフ: `main_and_directions` には sub（長押し記号のヒント）の枠がありません。フリック記号と長押し記号が同一のキー（flick_qwerty／iPad版の英字キー等）では、記号は上下両方に表示されます。おふざけキーボードでは長押し記号（@ # 等）がキー面に出なくなります（長押しの割り当て自体は不変。本人の指示で上下フリックのラベルを優先しました）。
+- 実機の azooKey で `main_and_directions` がどう描画されるかは未検証です（CustardKit のデコード検証は通過しています）。
+
 ## 既知の制約
 
 - Custard の pc_style ではフリックが無視されるため、両版とも tenkey_style を流用しています。キー間隔が通常QWERTYより詰まって見える場合があります。
@@ -167,7 +174,7 @@ Gboard 本体の機能で、Custard JSON では再現できないもの（無理
 ## 検証方法（check.sh）
 
 - 実行: このフォルダで `./check.sh`（exit 0 = 全PASS）。Stage 2 の初回実行時は SwiftPM が CustardKit を取得して検証ツールをビルドします（ネットワークと Swift が必要）。
-- Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版／おふざけキーボードの JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version を機械チェック
+- Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版／おふざけキーボードの JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version・フリックラベル（main_and_directions とバリエーションラベルの一致）を機械チェック
 - Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で24ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
 
 ## ライセンス

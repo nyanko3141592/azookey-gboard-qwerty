@@ -75,7 +75,7 @@ for ident, t in main_tabs.items():
         lp = [a.get("text") for a in k["key"].get("longpress_actions",{}).get("start",[]) if a.get("type")=="input"]
         if lp!=[want]: ok=False; det+=" %s longpress=%s" % (ch,lp)
         lbl = k["key"]["design"]["label"]
-        if lbl.get("main")!=ch.upper() or lbl.get("sub")!=want: ok=False; det+=" %s label=%s" % (ch,lbl)
+        if lbl.get("type")!="main_and_directions" or lbl.get("main")!=ch.upper() or lbl.get("directions",{}).get("top")!=want or lbl.get("directions",{}).get("bottom")!=want: ok=False; det+=" %s label=%s" % (ch,lbl)
     check("letter_flick_symbols_"+ident, ok, det or "26 letters match SPEC map")
     # ?123 key revived: move_tab custom -> own sym1 (never the system numbersymbols tab)
     mt = [k["key"]["press_actions"][0].get("identifier") for k in keys if k["key_type"]=="custom" and k["key"]["press_actions"][0].get("type")=="move_tab"]
@@ -684,12 +684,12 @@ for ident, t in of_tabs.items():
         if ch == "l":
             if lp != [{"type": "input", "text": "p"}]:
                 ok = False; det += " l longpress=%s" % lp
-            if lbl.get("main") != "L" or lbl.get("sub") != "P":
+            if lbl.get("type") != "main_and_directions" or lbl.get("main") != "L" or lbl.get("directions", {}).get("top") != "O" or lbl.get("directions", {}).get("bottom") != OF_PUNCT[ident]["l"] or (kind == "jp" and lbl.get("directions", {}).get("right") != "ー"):
                 ok = False; det += " l label=%s" % lbl
         else:
             if lp != [{"type": "input", "text": sym[ch]}]:
                 ok = False; det += " %s longpress=%s" % (ch, lp)
-            if lbl.get("main") != ch.upper() or lbl.get("sub") != sym[ch]:
+            if lbl.get("type") != "main_and_directions" or lbl.get("main") != ch.upper() or lbl.get("directions", {}).get("top") != OF_UP[ch].upper() or lbl.get("directions", {}).get("bottom") != want_bot.upper():
                 ok = False; det += " %s label=%s" % (ch, lbl)
         dirs = set(fa)
         if ch == "l" and kind == "jp":
@@ -739,6 +739,28 @@ for ident, t in of_tabs.items():
             ok = False; det += " space flicks=%s" % fa
     check("ofuzake_function_row_" + ident, ok, det)
     print(ident, "keys=", len(keys))
+
+# ---- direction labels (2026-12-19, user request 12:21): every custom key
+# with flick variations carries a main_and_directions label whose directions
+# match the variation labels, so azooKey shows the flick labels on the key face.
+import glob as _glob
+def _lab_text(lab):
+    if not lab: return None
+    return lab.get("text") if lab.get("type") == "text" else lab.get("main")
+ok, det = True, ""
+for _path in sorted(_glob.glob(base + "*.json")):
+    _data = json.load(open(_path))
+    for _t in (_data if isinstance(_data, list) else [_data]):
+        for _k in _t["interface"]["keys"]:
+            if _k.get("key_type") != "custom": continue
+            _key = _k["key"]
+            _vars = {v["direction"]: _lab_text(v["key"].get("design", {}).get("label")) for v in _key.get("variations", []) if v.get("type") == "flick_variation"}
+            _vars = {d: t for d, t in _vars.items() if t}
+            if not _vars: continue
+            _lab = _key.get("design", {}).get("label", {})
+            if _lab.get("type") != "main_and_directions" or _lab.get("directions") != _vars:
+                ok = False; det += " %s/%s label=%s vars=%s" % (os.path.basename(_path), _t["identifier"], _lab, _vars)
+check("direction_labels_all", ok, det or "all flick keys carry main_and_directions matching variation labels")
 
 fails = [r for r in results if not r[1]]
 print("SUMMARY:", "ALL PASS" if not fails else "%d FAIL" % len(fails))
