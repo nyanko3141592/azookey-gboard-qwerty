@@ -430,8 +430,12 @@ for ident, t in itabs.items():
     lp_r = sp_r["key"].get("longpress_actions",{}).get("start",[])
     # both spaces are custom keys since 2026-12-19 00:46 (the hybrid
     # system next_candidate arrangement was abolished at the user's
-    # direction: the next-candidate role is unnecessary)
-    check("ipad_space_custom_"+ident, sp_l["key_type"]=="custom" and press(sp_l)==" " and set(va_l)=={"left"} and va_l["left"].get("type")=="move_cursor" and va_l["left"].get("count")==(-1) and [a.get("type") for a in lp_l]==["toggle_cursor_bar"] and press(sp_r)==" " and set(va_r)=={"right"} and va_r["right"].get("type")=="move_cursor" and va_r["right"].get("count")==1 and [a.get("type") for a in lp_r]==["toggle_cursor_bar"], "spaceL vars=%s lp=%s spaceR vars=%s lp=%s" % (list(va_l), lp_l, list(va_r), lp_r))
+    # direction: the next-candidate role is unnecessary); since
+    # 2026-12-19 10:15 (user approval) BOTH halves carry BOTH
+    # cursor flicks (left = -1, right = +1), so either thumb can
+    # move the cursor either way -- the same redundancy principle
+    # as the duplicated letter columns
+    check("ipad_space_custom_"+ident, sp_l["key_type"]=="custom" and press(sp_l)==" " and set(va_l)=={"left","right"} and va_l["left"].get("type")=="move_cursor" and va_l["left"].get("count")==(-1) and va_l["right"].get("type")=="move_cursor" and va_l["right"].get("count")==1 and [a.get("type") for a in lp_l]==["toggle_cursor_bar"] and press(sp_r)==" " and set(va_r)=={"left","right"} and va_r["left"].get("type")=="move_cursor" and va_r["left"].get("count")==(-1) and va_r["right"].get("type")=="move_cursor" and va_r["right"].get("count")==1 and [a.get("type") for a in lp_r]==["toggle_cursor_bar"], "spaceL vars=%s lp=%s spaceR vars=%s lp=%s" % (list(va_l), lp_l, list(va_r), lp_r))
     mt = [(a.get("tab_type"), a.get("identifier")) for k in keys if k["key_type"]=="custom" for a in k["key"].get("press_actions",[]) if a.get("type")=="move_tab"]
     other = "flick_qwerty_ipad_en" if kind=="jp" else "flick_qwerty_ipad_jp"
     check("ipad_move_tabs_"+ident, ("system","flick_numbersymbols") in mt and ("custom", other) in mt and all(x[1]!=None and "sym" not in x[1] for x in mt if x[0]=="custom"), "move_tabs=%s" % mt)

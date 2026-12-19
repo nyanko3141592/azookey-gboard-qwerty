@@ -4112,6 +4112,28 @@
                     "repeat": []
                   }
                 }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "right",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "→"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": 1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
               }
             ]
           }
@@ -4148,6 +4170,28 @@
               "repeat": []
             },
             "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
               {
                 "type": "flick_variation",
                 "direction": "right",
@@ -8376,6 +8420,28 @@
                     "repeat": []
                   }
                 }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "right",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "→"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": 1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
               }
             ]
           }
@@ -8412,6 +8478,28 @@
               "repeat": []
             },
             "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
               {
                 "type": "flick_variation",
                 "direction": "right",
