@@ -612,6 +612,134 @@ for ident, t in tabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
 for ident, t in ctabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
+# ---- Ofuzake keyboard (2-row ultra-low QWERTY, user request 2026-12-19) ----
+OF_UP = {"a": "q", "s": "w", "d": "e", "f": "r", "g": "t", "h": "y", "j": "u", "k": "i", "l": "o"}
+OF_DOWN = {"a": "z", "s": "x", "d": "c", "f": "v", "g": "b", "h": "n", "j": "m"}
+OF_EN_SYM = {"a": "@", "s": "#", "d": "$", "f": "%", "g": "&", "h": "-", "j": "+", "k": "("}
+OF_JP_SYM = dict(OF_EN_SYM)
+OF_JP_SYM.update({"d": "¥", "g": "〜", "h": "・", "k": "（"})
+OF_PUNCT = {"ofuzake_jp": {"k": "、", "l": "。"}, "ofuzake_en": {"k": ",", "l": "."}}
+of_combined = json.load(open(base + "ofuzake.json"))
+of_jp = json.load(open(base + "ofuzake-jp.json"))
+of_en = json.load(open(base + "ofuzake-en.json"))
+of_tabs = {t["identifier"]: t for t in of_combined}
+check("ofuzake_combined_is_list2", isinstance(of_combined, list) and len(of_combined) == 2, "tabs=%s" % [t["identifier"] for t in of_combined])
+check("ofuzake_combined_matches_individual", of_tabs == {"ofuzake_jp": of_jp, "ofuzake_en": of_en})
+of_exp = {"ofuzake_jp": ("おふざけキーボード JP", "ja_JP", "roman2kana"), "ofuzake_en": ("おふざけキーボード EN", "en_US", "direct")}
+ok, det = True, []
+for ident, (dn, lang, style) in of_exp.items():
+    t = of_tabs.get(ident)
+    if not t:
+        ok = False; det.append(ident + " missing"); continue
+    got = (t["metadata"]["display_name"], t["language"], t["input_style"])
+    if got != (dn, lang, style):
+        ok = False; det.append("%s got=%s" % (ident, got))
+    if t["metadata"]["custard_version"] != "1.0":
+        ok = False; det.append(ident + " custard_version")
+    if t["interface"]["key_layout"] != {"type": "grid_fit", "row_count": 20, "column_count": 2}:
+        ok = False; det.append(ident + " layout=%s" % t["interface"]["key_layout"])
+    if t["interface"]["key_style"] != "tenkey_style":
+        ok = False; det.append(ident + " key_style")
+check("ofuzake_tab_fields", ok, "; ".join(det) or "all match")
+
+
+def flick_actions(k):
+    return {v["direction"]: v["key"]["press_actions"] for v in k["key"].get("variations", []) if v["type"] == "flick_variation"}
+
+
+for ident, t in of_tabs.items():
+    kind = "jp" if ident.endswith("_jp") else "en"
+    sym = OF_JP_SYM if kind == "jp" else OF_EN_SYM
+    keys = t["interface"]["keys"]
+    rects = [(k["specifier"]["x"], k["specifier"]["y"], k["specifier"]["width"], k["specifier"]["height"]) for k in keys]
+    ok, det = True, ""
+    for i, (x, y, w, h) in enumerate(rects):
+        if x < 0 or y < 0 or x + w > 20 or y + h > 2:
+            ok = False; det = "out of bounds %s" % ((x, y, w, h),); break
+        for (x2, y2, w2, h2) in rects[i + 1:]:
+            if x < x2 + w2 and x2 < x + w and y < y2 + h2 and y2 < y + h:
+                ok = False; det = "overlap %s vs %s" % ((x, y, w, h), (x2, y2, w2, h2)); break
+    check("ofuzake_geometry_" + ident, ok, det or "%d keys no overlap, within 20x2" % len(rects))
+    # home row: A-L only, up flick = Q row, down flick = Z row / punctuation
+    letters = {}
+    for k in keys:
+        p = press(k)
+        if p and len(p) == 1 and p in "asdfghjkl":
+            letters[p] = k
+    ok, det = len(letters) == 9, "letters=%d" % len(letters)
+    for ch in "asdfghjkl":
+        k = letters.get(ch)
+        if not k:
+            ok = False; det += " %s missing" % ch; continue
+        if (k["specifier"]["x"], k["specifier"]["y"], k["specifier"]["width"]) != ("asdfghjkl".index(ch) * 2, 0, 2):
+            ok = False; det += " %s pos=%s" % (ch, k["specifier"])
+        fa = flick_actions(k)
+        if fa.get("top") != [{"type": "input", "text": OF_UP[ch]}]:
+            ok = False; det += " %s top=%s" % (ch, fa.get("top"))
+        want_bot = OF_DOWN.get(ch) or OF_PUNCT[ident][ch]
+        if fa.get("bottom") != [{"type": "input", "text": want_bot}]:
+            ok = False; det += " %s bottom=%s" % (ch, fa.get("bottom"))
+        lp = k["key"].get("longpress_actions", {}).get("start", [])
+        lbl = k["key"]["design"]["label"]
+        if ch == "l":
+            if lp != [{"type": "input", "text": "p"}]:
+                ok = False; det += " l longpress=%s" % lp
+            if lbl.get("main") != "L" or lbl.get("sub") != "P":
+                ok = False; det += " l label=%s" % lbl
+        else:
+            if lp != [{"type": "input", "text": sym[ch]}]:
+                ok = False; det += " %s longpress=%s" % (ch, lp)
+            if lbl.get("main") != ch.upper() or lbl.get("sub") != sym[ch]:
+                ok = False; det += " %s label=%s" % (ch, lbl)
+        dirs = set(fa)
+        if ch == "l" and kind == "jp":
+            if fa.get("right") != [{"type": "input", "text": "ー"}]:
+                ok = False; det += " l right=%s" % fa.get("right")
+            if dirs != {"top", "bottom", "right"}:
+                ok = False; det += " l dirs=%s" % dirs
+        elif dirs != {"top", "bottom"}:
+            ok = False; det += " %s dirs=%s" % (ch, dirs)
+    check("ofuzake_home_row_" + ident, ok, det or "A-L: tap + up/down flick + longpress match SPEC")
+    # no Q-row / Z-row letters as real keys, no digits
+    real_inputs = [press(k) for k in keys if press(k)]
+    check("ofuzake_no_extra_letter_keys_" + ident, sorted(c for c in real_inputs if len(c) == 1 and c.isalpha()) == sorted("asdfghjkl") and not [c for c in real_inputs if c.isdigit()], "inputs=%s" % real_inputs)
+    # delete at (18,0) w2, tap-only, no variations (right-edge key: no outward flick)
+    dels = [k for k in keys if k["key_type"] == "custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type") == "delete"]
+    ok = len(dels) == 1 and (dels[0]["specifier"]["x"], dels[0]["specifier"]["y"], dels[0]["specifier"]["width"]) == (18, 0, 2) and not dels[0]["key"].get("variations")
+    check("ofuzake_delete_" + ident, ok, "dels=%d" % len(dels))
+    # function row y=1: shift(3) / ?123(3) / lang(3) / space(7) / enter(4)
+    row1 = keys_by_row(t, 1)
+    spec = sorted((k["specifier"]["x"], k["specifier"]["width"]) for k in row1)
+    ok = spec == [(0, 3), (3, 3), (6, 3), (9, 7), (16, 4)]
+    det = "spec=%s" % spec
+    shift = [k for k in row1 if k["key_type"] == "system" and k["key"].get("type") == "upper_lower"]
+    enter = [k for k in row1 if k["key_type"] == "system" and k["key"].get("type") == "enter"]
+    if not (len(shift) == 1 and shift[0]["specifier"]["x"] == 0):
+        ok = False; det += " shift"
+    if not (len(enter) == 1 and enter[0]["specifier"]["x"] == 16):
+        ok = False; det += " enter"
+    mt = {k["key"]["press_actions"][0].get("identifier"): k for k in row1 if k["key_type"] == "custom" and k["key"]["press_actions"][0].get("type") == "move_tab"}
+    want_sym1 = "flick_qwerty_jp_sym1" if kind == "jp" else "flick_qwerty_en_sym1"
+    want_other = "ofuzake_en" if kind == "jp" else "ofuzake_jp"
+    if want_sym1 not in mt or mt[want_sym1]["specifier"]["x"] != 3:
+        ok = False; det += " 123=%s" % list(mt)
+    if want_other not in mt or mt[want_other]["specifier"]["x"] != 6:
+        ok = False; det += " lang=%s" % list(mt)
+    sp = [k for k in row1 if press(k) == " "]
+    if len(sp) != 1:
+        ok = False; det += " space count=%d" % len(sp)
+    else:
+        sk = sp[0]
+        if (sk["specifier"]["x"], sk["specifier"]["width"]) != (9, 7):
+            ok = False; det += " space geom"
+        if sk["key"].get("longpress_actions", {}).get("start") != [{"type": "toggle_cursor_bar"}]:
+            ok = False; det += " space longpress"
+        fa = flick_actions(sk)
+        if fa.get("left") != [{"type": "move_cursor", "count": -1}] or fa.get("right") != [{"type": "move_cursor", "count": 1}] or set(fa) != {"left", "right"}:
+            ok = False; det += " space flicks=%s" % fa
+    check("ofuzake_function_row_" + ident, ok, det)
+    print(ident, "keys=", len(keys))
+
 fails = [r for r in results if not r[1]]
 print("SUMMARY:", "ALL PASS" if not fails else "%d FAIL" % len(fails))
 sys.exit(1 if fails else 0)

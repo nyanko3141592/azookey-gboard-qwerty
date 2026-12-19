@@ -176,3 +176,21 @@ JP差し替え（10キーのみ。英字段の位置関係を大きく崩さな�
 - 遷移図: メイン ?123 → 自言語 sym1 ⇄ 自言語 sym2（数字行中央のページ切替）、記号面の下段左端 → 自言語メイン。メイン面の ?123 の遷移先は azooKey 組み込み記号面（system flick_numbersymbols）から自作 sym1 へ変更した。
 - 検証: validate.py に記号面のアサーション（ipad_sym_*：タブ項目・幾何・数字位置・数字行のペアキー＋ページ切替・記号段の外側タップ列／複製同一性／中央グループ・スマホ版フリック／長押し extras の維持・delete・下段（戻るキー／切替先／スペース同一性）・move_tab 遷移先の完全一致・端フリック）を追加。check.sh のデコード対象に個別4ファイルを追加（全PASS、exit 0、validate.py 193件 PASS）。
 - 未検証: 実機（iPad + azooKey）での記号面のフリック発火・遷移の実挙動。
+
+## おふざけキーボード（2026-12-19追加、本人の指示 11:23。名称は 11:25 の本人の訂正で確定した正式名）
+
+本人の仕様: 「中段 asdfghjkl のキーだけにして、上のキーはフリックで出す。めっちゃ背を低くできるキーボード。通常 qwerty base」。ホーム段だけを実キーにし、上段は上フリック・下段は下フリックで出す2段構成の超低背キーボード。土台はスマホ版 flick_qwerty。
+
+- タブ: `ofuzake_jp`（表示名「おふざけキーボード JP」、ja_JP／roman2kana）/ `ofuzake_en`（同 EN、en_US／direct）。各15キー。tenkey_style＋grid_fit（20×2）、custard_version 1.0。生成は tools/make_ofuzake.py。
+- y=0（文字段）: A〜L（各幅2、x=0,2,…,16）＋ delete（幅2、x=18、タップのみ・フリックなし）。
+  - タップ＝ホーム段の文字（小文字入力、シフトは system upper_lower が担うのは土台と同じ）。
+  - 上フリック＝上段: A→Q、S→W、D→E、F→R、G→T、H→Y、J→U、K→I、L→O（入力は小文字、フリックのラベルは大文字）。
+  - 下フリック＝下段: A→Z、S→X、D→C、F→V、G→B、H→N、J→M。K／L の真下には下段の文字がないため句読点に割り当て: K→「、」／「,」、L→「。」／「.」。
+  - 長押し＝記号（Gboard 数字行なしマップのホーム段）: A=@、S=#、D=$（JP ¥）、F=%、G=&（JP 〜）、H=-（JP ・）、J=+、K=(（JP （）。ラベルは main_and_sub（main=大文字、sub=長押し記号）。
+  - P の置き場: L の長押し＝P（ラベルの sub も「P」）。JP は追加で「ー」が要るため L の右フリック＝「ー」（L は右端キーではないので外向きフリック禁止原則には触れない）。EN の L は右フリックなし。L の長押しを P に充てたため、L の記号（)／））は未割り当て。
+  - 左端の A と右端の delete には外向きフリックを付けない（従来原則どおり）。文字キーに左右フリックは付けない（JP の L 右フリックのみ例外）。
+- y=1（機能段）: shift（幅3、system upper_lower）／ ?123（幅3、move_tab custom → 自言語の flick_qwerty 記号面 sym1）／言語切替（幅3、move_tab custom → 相手の ofuzake タブ。JP面のラベル「EN」／EN面のラベル「JP」）／スペース（幅7、custom: タップ＝半角スペース、左フリック＝move_cursor −1、右フリック＝move_cursor +1、長押し＝toggle_cursor_bar。iPad版スペースと同仕様で、次候補キーではない）／ enter（幅4、system）。
+- 背の低さ: 土台の flick_qwerty は5段（数字行＋3段＋機能段）。おふざけは文字段＋機能段の2段で、アルファベット26文字＋句読点は全て2段内に収まる。
+- 記号面の依存: 専用記号面は作らず、?123 は flick_qwerty の記号面（`flick_qwerty_jp_sym1`／`flick_qwerty_en_sym1`）へ遷移する。したがって ofuzake.json は flick-qwerty.json と併せて読み込む前提。記号面側の戻りキー（JP「あa1」相当の「ABC」キー等）は flick_qwerty 本体（`flick_qwerty_jp`／`flick_qwerty_en`）へ戻る仕様で、おふざけには戻らない（記号面は flick_qwerty 側の資産のため変更していない）。
+- 検証: validate.py に ofuzake 項目（ofuzake_*：タブ項目・幾何（20×2 内・重なりなし）・ホーム段のタップ／上・下フリック／長押し／ラベル照合・実キーに Q段／Z段の文字や数字が存在しないこと・delete・機能段の並びと遷移先・スペース仕様）を追加。check.sh のデコード対象に ofuzake.json／ofuzake-jp.json／ofuzake-en.json を追加（全PASS、exit 0）。
+- 未検証: 実機（iPhone + azooKey）でのフリック発火・実挙動。

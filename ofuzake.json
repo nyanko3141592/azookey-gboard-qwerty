@@ -1,0 +1,1914 @@
+[
+  {
+    "identifier": "ofuzake_jp",
+    "language": "ja_JP",
+    "input_style": "roman2kana",
+    "metadata": {
+      "custard_version": "1.0",
+      "display_name": "おふざけキーボード JP"
+    },
+    "interface": {
+      "key_layout": {
+        "type": "grid_fit",
+        "row_count": 20,
+        "column_count": 2
+      },
+      "key_style": "tenkey_style",
+      "keys": [
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "A",
+                "sub": "@"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "a"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "@"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Q"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "q"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Z"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "z"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "S",
+                "sub": "#"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "s"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "#"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "W"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "w"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "X"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "x"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "D",
+                "sub": "¥"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "d"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "¥"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "E"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "e"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "C"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "c"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "F",
+                "sub": "%"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "f"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "%"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "R"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "r"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "V"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "v"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "G",
+                "sub": "〜"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "g"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "〜"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "T"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "t"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "B"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "b"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "H",
+                "sub": "・"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "h"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "・"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Y"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "y"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "N"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "n"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 12,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "J",
+                "sub": "+"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "j"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "+"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "U"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "u"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "M"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "m"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 14,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "K",
+                "sub": "（"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "k"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "（"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "I"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "i"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "、"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "、"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 16,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "L",
+                "sub": "P"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "l"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "p"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "O"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "o"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "。"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "。"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "right",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "ー"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "ー"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 18,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "⌫"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "delete",
+                "count": 1
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "system",
+          "key": {
+            "type": "upper_lower"
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "?123"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "move_tab",
+                "tab_type": "custom",
+                "identifier": "flick_qwerty_jp_sym1"
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 6,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "EN"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "move_tab",
+                "tab_type": "custom",
+                "identifier": "ofuzake_en"
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 9,
+            "y": 1,
+            "width": 7,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "空白"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": " "
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "toggle_cursor_bar"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "right",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "→"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": 1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 16,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          },
+          "key_type": "system",
+          "key": {
+            "type": "enter"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "identifier": "ofuzake_en",
+    "language": "en_US",
+    "input_style": "direct",
+    "metadata": {
+      "custard_version": "1.0",
+      "display_name": "おふざけキーボード EN"
+    },
+    "interface": {
+      "key_layout": {
+        "type": "grid_fit",
+        "row_count": 20,
+        "column_count": 2
+      },
+      "key_style": "tenkey_style",
+      "keys": [
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "A",
+                "sub": "@"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "a"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "@"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Q"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "q"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Z"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "z"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "S",
+                "sub": "#"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "s"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "#"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "W"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "w"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "X"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "x"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "D",
+                "sub": "$"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "d"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "$"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "E"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "e"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "C"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "c"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "F",
+                "sub": "%"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "f"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "%"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "R"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "r"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "V"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "v"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "G",
+                "sub": "&"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "g"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "&"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "T"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "t"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "B"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "b"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "H",
+                "sub": "-"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "h"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "-"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "Y"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "y"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "N"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "n"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 12,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "J",
+                "sub": "+"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "j"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "+"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "U"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "u"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "M"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "m"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 14,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "K",
+                "sub": "("
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "k"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "("
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "I"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "i"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": ","
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": ","
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 16,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "main_and_sub",
+                "main": "L",
+                "sub": "P"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": "l"
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "input",
+                  "text": "p"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "top",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "O"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "o"
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "bottom",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "."
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "input",
+                      "text": "."
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 18,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "⌫"
+              },
+              "color": "normal"
+            },
+            "press_actions": [
+              {
+                "type": "delete",
+                "count": 1
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "system",
+          "key": {
+            "type": "upper_lower"
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "?123"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "move_tab",
+                "tab_type": "custom",
+                "identifier": "flick_qwerty_en_sym1"
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 6,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "JP"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "move_tab",
+                "tab_type": "custom",
+                "identifier": "ofuzake_jp"
+              }
+            ],
+            "longpress_actions": {
+              "start": [],
+              "repeat": []
+            },
+            "variations": []
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 9,
+            "y": 1,
+            "width": 7,
+            "height": 1
+          },
+          "key_type": "custom",
+          "key": {
+            "design": {
+              "label": {
+                "type": "text",
+                "text": "空白"
+              },
+              "color": "special"
+            },
+            "press_actions": [
+              {
+                "type": "input",
+                "text": " "
+              }
+            ],
+            "longpress_actions": {
+              "start": [
+                {
+                  "type": "toggle_cursor_bar"
+                }
+              ],
+              "repeat": []
+            },
+            "variations": [
+              {
+                "type": "flick_variation",
+                "direction": "left",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "←"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              },
+              {
+                "type": "flick_variation",
+                "direction": "right",
+                "key": {
+                  "design": {
+                    "label": {
+                      "type": "text",
+                      "text": "→"
+                    }
+                  },
+                  "press_actions": [
+                    {
+                      "type": "move_cursor",
+                      "count": 1
+                    }
+                  ],
+                  "longpress_actions": {
+                    "start": [],
+                    "repeat": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "specifier_type": "grid_fit",
+          "specifier": {
+            "x": 16,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          },
+          "key_type": "system",
+          "key": {
+            "type": "enter"
+          }
+        }
+      ]
+    }
+  }
+]
