@@ -4,12 +4,13 @@
 
 Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard: flick the top row for digits, flick letter keys for symbols, with dedicated Gboard-style symbol pages.
 
-## 4つの版
+## 5つの版
 
 - **flick_qwerty（オリジナル版）** `flick-qwerty/flick-qwerty.json` — 数字専用行（最上段）＋全英字キーに記号フリックを統合した独自版。JPは土台をGboard日本語QWERTYに合わせ、「ー」専用キーをA段末尾に、「、。?!」フリック句読点キーを下段に配置し、カーソルキー（◀▶）も備えます。さらに ?123 キーとGboard式記号面（専用タブ、言語別2面）も備え、フリックと記号面の二経路で記号が打てます。
 - **完全コピー版** `gboard-copy/gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。JPは実機スクリーンショットで確認した日本語QWERTYの並び（2段目末尾の「ー」キー、下段の句読点・カーソルキー配置）に合わせています。
 - flick_qwerty／完全コピー版はどちらもメイン2タブ（JP／EN）＋記号4タブの計6タブ入り。identifier が違うので両方読み込んで使い比べできます。
 - **iPad版** `ipad/flick-qwerty-ipad.json` — iPad（分割キーボード想定）向けの flick_qwerty 派生。グリッド30単位×5段、英字キーを左右のクラスタに寄せて中央三分の一には内側列の複製キーと記号だけを置く。メイン2タブ（JP／EN）＋記号4タブの計6タブ入り。詳細は下記「iPad版」節。
+- **iPad版 弧バリアント（Arc）** `ipad/flick-qwerty-ipad-arc.json` — 本人の指の到達範囲（弧）の実測に合わせて英字クラスタを再配置した iPad版の独立バリアント。数字行と下段は iPad版と同一で、複製列は実測範囲外の中央に本人の判断で残してある。メイン2タブ（JP／EN）のみで、記号面は iPad版の記号面を流用。詳細は下記「弧バリアント」節。
 - **おふざけキーボード** `ofuzake/ofuzake.json` — ホーム段（A〜L）のキーだけを実キーにした、2段だけの超低背キーボード。上段（Q〜P）は上フリック、下段（Z〜M）は下フリックで出す。メイン2タブ（JP／EN）のみで、記号面は flick_qwerty の記号面を流用します（併せて読み込む前提）。詳細は下記「おふざけキーボード」節。
 
 ## プレビュー
@@ -64,6 +65,12 @@ EN:
 
 <img src=ipad/flick_qwerty_ipad_en_sym1.png width=49%> <img src=ipad/flick_qwerty_ipad_en_sym2.png width=49%>
 
+### iPad版 弧バリアント（Arc）
+
+![Flick QWERTY iPad Arc JP](ipad/flick_qwerty_ipad_arc_jp.png)
+
+![Flick QWERTY iPad Arc EN](ipad/flick_qwerty_ipad_arc_en.png)
+
 ### おふざけキーボード
 
 ![おふざけキーボード JP](ofuzake/ofuzake_jp.png)
@@ -103,6 +110,16 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 - iPad 用記号面（`flick_qwerty_ipad_jp_sym1` / `flick_qwerty_ipad_jp_sym2` / `flick_qwerty_ipad_en_sym1` / `flick_qwerty_ipad_en_sym2`）は、当初は保留項目でしたが2026-12-19の本人の指示で制作し、セットに含めました。?123 の遷移先は azooKey 組み込みの記号面から、この自作記号面（sym1）に切り替わっています。
 - 遷移図: メイン（JP／EN）の ?123 → 自言語の記号1、記号1 の数字行中央「=\<」→ 記号2、記号2 の数字行中央「?123」→ 記号1、記号面の下段左端（JP「あa1」／EN「ABC」）→ 自言語のメイン面。記号面の言語切替はメイン面と同じ遷移先（相手言語のメイン面）です。
 
+### 弧バリアント（iPad Arc、2026-12-20 追加）
+
+本人が iPad のメモ帳に描いた親指の到達範囲（弧）のスクショを実測し、英字クラスタをその範囲に合わせて再配置した独立バリアントです。現行 iPad 版とは identifier が違うので、両方読み込んで使い比べできます。
+
+- 数字行と下段は現行 iPad 版と同一構成です。**数字は全て実キー（タップキー）**で、ドラフトで試した「数字 4–7 のフリック格下げ」は本人の判断で撤回しました。4・5・6・7 が実測の安全範囲の外に出る点は、数字は実キー優先という本人の明示判断によるものです。
+- 英字段は実測に合わせて左クラスタを詰め（JP は W を幅3に圧縮）、中央の記号キーは置きません（x=12〜18 は空き）。
+- **複製列（冗長化）は戻してあります**: Q段＝Y複製（x=10）／T複製（x=18）、A段＝H複製／G複製、Z段＝B複製／V複製で、いずれも元キーと完全同一です。複製は実測の到達範囲の外（中央の死帯）に置くことになりますが、これは本人の明示判断です（ドラフトの「複製全廃」は却下されました）。
+- ?123 は現行 iPad 版の記号面（sym1）へ遷移します（記号面の戻り先は現行 iPad 版のメイン面です）。EN の !／? は現行版と同じく記号面にあります（N／M フリックの ¡／¿ は差し替えていません）。
+- 実機（iPad + azooKey）でのフリック発火・実挙動は未検証です。
+
 ## おふざけキーボード（ofuzake.json）
 
 2026-12-19 の本人の指示で追加した、背の低さに全振りした版です。土台は flick_qwerty（通常QWERTY）で、段数は通常の5段→**2段**になります。
@@ -122,10 +139,11 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 - `flick-qwerty/flick-qwerty.json`（6タブ combined）/ `flick-qwerty/flick-qwerty-jp.json` / `flick-qwerty/flick-qwerty-en.json` / `flick-qwerty/flick-qwerty-jp-sym1.json` / `flick-qwerty/flick-qwerty-jp-sym2.json` / `flick-qwerty/flick-qwerty-en-sym1.json` / `flick-qwerty/flick-qwerty-en-sym2.json` — flick_qwerty（combined／個別。sym1＝?123面、sym2＝=\<面）
 - `gboard-copy/gboard-copy.json`（6タブ combined）/ `gboard-copy/gboard-copy-jp.json` / `gboard-copy/gboard-copy-en.json` / `gboard-copy/gboard-copy-jp-sym1.json` / `gboard-copy/gboard-copy-jp-sym2.json` / `gboard-copy/gboard-copy-en-sym1.json` / `gboard-copy/gboard-copy-en-sym2.json` — コピー版（combined／個別）
 - `ipad/flick-qwerty-ipad.json`（6タブ combined）/ `ipad/flick-qwerty-ipad-jp.json` / `ipad/flick-qwerty-ipad-en.json` / `ipad/flick-qwerty-ipad-jp-sym1.json` / `ipad/flick-qwerty-ipad-jp-sym2.json` / `ipad/flick-qwerty-ipad-en-sym1.json` / `ipad/flick-qwerty-ipad-en-sym2.json` — iPad版（combined／個別）
+- `ipad/flick-qwerty-ipad-arc.json`（2タブ combined）/ `ipad/flick-qwerty-ipad-arc-jp.json` / `ipad/flick-qwerty-ipad-arc-en.json` — iPad版 弧バリアント（combined／個別。記号面は iPad版側を流用）
 - `ofuzake/ofuzake.json`（2タブ combined）/ `ofuzake/ofuzake-jp.json` / `ofuzake/ofuzake-en.json` — おふざけキーボード（combined／個別。記号面は flick_qwerty 側を流用）
 - `SPEC.md` — 仕様・調査出典・記号マップ・シフト挙動の調査記録
 - `validate.py` / `check.sh` — JSONの整合性チェック（下記）
-- プレビュー画像（`flick_qwerty_jp.png` 等）— 全20タブのレイアウトプレビュー。各キーボードのフォルダ内にJSONと並べて配置（生成は下記「レンダリング」節）
+- プレビュー画像（`flick_qwerty_jp.png` 等）— 全22タブのレイアウトプレビュー。各キーボードのフォルダ内にJSONと並べて配置（生成は下記「レンダリング」節）
 - `tools/CustardValidator/` — CustardKit の Codable 型でJSONをデコード検証する小さなSwift製CLI（依存は GitHub 上の [azooKey/CustardKit](https://github.com/azooKey/CustardKit) を参照）
 
 ## 読み込み手順
@@ -173,19 +191,19 @@ Gboard 本体の機能で、Custard JSON では再現できないもの（無理
 
 ## レンダリング（プレビュー再生成）
 
-全20タブのプレビュー画像は、combined JSON から一括で再生成できます。
+全22タブのプレビュー画像は、combined JSON から一括で再生成できます。
 
 ```bash
 tools/render_all.sh
 ```
 
-`tools/render_preview.py` が4つの combined JSON（`flick-qwerty/flick-qwerty.json`、`gboard-copy/gboard-copy.json`、`ipad/flick-qwerty-ipad.json`、`ofuzake/ofuzake.json`）を読み、各タブの PNG をその JSON と同じフォルダへ `<identifier>.png` として書き出します。個別に描きたい場合は `python3 tools/render_preview.py <combined JSON> [--out <出力先>]` の形で指定できます。
+`tools/render_preview.py` が5つの combined JSON（`flick-qwerty/flick-qwerty.json`、`gboard-copy/gboard-copy.json`、`ipad/flick-qwerty-ipad.json`、`ipad/flick-qwerty-ipad-arc.json`、`ofuzake/ofuzake.json`）を読み、各タブの PNG をその JSON と同じフォルダへ `<identifier>.png` として書き出します。個別に描きたい場合は `python3 tools/render_preview.py <combined JSON> [--out <出力先>]` の形で指定できます。
 
 ## 検証方法（check.sh）
 
 - 実行: このフォルダで `./check.sh`（exit 0 = 全PASS）。Stage 2 の初回実行時は SwiftPM が CustardKit を取得して検証ツールをビルドします（ネットワークと Swift が必要）。
 - Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版／おふざけキーボードの JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version・フリックラベル（main_and_directions とバリエーションラベルの一致）を機械チェック
-- Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で24ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
+- Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で27ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
 
 ## ライセンス
 

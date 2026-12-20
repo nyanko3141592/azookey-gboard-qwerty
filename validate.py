@@ -612,6 +612,82 @@ for ident, t in tabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
 for ident, t in ctabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
+# ---- iPad arc variant (measured thumb-reach layout; user decisions 2026-12-20 11:52-11:53) ----
+# Independent variant of the iPad tabs: letter clusters follow the thumb
+# ranges measured from the user's finger-range screenshot.  Two draft
+# conclusions were overridden by the user and are asserted here as spec:
+# the boundary-duplicate columns stay (x=10 / x=18, identical to the
+# originals) even though they sit in the measured dead zone, and the
+# number row is identical to production (digits are real tap keys; the
+# draft's digit flicks on R/T/Y/U are withdrawn).  Centre symbol keys
+# (x=12 / x=15) are NOT restored.
+arc_combined = json.load(open(base + "ipad/flick-qwerty-ipad-arc.json"))
+arc_jp = json.load(open(base + "ipad/flick-qwerty-ipad-arc-jp.json"))
+arc_en = json.load(open(base + "ipad/flick-qwerty-ipad-arc-en.json"))
+arc_tabs = {t["identifier"]: t for t in arc_combined}
+check("ipad_arc_combined_is_list2", isinstance(arc_combined, list) and len(arc_combined) == 2, "tabs=%s" % [t["identifier"] for t in arc_combined])
+check("ipad_arc_combined_matches_individual", arc_tabs == {"flick_qwerty_ipad_arc_jp": arc_jp, "flick_qwerty_ipad_arc_en": arc_en})
+arc_exp = {"flick_qwerty_ipad_arc_jp": ("Flick QWERTY iPad Arc JP", "ja_JP", "roman2kana"), "flick_qwerty_ipad_arc_en": ("Flick QWERTY iPad Arc EN", "en_US", "direct")}
+ok, det = True, []
+for ident, (dn, lang, style) in arc_exp.items():
+    t = arc_tabs.get(ident)
+    if not t:
+        ok = False; det.append(ident + " missing"); continue
+    got = (t["metadata"]["display_name"], t["language"], t["input_style"])
+    if got != (dn, lang, style): ok = False; det.append("%s got=%s" % (ident, got))
+    if t["metadata"]["custard_version"] != "1.0": ok = False; det.append(ident + " custard_version")
+    if t["interface"]["key_layout"] != {"type": "grid_fit", "row_count": 30, "column_count": 5}: ok = False; det.append(ident + " layout")
+    if t["interface"]["key_style"] != "tenkey_style": ok = False; det.append(ident + " key_style")
+check("ipad_arc_tab_fields", ok, "; ".join(det) or "all match")
+arc_src = {"flick_qwerty_ipad_arc_jp": i_jp, "flick_qwerty_ipad_arc_en": i_en}
+for ident, t in arc_tabs.items():
+    kind = "jp" if ident.endswith("_jp") else "en"
+    keys = t["interface"]["keys"]
+    rects = [(k["specifier"]["x"], k["specifier"]["y"], k["specifier"]["width"], k["specifier"]["height"]) for k in keys]
+    ok, det = True, ""
+    for i, (x, y, w, h) in enumerate(rects):
+        if x < 0 or y < 0 or x + w > 30 or y + h > 5: ok = False; det = "out of bounds %s" % ((x, y, w, h),); break
+        for (x2, y2, w2, h2) in rects[i + 1:]:
+            if x < x2 + w2 and x2 < x + w and y < y2 + h2 and y2 < y + h: ok = False; det = "overlap %s vs %s" % ((x, y, w, h), (x2, y2, w2, h2)); break
+    check("ipad_arc_geometry_" + ident, ok, det or "%d keys no overlap, within 30x5" % len(rects))
+    by_pos = {(k["specifier"]["y"], k["specifier"]["x"]): k for k in keys}
+    src_by_pos = {(k["specifier"]["y"], k["specifier"]["x"]): k for k in arc_src[ident]["interface"]["keys"]}
+    check("ipad_arc_number_row_" + ident, all(by_pos[(0, x)] == src_by_pos[(0, x)] for x in (0, 2, 4, 6, 8, 10, 13, 17, 20, 22, 24, 26, 28)), "row0 identical to production (digits are tap keys, pairs + centre symbol)")
+    dig = [(k["specifier"], a.get("text")) for k in keys for v in k["key"].get("variations", []) for a in v["key"].get("press_actions", []) if a.get("type") == "input" and a.get("text", "").isdigit()]
+    check("ipad_arc_no_digit_flicks_" + ident, not dig, "digit flicks=%s" % dig)
+    def kbody(k): return {kk: vv for kk, vv in k.items() if kk != "specifier"}
+    dupok, dupdet = True, ""
+    for y in (1, 2, 3):
+        left_last = max(x for (yy, x) in by_pos if yy == y and x < 10)
+        if kbody(by_pos[(y, 10)]) != kbody(by_pos[(y, 20)]): dupok = False; dupdet = "y=%d x=10 dup != original at x=20" % y
+        if kbody(by_pos[(y, 18)]) != kbody(by_pos[(y, left_last)]): dupok = False; dupdet = "y=%d x=18 dup != original at x=%d" % (y, left_last)
+    check("ipad_arc_duplicates_match_" + ident, dupok, dupdet or "duplicates at x=10/18 identical to originals (rows 1-3)")
+    centre = [(k["specifier"]["y"], k["specifier"]["x"]) for k in keys if k["specifier"]["y"] in (1, 2, 3) and k["specifier"]["x"] in (12, 15)]
+    check("ipad_arc_centre_symbols_absent_" + ident, not centre, "centre=%s" % centre)
+    prof = {y: sorted(k["specifier"]["x"] for k in keys if k["specifier"]["y"] == y) for y in range(5)}
+    exp_prof = {0: [0, 2, 4, 6, 8, 10, 13, 17, 20, 22, 24, 26, 28],
+                1: [0, 3, 5, 7, 10, 18, 20, 22, 24, 26, 28] if kind == "jp" else [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26, 28],
+                2: [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26, 28],
+                3: [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26],
+                4: [0, 4, 8, 15, 22, 24, 26]}
+    check("ipad_arc_row_profiles_" + ident, prof == exp_prof, "prof=%s" % prof)
+    bot_diff = []
+    for x in (0, 4, 8, 15, 22, 24, 26):
+        a, b = by_pos[(4, x)], src_by_pos[(4, x)]
+        if x == 4:
+            aa, bb = json.loads(json.dumps(a)), json.loads(json.dumps(b))
+            for kk in (aa, bb):
+                for act in kk["key"]["press_actions"]:
+                    if act.get("type") == "move_tab": act["identifier"] = "*"
+            if aa != bb: bot_diff.append(x)
+        elif a != b: bot_diff.append(x)
+    check("ipad_arc_bottom_row_" + ident, not bot_diff, "diff at x=%s (bottom row == production except switch target)" % bot_diff)
+    mt = [(a.get("tab_type"), a.get("identifier")) for k in keys if k["key_type"] == "custom" for a in k["key"].get("press_actions", []) if a.get("type") == "move_tab"]
+    other = "flick_qwerty_ipad_arc_en" if kind == "jp" else "flick_qwerty_ipad_arc_jp"
+    own_sym1 = "flick_qwerty_ipad_" + kind + "_sym1"
+    check("ipad_arc_move_tabs_" + ident, ("custom", own_sym1) in mt and ("custom", other) in mt and all(x[1] in (own_sym1, other) for x in mt if x[0] == "custom"), "move_tabs=%s" % mt)
+    print(ident, "keys=", len(keys))
+
 # ---- Ofuzake keyboard (2-row ultra-low QWERTY, user request 2026-12-19) ----
 OF_UP = {"a": "q", "s": "w", "d": "e", "f": "r", "g": "t", "h": "y", "j": "u", "k": "i", "l": "o"}
 OF_DOWN = {"a": "z", "s": "x", "d": "c", "f": "v", "g": "b", "h": "n", "j": "m"}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Regenerate all layout previews (20 tabs) from the combined Custard JSONs.
+# Regenerate all layout previews (22 tabs) from the combined Custard JSONs.
 # Each PNG is written next to its source JSON inside flick-qwerty/,
 # gboard-copy/, ipad/ and ofuzake/ (tools/render_preview.py defaults).
 set -eu

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Render keyboard layout preview images from Custard JSON geometry.
 
-Reads the combined Custard JSON files (by default all four:
+Reads the combined Custard JSON files (by default all five:
 flick-qwerty/flick-qwerty.json, gboard-copy/gboard-copy.json,
-ipad/flick-qwerty-ipad.json and ofuzake/ofuzake.json), draws each tab's
+ipad/flick-qwerty-ipad.json, ipad/flick-qwerty-ipad-arc.json
+and ofuzake/ofuzake.json), draws each tab's
 key layout (main label in the center, flick assignments as small labels
 placed in the flick direction, long-press assignment in a corner) and
 writes PNG files as <identifier>.png next to each source JSON
@@ -292,6 +293,7 @@ def main():
         os.path.join(root, "flick-qwerty", "flick-qwerty.json"),
         os.path.join(root, "gboard-copy", "gboard-copy.json"),
         os.path.join(root, "ipad", "flick-qwerty-ipad.json"),
+        os.path.join(root, "ipad", "flick-qwerty-ipad-arc.json"),
         os.path.join(root, "ofuzake", "ofuzake.json"),
     ]
 
