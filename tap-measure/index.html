@@ -63,6 +63,10 @@
   .options .options-title { font-weight:700; color:var(--ink); }
   .options label { display:flex; align-items:center; gap:6px; cursor:pointer; }
   .options input { width:18px; height:18px; accent-color:var(--accent); }
+  .set-select { display:flex; gap:10px 22px; flex-wrap:wrap; align-items:center; margin:16px 0 4px; font-size:15px; }
+  .set-select .options-title { font-weight:700; }
+  .set-select label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .set-select input { width:18px; height:18px; accent-color:var(--accent); }
   .proposal-main { display:flex; flex-direction:column; }
   .trial-pane { flex:1 1 50%; min-height:0; padding:10px 12px; background:#f3f4f6;
     display:flex; flex-direction:column; gap:8px; }
@@ -79,6 +83,8 @@
     touch-action:manipulation; user-select:none; -webkit-user-select:none; }
   .try-key.function { background:#dbeafe; border-color:#93c5fd; }
   .try-key.pressed, .try-key:active { background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(1px); }
+  .try-key.armed { outline:2px dashed #dc2626; outline-offset:-5px; }
+  .excluded-chip { font-size:13px; padding:4px 10px; border-radius:999px; margin-right:6px; background:#fef2f2; border-color:#fecaca; color:#b91c1c; }
 </style>
 </head>
 <body>
@@ -91,12 +97,25 @@
     <ul>
       <li>計測する格子は<strong>空白</strong>です（キーの絵はありません）。上部に参照用の QWERTY 配列図が出るので、配列を覚えていなくても大丈夫です。</li>
       <li>タップした位置には、その文字の<strong>ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
-      <li>上部に<strong>英文が全文表示</strong>されます。タイピングゲームのように、ハイライトされた文字から順に、空白の格子を<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
-      <li>文章は全26文字をカバーするパングラム3本です。スペースは単語の間で自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
+      <li>上部に<strong>文章が全文表示</strong>されます。タイピングゲームのように、ハイライトされた文字から順に、空白の格子を<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
+      <li>文章セットは下で選べます。<strong>英語</strong>は全26文字をカバーするパングラム3本、<strong>ローマ字日本語</strong>はローマ字で日本語を打つときの実表記（し＝shi、ち＝chi、つ＝tsu、ん＝n／nn、長音＝ou／uu など）の日常文8本です。スペースは単語の間で自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
       <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
-      <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行＋Delete、カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。</li>
+      <li>周回数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
+      <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
+    <div class="set-select" role="radiogroup" aria-label="文章セット">
+      <span class="options-title">文章セット</span>
+      <label><input type="radio" name="sentence-set" value="english"> 英語</label>
+      <label><input type="radio" name="sentence-set" value="romaji"> ローマ字日本語</label>
+      <label><input type="radio" name="sentence-set" value="both" checked> 両方</label>
+    </div>
+    <div class="set-select" role="radiogroup" aria-label="周回数">
+      <span class="options-title">周回数</span>
+      <label><input type="radio" name="round-count" value="1" checked> 1周</label>
+      <label><input type="radio" name="round-count" value="2"> 2周</label>
+      <label><input type="radio" name="round-count" value="3"> 3周</label>
+    </div>
     <button id="btn-start" class="primary">計測をはじめる</button>
   </div>
 </section>
@@ -121,6 +140,7 @@
   <div id="summary"></div>
   <div class="toolbar">
     <button id="btn-to-proposal" class="primary">配置提案を見る</button>
+    <button id="btn-more-round">もう一周する（タップ累積）</button>
     <button id="btn-dl-measure">計測データJSONをダウンロード</button>
     <button id="btn-restart1">はじめからやり直す</button>
   </div>
@@ -133,8 +153,14 @@
   </header>
   <div class="options" aria-label="追加キー選択">
     <span class="options-title">追加キー</span>
-    <label><input type="checkbox" id="opt-functions" checked> 改行（Enter）＋ Delete</label>
+    <span class="note">改行（Enter）＋ Delete は常に入ります</span>
     <label><input type="checkbox" id="opt-punct" checked> カンマ（,）＋ ピリオド（.）</label>
+    <label><input type="checkbox" id="opt-exclude-mode"> キー除外モード（文字キーをタップで除外）</label>
+  </div>
+  <div id="excluded-bar" class="options hidden" aria-label="除外中のキー">
+    <span class="options-title">除外中</span>
+    <span id="excluded-list"></span>
+    <span class="note">チップをタップすると提案に戻ります。除外は提案だけが対象で、計測データは消えません。</span>
   </div>
   <main class="proposal-main">
     <div class="trial-pane">
@@ -152,7 +178,7 @@
     <button id="btn-dl-custard" class="primary">Custard JSONをダウンロード（azooKey用）</button>
     <button id="btn-back-analysis">分析に戻る</button>
     <button id="btn-restart2">はじめからやり直す</button>
-    <span class="note">選択中の追加キーを含みます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
+    <span class="note">改行・Delete は常時含まれます。カンマ・ピリオドの選択とキー除外も反映されます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
   </div>
 </section>
 
@@ -168,12 +194,44 @@ const TapMeasure = (() => {
     ["space_left","space_right"],
   ];
   const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
-  /* タイピング文章：全26文字をカバーするパングラム（英小文字＋スペースのみ） */
-  const SENTENCES = [
+  /* タイピング文章セット（いずれも英小文字＋スペースのみで構成する）
+     english：全26文字をカバーするパングラム3本
+     romaji ：ローマ字で日本語を打つときの実表記の日常文8本（し＝shi、ち＝chi、つ＝tsu、
+              ん＝n／nn、長音＝ou／uu、促音＝子音の重ね kk／tt／ss など）。
+              l・q・v・x はローマ字入力では使わないためローマ字文には含まれない
+     both   ：両方の合算（全26文字をカバーする） */
+  const ENGLISH_SENTENCES = [
     "the quick brown fox jumps over the lazy dog",
     "pack my box with five dozen liquor jugs",
     "sphinx of black quartz judge my vow",
   ];
+  const ROMAJI_SENTENCES = [
+    "minasan konnichiha",
+    "kyou wa ii tenki desu ne",
+    "ashita no kaigi wa juu ji kara desu",
+    "kinou katta hon wa omoshirokatta desu",
+    "fuyu wa yuki ga futte samui desu",
+    "chikai eki de ocha wo nomimasu",
+    "kaban ni pan to koohii wo iremasu",
+    "gakkou no mae de zasshi wo yomimasu",
+  ];
+  const SENTENCE_SETS = {
+    english: { id: "english", label: "英語", sentences: ENGLISH_SENTENCES },
+    romaji: { id: "romaji", label: "ローマ字日本語", sentences: ROMAJI_SENTENCES },
+    both: { id: "both", label: "両方", sentences: ENGLISH_SENTENCES.concat(ROMAJI_SENTENCES) },
+  };
+  let activeSetId = "both";
+  let SENTENCES = SENTENCE_SETS[activeSetId].sentences;
+  function useSentenceSet(id) {
+    if (SENTENCE_SETS[id]) { activeSetId = id; SENTENCES = SENTENCE_SETS[id].sentences; }
+    return SENTENCE_SETS[activeSetId];
+  }
+  function activeSentenceSet() { return SENTENCE_SETS[activeSetId]; }
+  function sentenceSetNote() {
+    if (activeSetId === "romaji") return "sample counts per key depend on letter frequency in romaji-typed Japanese sentences; l/q/v/x are not used in romaji input and have no samples; space hand is judged from tap x (<0.5 left, >=0.5 right)";
+    if (activeSetId === "both") return "sample counts per key depend on letter frequency across the English pangrams and the romaji-typed Japanese sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)";
+    return "sample counts per key depend on letter frequency in the sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)";
+  }
   function stream() { return SENTENCES.join("").split(""); }
   /* スペースはタップ位置の左右でどちらの親指かを判定する */
   function spaceHand(x) { return x < 0.5 ? "space_left" : "space_right"; }
@@ -220,7 +278,7 @@ const TapMeasure = (() => {
   }
   function normalizeOptions(opts) {
     return {
-      functions: !opts || opts.functions !== false,
+      functions: true, /* 改行（Enter）＋Delete は選択式をやめて常時含める */
       punctuation: !opts || opts.punctuation !== false,
     };
   }
@@ -300,8 +358,9 @@ const TapMeasure = (() => {
       type: "azookey-tap-measure", version: 1,
       created_at: createdAt || new Date().toISOString(),
       coordinate: "normalized 0..1 within grid area",
-      measurement_mode: "typing_sentences", sentences: SENTENCES,
-      note: "sample counts per key depend on letter frequency in the sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)",
+      measurement_mode: "typing_sentences", sentence_set: activeSetId, sentences: SENTENCES,
+      rounds_completed: SENTENCES.join("").length ? Math.round(taps.length / SENTENCES.join("").length * 1000) / 1000 : 0,
+      note: sentenceSetNote(),
       keys, reach: reach(taps),
     };
   }
@@ -354,7 +413,9 @@ const TapMeasure = (() => {
       },
     };
   }
-  return { COLS, ROWS, SENTENCES, stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard };
+  return { COLS, ROWS, ENGLISH_SENTENCES, ROMAJI_SENTENCES, SENTENCE_SETS, useSentenceSet, activeSentenceSet,
+    get SENTENCES() { return SENTENCES; },
+    stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 </script>
@@ -368,6 +429,8 @@ const screens = { intro: $("scr-intro"), measure: $("scr-measure"), analysis: $(
 function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
 
 let chars = [], pos = 0, taps = [], pins = [], charEls = [];
+let passageRounds = 1;      /* passage に組み立て済みの周回数 */
+let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
 
 /* QWERTY リファレンス（参照専用。計測グリッドの位置とは対応させない） */
 const refEl = $("ref");
@@ -387,8 +450,8 @@ for (const row of TM.ROWS.slice(0, 3)) {
   r.appendChild(c); refEl.appendChild(r);
 }
 
-function buildPassage() {
-  const wrap = $("passage"); wrap.innerHTML = ""; charEls = [];
+function appendPassageRound() {
+  const wrap = $("passage");
   TM.SENTENCES.forEach(sent => {
     const div = document.createElement("div"); div.className = "sent";
     for (const ch of sent) {
@@ -400,10 +463,35 @@ function buildPassage() {
     wrap.appendChild(div);
   });
 }
+function buildPassage() {
+  $("passage").innerHTML = ""; charEls = [];
+  for (let r = 0; r < passageRounds; r++) appendPassageRound();
+}
+function selectedSentenceSet() {
+  const el = document.querySelector('input[name="sentence-set"]:checked');
+  return el ? el.value : "both";
+}
+function selectedRounds() {
+  const el = document.querySelector('input[name="round-count"]:checked');
+  const n = el ? parseInt(el.value, 10) : 1;
+  return [1, 2, 3].includes(n) ? n : 1;
+}
 function startMeasure() {
-  chars = TM.stream(); pos = 0; taps = [];
+  TM.useSentenceSet(selectedSentenceSet());
+  passageRounds = selectedRounds();
+  const one = TM.stream();
+  chars = []; for (let r = 0; r < passageRounds; r++) chars = chars.concat(one);
+  pos = 0; taps = [];
   pins.forEach(p => p.remove()); pins = [];
+  excluded.clear();
   buildPassage();
+  show("measure"); updateCursor();
+}
+/* 分析画面からもう一周：タップとピンは累積したまま、文章を1周分追加して計測を続ける */
+function continueRound() {
+  passageRounds++;
+  chars = chars.concat(TM.stream());
+  appendPassageRound();
   show("measure"); updateCursor();
 }
 function updateCursor() {
@@ -411,7 +499,9 @@ function updateCursor() {
   const ch = chars[pos];
   $("prompt-key").textContent = ch === " " ? "スペース" : ch.toUpperCase();
   $("prompt-sub").textContent = "を打つ（文章のハイライト位置）";
-  $("progress").textContent = pos + " / " + chars.length;
+  const per = TM.stream().length;
+  const round = per ? Math.min(passageRounds, Math.floor(pos / per) + 1) : 1;
+  $("progress").textContent = pos + " / " + chars.length + "（" + round + "周目／全" + passageRounds + "周）";
   charEls.forEach((el, i) => {
     el.classList.toggle("done", i < pos);
     el.classList.toggle("current", i === pos);
@@ -419,7 +509,7 @@ function updateCursor() {
   /* ハイライト中の文だけ濃く表示する */
   let acc = 0;
   document.querySelectorAll("#passage .sent").forEach((div, si) => {
-    const len = TM.SENTENCES[si].length;
+    const len = TM.SENTENCES[si % TM.SENTENCES.length].length;
     div.classList.toggle("active", pos >= acc && pos < acc + len);
     acc += len;
   });
@@ -464,15 +554,26 @@ function drawGridLines(ctx, w, h) {
   for (let i = 1; i < 10; i++) { ctx.moveTo(0, h * i / 10); ctx.lineTo(w, h * i / 10); }
   ctx.stroke();
 }
+function summaryNote() {
+  const id = TM.activeSentenceSet().id;
+  const space = "スペースの左右はタップ位置 x<0.5／x≥0.5 で判定しています。";
+  if (id === "romaji") return " ※ローマ字日本語セットで計測しました。各キーのサンプル数は、日本語をローマ字で打つときの文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。l・q・v・x はローマ字入力では使わないためサンプルがありません。" + space;
+  if (id === "both") return " ※英語＋ローマ字日本語の両セットで計測しました。各キーのサンプル数は、両方の文章を通した文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。" + space;
+  return " ※各キーのサンプル数は、文章中の文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。" + space;
+}
 function finishMeasure() {
   show("analysis");
   requestAnimationFrame(drawAnalysis);
   const st = TM.stats(taps); const rc = TM.reach(taps);
+  const counts = TM.allKeys().filter(k => st[k])
+    .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
   $("summary").textContent =
-    "タップ総数 " + taps.length + " 件。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
+    "タップ総数 " + taps.length + " 件（" + passageRounds + "周分）。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
     "、右親指の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
     "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。" +
-    " ※各キーのサンプル数は、文章中の文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。スペースの左右はタップ位置 x<0.5／x≥0.5 で判定しています。";
+    "キー別サンプル数：" + counts + "。" +
+    " サンプルを増やしたい場合は「もう一周する」でタップを累積できます。" +
+    summaryNote();
 }
 function drawAnalysis() {
   /* ズームなし：正規化座標 0〜1 をキャンバス全域へそのまま写す（タップ範囲への自動フィットはしない） */
@@ -499,10 +600,35 @@ function drawAnalysis() {
   }
 }
 function proposalOptions() {
-  return { functions: $("opt-functions").checked, punctuation: $("opt-punct").checked };
+  return { functions: true, punctuation: $("opt-punct").checked };
+}
+/* 除外中の文字キーを除いた統計で提案を計算する（計測データ自体は変更しない） */
+function proposalStats() {
+  const st = TM.stats(taps);
+  const out = {};
+  for (const k of Object.keys(st)) if (!excluded.has(k)) out[k] = st[k];
+  return out;
 }
 function currentProposalRects() {
-  return TM.proposal(TM.stats(taps), proposalOptions());
+  return TM.proposal(proposalStats(), proposalOptions());
+}
+function excludeMode() { return $("opt-exclude-mode").checked; }
+function toggleExclude(key) {
+  if (excluded.has(key)) excluded.delete(key); else excluded.add(key);
+  buildProposalKeyboard();
+}
+function renderExcludedBar() {
+  const bar = $("excluded-bar"); const list = $("excluded-list");
+  list.innerHTML = "";
+  bar.classList.toggle("hidden", excluded.size === 0);
+  [...excluded].sort().forEach(k => {
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.className = "excluded-chip";
+    chip.textContent = k.toUpperCase() + " ✕";
+    chip.setAttribute("aria-label", k.toUpperCase() + " を提案に戻す");
+    chip.addEventListener("click", () => toggleExclude(k));
+    list.appendChild(chip);
+  });
 }
 function trialKeyLabel(key) {
   if (key.startsWith("space")) return "Space";
@@ -534,9 +660,15 @@ function buildProposalKeyboard() {
     b.style.top = "calc(" + (rc.y * 100 / TM.ROWS.length) + "% + 2px)";
     b.style.width = "calc(" + (rc.width * 100 / TM.COLS) + "% - 4px)";
     b.style.height = "calc(" + (100 / TM.ROWS.length) + "% - 4px)";
-    b.addEventListener("pointerdown", ev => { ev.preventDefault(); pressTryKey(rc.key, b); });
+    if (excludeMode() && /^[a-z]$/.test(rc.key)) b.classList.add("armed");
+    b.addEventListener("pointerdown", ev => {
+      ev.preventDefault();
+      if (excludeMode() && /^[a-z]$/.test(rc.key)) { toggleExclude(rc.key); return; }
+      pressTryKey(rc.key, b);
+    });
     kb.appendChild(b);
   }
+  renderExcludedBar();
 }
 function download(name, obj) {
   const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
@@ -548,10 +680,11 @@ $("btn-to-proposal").addEventListener("click", () => { show("proposal"); request
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
 $("btn-dl-measure").addEventListener("click", () => download("tap-measure-data.json", TM.buildMeasurementJSON(taps)));
 $("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(currentProposalRects())));
-$("opt-functions").addEventListener("change", buildProposalKeyboard);
 $("opt-punct").addEventListener("change", buildProposalKeyboard);
+$("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
+$("btn-more-round").addEventListener("click", continueRound);
 $("btn-clear-trial").addEventListener("click", () => { $("trial-text").value = ""; });
-const restart = () => show("intro");
+const restart = () => { excluded.clear(); show("intro"); };
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
