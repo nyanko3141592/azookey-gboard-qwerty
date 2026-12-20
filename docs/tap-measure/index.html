@@ -101,6 +101,9 @@
   .try-key.pressed, .try-key:active { background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(1px); }
   .try-key.armed { outline:2px dashed #dc2626; outline-offset:-5px; }
   .excluded-chip { font-size:13px; padding:4px 10px; border-radius:999px; margin-right:6px; background:#fef2f2; border-color:#fecaca; color:#b91c1c; }
+  #gif-panel { padding:12px 16px; background:#fff; border-top:1px solid var(--line); text-align:center; }
+  #gif-panel img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  #gif-panel .gif-actions { margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 </style>
 </head>
 <body>
@@ -130,6 +133,7 @@
       <li>セット数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
       <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
       <li>書き出しは3種あります：計測データJSON（重心・統計入り）、<strong>タップ点のみJSON</strong>（キー別に分けた生のタップ座標だけ。AI にそのまま読み込ませられます）、Custard JSON。Custard JSON はこのサイトの別ページ「Custardエディタ」でも開いて調整できます。</li>
+      <li>分析画面では、レイアウトがセットごとにどう最適化されていったかを<strong>アニメーションGIF</strong>で見られます（初期レイアウト→1セット目→…→最終形へ滑らかに遷移します）。GIF はダウンロードもできます。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
     <div class="set-select" role="radiogroup" aria-label="ベース配列">
@@ -189,8 +193,15 @@
   </header>
   <main><div id="grid-analysis" style="position:absolute;inset:0;background:#fff;"><canvas id="cv-analysis"></canvas></div></main>
   <div id="summary"></div>
+  <div id="gif-panel" class="hidden">
+    <img id="gif-img" alt="レイアウトがセットごとに最適化されていくアニメーションGIF">
+    <div class="gif-actions">
+      <button id="btn-dl-gif">GIFをダウンロード</button>
+    </div>
+  </div>
   <div class="toolbar">
     <button id="btn-to-proposal" class="primary">配置提案を見る</button>
+    <button id="btn-gif">最適化GIFを作る</button>
     <button id="btn-more-round">もう一周する（タップ累積）</button>
     <button id="btn-dl-measure">計測データJSONをダウンロード</button>
     <button id="btn-dl-points">タップ点のみJSONをダウンロード</button>
@@ -230,6 +241,7 @@
     <button id="btn-dl-custard" class="primary">Custard JSONをダウンロード（azooKey用）</button>
     <button id="btn-open-editor">Custardエディタで開く</button>
     <button id="btn-back-analysis">分析に戻る</button>
+    <button id="btn-gif-view">最適化GIFを見る</button>
     <button id="btn-restart2">はじめからやり直す</button>
     <span class="note">改行・Delete は常時含まれます。カンマ・ピリオドの選択とキー除外も反映されます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
   </div>
@@ -558,6 +570,9 @@ let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
 let setsCompleted = 0;      /* 打ち終えたセット数 */
 let guideRects = TM.standardGuideRects();  /* 現在のガイド形状（セット完了ごとに一括更新。計測中は固定） */
 let guideSize = null;       /* 計測開始時に記録したガイド領域のピクセル寸法 {w, h}。分析描画のアスペクト保持に使う */
+let layoutHistory = [];     /* セットごとのレイアウト履歴（初期＋セット完了ごとに積む）。最適化GIFの素材 */
+let gifUrl = null, gifStamp = "";  /* 生成済み最適化GIFのキャッシュ（履歴が変わったら作り直す） */
+function snapshotRects(rects) { return rects.map(r => ({ key: r.key, x: r.x, y: r.y, width: r.width, height: r.height })); }
 
 /* ベース配列の選択肢（プリセットから生成。プリセットを足すと自動で増える） */
 {
@@ -631,6 +646,8 @@ function startMeasure() {
   excluded.clear();
   setsCompleted = 0;
   guideRects = TM.standardGuideRects(TM.baseLayoutById(baseLayoutId).rows);
+  layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects) }];
+  resetGifCache();
   buildPassage();
   paintRects(guide, guideRects);
   show("measure"); updateCursor();
@@ -650,6 +667,7 @@ function onSetComplete() {
   setsCompleted++;
   const prevRects = guideRects;
   guideRects = TM.adaptGuideRects(TM.stats(taps), guideRects, TM.baseLayoutById(baseLayoutId).rows);
+  layoutHistory.push({ label: setsCompleted + "セット目", rects: snapshotRects(guideRects) });
   $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
   $("adapt-note").textContent = "予定" + plannedSets + "セット中 " + setsCompleted + "セット完了。タップ累計 " + taps.length + " 件。この形が次のセットのガイドになります。";
   show("adapt");
@@ -929,12 +947,224 @@ $("opt-punct").addEventListener("change", buildProposalKeyboard);
 $("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
 $("btn-more-round").addEventListener("click", beginSet);
 $("btn-clear-trial").addEventListener("click", () => { $("trial-text").value = ""; });
-const restart = () => { excluded.clear(); show("intro"); };
+const restart = () => { excluded.clear(); resetGifCache(); show("intro"); };
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
   if (screens.measure.classList.contains("active")) recordGuideSize();
   if (screens.analysis.classList.contains("active")) drawAnalysis();
+});
+
+/* ========= 最適化GIF（セットごとのレイアウト変化をアニメーション化） =========
+   GIF89a エンコーダ（LZW＋パレット化）をこのページ内に実装し、外部ライブラリや
+   CDN に依存せずブラウザ内で完結させる。フレームは layoutHistory（初期＋セット
+   完了ごとのレイアウト）を補間して生成し、NETSCAPE2.0 で無限ループさせる。 */
+function resetGifCache() {
+  if (gifUrl) { URL.revokeObjectURL(gifUrl); gifUrl = null; }
+  gifStamp = "";
+  const p = $("gif-panel"); if (p) p.classList.add("hidden");
+  const img = $("gif-img"); if (img) img.removeAttribute("src");
+}
+function gifLzwEncode(indices, minCodeSize) {
+  const out = [];
+  let bitBuf = 0, bitCnt = 0;
+  const emit = (code, size) => {
+    bitBuf |= code << bitCnt; bitCnt += size;
+    while (bitCnt >= 8) { out.push(bitBuf & 255); bitBuf >>= 8; bitCnt -= 8; }
+  };
+  const CLEAR = 1 << minCodeSize, EOI = CLEAR + 1;
+  let size = minCodeSize + 1;
+  let table = new Map(), nextCode = EOI + 1;
+  emit(CLEAR, size);
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const c = indices[i];
+    const key = prefix * 256 + c;
+    const hit = table.get(key);
+    if (hit !== undefined) { prefix = hit; continue; }
+    emit(prefix, size);
+    if (nextCode < 4096) {
+      table.set(key, nextCode++);
+      /* 辞書の最大割当コードが現コード長の上限に達したら、次に送るコードから1ビット増やす */
+      if (nextCode - 1 === (1 << size) && size < 12) size++;
+    } else {
+      emit(CLEAR, size);
+      table = new Map(); nextCode = EOI + 1; size = minCodeSize + 1;
+    }
+    prefix = c;
+  }
+  emit(prefix, size);
+  emit(EOI, size);
+  if (bitCnt > 0) out.push(bitBuf & 255);
+  return out;
+}
+function gifBuildPalette(canvases) {
+  const hist = new Map();
+  for (const cv of canvases) {
+    const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+    for (let i = 0; i < d.length; i += 28) { /* 7px ごとにサンプリングして頻度を数える */
+      const key = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      hist.set(key, (hist.get(key) || 0) + 1);
+    }
+  }
+  const top = [...hist.entries()].sort((a, b) => b[1] - a[1]).slice(0, 256);
+  const palette = top.map(([k]) => [(k >> 16) & 255, (k >> 8) & 255, k & 255]);
+  const exact = new Map();
+  palette.forEach((rgb, i) => exact.set((rgb[0] << 16) | (rgb[1] << 8) | rgb[2], i));
+  while (palette.length < 256) palette.push([0, 0, 0]);
+  return { palette, exact, cache: new Map() };
+}
+function gifIndexOf(pal, r, g, b) {
+  const key = (r << 16) | (g << 8) | b;
+  const e = pal.exact.get(key);
+  if (e !== undefined) return e;
+  const cached = pal.cache.get(key);
+  if (cached !== undefined) return cached;
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < pal.palette.length; i++) {
+    const p = pal.palette[i];
+    const dr = r - p[0], dg = g - p[1], db = b - p[2];
+    const dist = dr * dr + dg * dg + db * db;
+    if (dist < bestD) { bestD = dist; best = i; }
+  }
+  pal.cache.set(key, best);
+  return best;
+}
+function gifAssemble(frames, width, height, pal) {
+  const bytes = [];
+  const putStr = s => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+  const put16 = v => { bytes.push(v & 255, (v >> 8) & 255); };
+  putStr("GIF89a");
+  put16(width); put16(height);
+  bytes.push(0xF7, 0, 0); /* グローバルカラーテーブル 256色 */
+  for (const rgb of pal.palette) bytes.push(rgb[0], rgb[1], rgb[2]);
+  bytes.push(0x21, 0xFF, 0x0B); putStr("NETSCAPE2.0"); bytes.push(0x03, 0x01, 0x00, 0x00, 0x00); /* ループ回数 0＝無限 */
+  for (const f of frames) {
+    bytes.push(0x21, 0xF9, 0x04, 0x00, f.delay & 255, (f.delay >> 8) & 255, 0x00, 0x00); /* GCE（遅延） */
+    bytes.push(0x2C); put16(0); put16(0); put16(width); put16(height); bytes.push(0x00); /* 画像記述子 */
+    bytes.push(8); /* LZW 最小符号長 */
+    const data = gifLzwEncode(f.indices, 8);
+    for (let i = 0; i < data.length; i += 255) {
+      const chunk = data.slice(i, i + 255);
+      bytes.push(chunk.length);
+      for (const b of chunk) bytes.push(b);
+    }
+    bytes.push(0x00);
+  }
+  bytes.push(0x3B);
+  return new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+}
+function gifRoundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+/* 1段階分のフレームを描く。見た目は計測ガイド／適応プレビュー（.guide-key）に合わせる */
+function gifStageCanvas(rects, label, sub) {
+  const W = 960, band = 60;
+  const kh = Math.max(120, Math.round(W / guideAspect()));
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = band + kh;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, band + kh);
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#111827"; ctx.textAlign = "left";
+  ctx.font = "700 30px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+  ctx.fillText(label, 24, band / 2 + 2);
+  ctx.fillStyle = "#6b7280"; ctx.textAlign = "right";
+  ctx.font = "500 22px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+  ctx.fillText(sub, W - 24, band / 2 + 2);
+  ctx.save();
+  ctx.translate(0, band);
+  ctx.fillStyle = "#f9fafb"; ctx.fillRect(0, 0, W, kh);
+  ctx.strokeStyle = "rgba(31,41,55,.06)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 1; i < 30; i++) { ctx.moveTo(W * i / 30, 0); ctx.lineTo(W * i / 30, kh); }
+  for (let i = 1; i < 4; i++) { ctx.moveTo(0, kh * i / 4); ctx.lineTo(W, kh * i / 4); }
+  ctx.stroke();
+  ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0, 0, W, 1);
+  for (const rc of rects) {
+    const x = rc.x * W, y = rc.y * kh, w = rc.width * W, h = rc.height * kh;
+    gifRoundRect(ctx, x + 2, y + 2, Math.max(4, w - 4), Math.max(4, h - 4), 10);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 2; ctx.stroke();
+    const isSpace = rc.key.startsWith("space");
+    ctx.fillStyle = isSpace ? "#6b7280" : "#1f2937";
+    ctx.font = (isSpace ? "600 20px " : "700 27px ") + "-apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(isSpace ? "Space" : rc.key.toUpperCase(), x + w / 2, y + h / 2 + 1);
+  }
+  ctx.restore();
+  return cv;
+}
+function gifLerpRects(a, b, t) {
+  const bm = {};
+  for (const r of b) bm[r.key] = r;
+  return a.map(r => {
+    const s = bm[r.key];
+    if (!s) return { key: r.key, x: r.x, y: r.y, width: r.width, height: r.height };
+    return { key: r.key, x: r.x + (s.x - r.x) * t, y: r.y + (s.y - r.y) * t, width: r.width + (s.width - r.width) * t, height: r.height + (s.height - r.height) * t };
+  });
+}
+function generateOptGif() {
+  const stamp = layoutHistory.length + ":" + taps.length;
+  if (gifUrl && gifStamp === stamp) return gifUrl;
+  const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  const STEPS = 8; /* 段階間の補間フレーム数 */
+  const raw = [];
+  stages.forEach((st, i) => {
+    const isLast = i === stages.length - 1;
+    const sub = (i + 1) + " / " + stages.length;
+    const label = st.label === "初期" ? "初期レイアウト" : st.label + (isLast && stages.length > 1 ? "（最終形）" : "");
+    raw.push({ rects: st.rects, label, sub, delay: 90 });
+    if (!isLast) {
+      const nl = stages[i + 1].label === "初期" ? "初期レイアウト" : stages[i + 1].label;
+      for (let s = 1; s <= STEPS; s++) {
+        const t = s / (STEPS + 1), e = t * t * (3 - 2 * t); /* smoothstep で滑らかに */
+        raw.push({ rects: gifLerpRects(st.rects, stages[i + 1].rects, e), label: nl + "へ最適化中", sub, delay: 6 });
+      }
+    }
+  });
+  const canvases = raw.map(f => gifStageCanvas(f.rects, f.label, f.sub));
+  const pal = gifBuildPalette(canvases);
+  const frames = canvases.map((cv, i) => {
+    const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+    const idx = new Uint8Array(cv.width * cv.height);
+    for (let p = 0, j = 0; p < idx.length; p++, j += 4) idx[p] = gifIndexOf(pal, d[j], d[j + 1], d[j + 2]);
+    return { indices: idx, delay: raw[i].delay };
+  });
+  const blob = gifAssemble(frames, canvases[0].width, canvases[0].height, pal);
+  if (gifUrl) URL.revokeObjectURL(gifUrl);
+  gifUrl = URL.createObjectURL(blob);
+  gifStamp = stamp;
+  return gifUrl;
+}
+function showOptGif() {
+  const btn = $("btn-gif");
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "GIF作成中…";
+  setTimeout(() => {
+    try {
+      $("gif-img").src = generateOptGif();
+      $("gif-panel").classList.remove("hidden");
+    } catch (e) { console.error(e); }
+    btn.disabled = false;
+    btn.textContent = old;
+  }, 30);
+}
+$("btn-gif").addEventListener("click", showOptGif);
+$("btn-gif-view").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); showOptGif(); });
+$("btn-dl-gif").addEventListener("click", () => {
+  if (!gifUrl) return;
+  const a = document.createElement("a");
+  a.href = gifUrl;
+  a.download = "azuki-optimization.gif";
+  a.click();
 });
 </script>
 </body>
