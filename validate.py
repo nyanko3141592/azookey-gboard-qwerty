@@ -612,7 +612,7 @@ for ident, t in tabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
 for ident, t in ctabs.items():
     print(ident, "keys=", len(t["interface"]["keys"]))
-# ---- iPad arc variant (measured thumb-reach layout; user decisions 2026-12-20 11:52-11:53) ----
+# ---- iPad arc variant (measured thumb-reach layout; user decisions 2026-12-20 11:52-11:53, Q-row update 12:11) ----
 # Independent variant of the iPad tabs: letter clusters follow the thumb
 # ranges measured from the user's finger-range screenshot.  Two draft
 # conclusions were overridden by the user and are asserted here as spec:
@@ -621,6 +621,10 @@ for ident, t in ctabs.items():
 # number row is identical to production (digits are real tap keys; the
 # draft's digit flicks on R/T/Y/U are withdrawn).  Centre symbol keys
 # (x=12 / x=15) are NOT restored.
+# Update (2026-12-20 12:11): the Y duplicate at x=10 must sit directly next
+# to the original T (x=8, width 2), and JP restores Q as its own key --
+# the Q row reads Q W E R T (each width 2, x=0/2/4/6/8) on both tabs, with
+# JP's Q/W key bodies identical to the phone flick_qwerty JP keys.
 arc_combined = json.load(open(base + "ipad/flick-qwerty-ipad-arc.json"))
 arc_jp = json.load(open(base + "ipad/flick-qwerty-ipad-arc-jp.json"))
 arc_en = json.load(open(base + "ipad/flick-qwerty-ipad-arc-en.json"))
@@ -662,11 +666,23 @@ for ident, t in arc_tabs.items():
         if kbody(by_pos[(y, 10)]) != kbody(by_pos[(y, 20)]): dupok = False; dupdet = "y=%d x=10 dup != original at x=20" % y
         if kbody(by_pos[(y, 18)]) != kbody(by_pos[(y, left_last)]): dupok = False; dupdet = "y=%d x=18 dup != original at x=%d" % (y, left_last)
     check("ipad_arc_duplicates_match_" + ident, dupok, dupdet or "duplicates at x=10/18 identical to originals (rows 1-3)")
+    # Q row shape + Y-duplicate adjacency to T (user instruction 2026-12-20 12:11)
+    qrow = []
+    for x in (0, 2, 4, 6, 8, 10):
+        kk = by_pos[(1, x)]
+        lab = kk["key"]["design"]["label"]
+        qrow.append((kk["specifier"]["x"], kk["specifier"]["width"], lab.get("main") if isinstance(lab, dict) else None))
+    check("ipad_arc_qrow_shape_" + ident, qrow == [(0, 2, "Q"), (2, 2, "W"), (4, 2, "E"), (6, 2, "R"), (8, 2, "T"), (10, 2, "Y")], "qrow=%s" % qrow)
+    t_sp = by_pos[(1, 8)]["specifier"]
+    check("ipad_arc_ydup_adjacent_t_" + ident, t_sp["x"] + t_sp["width"] == by_pos[(1, 10)]["specifier"]["x"] == 10, "T spans %d..%d, Y dup at x=%d" % (t_sp["x"], t_sp["x"] + t_sp["width"], by_pos[(1, 10)]["specifier"]["x"]))
+    if kind == "jp":
+        phone_by_pos = {(k["specifier"]["y"], k["specifier"]["x"]): k for k in jp["interface"]["keys"]}
+        check("ipad_arc_jp_qw_match_phone", kbody(by_pos[(1, 0)]) == kbody(phone_by_pos[(1, 0)]) and kbody(by_pos[(1, 2)]) == kbody(phone_by_pos[(1, 2)]), "JP Q/W bodies identical to phone flick_qwerty JP Q/W")
     centre = [(k["specifier"]["y"], k["specifier"]["x"]) for k in keys if k["specifier"]["y"] in (1, 2, 3) and k["specifier"]["x"] in (12, 15)]
     check("ipad_arc_centre_symbols_absent_" + ident, not centre, "centre=%s" % centre)
     prof = {y: sorted(k["specifier"]["x"] for k in keys if k["specifier"]["y"] == y) for y in range(5)}
     exp_prof = {0: [0, 2, 4, 6, 8, 10, 13, 17, 20, 22, 24, 26, 28],
-                1: [0, 3, 5, 7, 10, 18, 20, 22, 24, 26, 28] if kind == "jp" else [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26, 28],
+                1: [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26, 28],
                 2: [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26, 28],
                 3: [0, 2, 4, 6, 8, 10, 18, 20, 22, 24, 26],
                 4: [0, 4, 8, 15, 22, 24, 26]}
