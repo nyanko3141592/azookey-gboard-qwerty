@@ -6,11 +6,11 @@ Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard
 
 ## 4つの版
 
-- **flick_qwerty（オリジナル版）** `flick-qwerty.json` — 数字専用行（最上段）＋全英字キーに記号フリックを統合した独自版。JPは土台をGboard日本語QWERTYに合わせ、「ー」専用キーをA段末尾に、「、。?!」フリック句読点キーを下段に配置し、カーソルキー（◀▶）も備えます。さらに ?123 キーとGboard式記号面（専用タブ、言語別2面）も備え、フリックと記号面の二経路で記号が打てます。
-- **完全コピー版** `gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。JPは実機スクリーンショットで確認した日本語QWERTYの並び（2段目末尾の「ー」キー、下段の句読点・カーソルキー配置）に合わせています。
+- **flick_qwerty（オリジナル版）** `flick-qwerty/flick-qwerty.json` — 数字専用行（最上段）＋全英字キーに記号フリックを統合した独自版。JPは土台をGboard日本語QWERTYに合わせ、「ー」専用キーをA段末尾に、「、。?!」フリック句読点キーを下段に配置し、カーソルキー（◀▶）も備えます。さらに ?123 キーとGboard式記号面（専用タブ、言語別2面）も備え、フリックと記号面の二経路で記号が打てます。
+- **完全コピー版** `gboard-copy/gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。JPは実機スクリーンショットで確認した日本語QWERTYの並び（2段目末尾の「ー」キー、下段の句読点・カーソルキー配置）に合わせています。
 - flick_qwerty／完全コピー版はどちらもメイン2タブ（JP／EN）＋記号4タブの計6タブ入り。identifier が違うので両方読み込んで使い比べできます。
-- **iPad版** `flick-qwerty-ipad.json` — iPad（分割キーボード想定）向けの flick_qwerty 派生。グリッド30単位×5段、英字キーを左右のクラスタに寄せて中央三分の一には内側列の複製キーと記号だけを置く。メイン2タブ（JP／EN）＋記号4タブの計6タブ入り。詳細は下記「iPad版」節。
-- **おふざけキーボード** `ofuzake.json` — ホーム段（A〜L）のキーだけを実キーにした、2段だけの超低背キーボード。上段（Q〜P）は上フリック、下段（Z〜M）は下フリックで出す。メイン2タブ（JP／EN）のみで、記号面は flick_qwerty の記号面を流用します（併せて読み込む前提）。詳細は下記「おふざけキーボード」節。
+- **iPad版** `ipad/flick-qwerty-ipad.json` — iPad（分割キーボード想定）向けの flick_qwerty 派生。グリッド30単位×5段、英字キーを左右のクラスタに寄せて中央三分の一には内側列の複製キーと記号だけを置く。メイン2タブ（JP／EN）＋記号4タブの計6タブ入り。詳細は下記「iPad版」節。
+- **おふざけキーボード** `ofuzake/ofuzake.json` — ホーム段（A〜L）のキーだけを実キーにした、2段だけの超低背キーボード。上段（Q〜P）は上フリック、下段（Z〜M）は下フリックで出す。メイン2タブ（JP／EN）のみで、記号面は flick_qwerty の記号面を流用します（併せて読み込む前提）。詳細は下記「おふざけキーボード」節。
 
 ## プレビュー
 
@@ -18,57 +18,57 @@ Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard
 
 ### flick_qwerty（オリジナル版）
 
-![Flick QWERTY JP](previews/flick_qwerty_jp.png)
+![Flick QWERTY JP](flick-qwerty/flick_qwerty_jp.png)
 
-![Flick QWERTY EN](previews/flick_qwerty_en.png)
+![Flick QWERTY EN](flick-qwerty/flick_qwerty_en.png)
 
 記号面（左: 1面目 ?123面 / 右: 2面目 =\<面）
 
 JP:
 
-<img src="previews/flick_qwerty_jp_sym1.png" width="49%"> <img src="previews/flick_qwerty_jp_sym2.png" width="49%">
+<img src="flick-qwerty/flick_qwerty_jp_sym1.png" width="49%"> <img src="flick-qwerty/flick_qwerty_jp_sym2.png" width="49%">
 
 EN:
 
-<img src="previews/flick_qwerty_en_sym1.png" width="49%"> <img src="previews/flick_qwerty_en_sym2.png" width="49%">
+<img src="flick-qwerty/flick_qwerty_en_sym1.png" width="49%"> <img src="flick-qwerty/flick_qwerty_en_sym2.png" width="49%">
 
 ### 完全コピー版
 
-![Gboard Copy JP](previews/gboard_copy_jp.png)
+![Gboard Copy JP](gboard-copy/gboard_copy_jp.png)
 
-![Gboard Copy EN](previews/gboard_copy_en.png)
+![Gboard Copy EN](gboard-copy/gboard_copy_en.png)
 
 記号面（左: 1面目 ?123面 / 右: 2面目 =\<面）
 
 JP:
 
-<img src="previews/gboard_copy_jp_sym1.png" width="49%"> <img src="previews/gboard_copy_jp_sym2.png" width="49%">
+<img src="gboard-copy/gboard_copy_jp_sym1.png" width="49%"> <img src="gboard-copy/gboard_copy_jp_sym2.png" width="49%">
 
 EN:
 
-<img src="previews/gboard_copy_en_sym1.png" width="49%"> <img src="previews/gboard_copy_en_sym2.png" width="49%">
+<img src="gboard-copy/gboard_copy_en_sym1.png" width="49%"> <img src="gboard-copy/gboard_copy_en_sym2.png" width="49%">
 
 ### iPad版
 
-![Flick QWERTY iPad JP](previews/flick_qwerty_ipad_jp.png)
+![Flick QWERTY iPad JP](ipad/flick_qwerty_ipad_jp.png)
 
-![Flick QWERTY iPad EN](previews/flick_qwerty_ipad_en.png)
+![Flick QWERTY iPad EN](ipad/flick_qwerty_ipad_en.png)
 
 記号面（左: 1面目 ?123面 / 右: 2面目 =\<面）
 
 JP:
 
-<img src=previews/flick_qwerty_ipad_jp_sym1.png width=49%> <img src=previews/flick_qwerty_ipad_jp_sym2.png width=49%>
+<img src=ipad/flick_qwerty_ipad_jp_sym1.png width=49%> <img src=ipad/flick_qwerty_ipad_jp_sym2.png width=49%>
 
 EN:
 
-<img src=previews/flick_qwerty_ipad_en_sym1.png width=49%> <img src=previews/flick_qwerty_ipad_en_sym2.png width=49%>
+<img src=ipad/flick_qwerty_ipad_en_sym1.png width=49%> <img src=ipad/flick_qwerty_ipad_en_sym2.png width=49%>
 
 ### おふざけキーボード
 
-![おふざけキーボード JP](previews/ofuzake_jp.png)
+![おふざけキーボード JP](ofuzake/ofuzake_jp.png)
 
-![おふざけキーボード EN](previews/ofuzake_en.png)
+![おふざけキーボード EN](ofuzake/ofuzake_en.png)
 
 ## iPad版（flick-qwerty-ipad.json）
 
@@ -119,18 +119,18 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 
 ## ファイル
 
-- `flick-qwerty.json`（6タブ combined）/ `flick-qwerty-jp.json` / `flick-qwerty-en.json` / `flick-qwerty-jp-sym1.json` / `flick-qwerty-jp-sym2.json` / `flick-qwerty-en-sym1.json` / `flick-qwerty-en-sym2.json` — flick_qwerty（combined／個別。sym1＝?123面、sym2＝=\<面）
-- `gboard-copy.json`（6タブ combined）/ `gboard-copy-jp.json` / `gboard-copy-en.json` / `gboard-copy-jp-sym1.json` / `gboard-copy-jp-sym2.json` / `gboard-copy-en-sym1.json` / `gboard-copy-en-sym2.json` — コピー版（combined／個別）
-- `flick-qwerty-ipad.json`（6タブ combined）/ `flick-qwerty-ipad-jp.json` / `flick-qwerty-ipad-en.json` / `flick-qwerty-ipad-jp-sym1.json` / `flick-qwerty-ipad-jp-sym2.json` / `flick-qwerty-ipad-en-sym1.json` / `flick-qwerty-ipad-en-sym2.json` — iPad版（combined／個別）
-- `ofuzake.json`（2タブ combined）/ `ofuzake-jp.json` / `ofuzake-en.json` — おふざけキーボード（combined／個別。記号面は flick_qwerty 側を流用）
+- `flick-qwerty/flick-qwerty.json`（6タブ combined）/ `flick-qwerty/flick-qwerty-jp.json` / `flick-qwerty/flick-qwerty-en.json` / `flick-qwerty/flick-qwerty-jp-sym1.json` / `flick-qwerty/flick-qwerty-jp-sym2.json` / `flick-qwerty/flick-qwerty-en-sym1.json` / `flick-qwerty/flick-qwerty-en-sym2.json` — flick_qwerty（combined／個別。sym1＝?123面、sym2＝=\<面）
+- `gboard-copy/gboard-copy.json`（6タブ combined）/ `gboard-copy/gboard-copy-jp.json` / `gboard-copy/gboard-copy-en.json` / `gboard-copy/gboard-copy-jp-sym1.json` / `gboard-copy/gboard-copy-jp-sym2.json` / `gboard-copy/gboard-copy-en-sym1.json` / `gboard-copy/gboard-copy-en-sym2.json` — コピー版（combined／個別）
+- `ipad/flick-qwerty-ipad.json`（6タブ combined）/ `ipad/flick-qwerty-ipad-jp.json` / `ipad/flick-qwerty-ipad-en.json` / `ipad/flick-qwerty-ipad-jp-sym1.json` / `ipad/flick-qwerty-ipad-jp-sym2.json` / `ipad/flick-qwerty-ipad-en-sym1.json` / `ipad/flick-qwerty-ipad-en-sym2.json` — iPad版（combined／個別）
+- `ofuzake/ofuzake.json`（2タブ combined）/ `ofuzake/ofuzake-jp.json` / `ofuzake/ofuzake-en.json` — おふざけキーボード（combined／個別。記号面は flick_qwerty 側を流用）
 - `SPEC.md` — 仕様・調査出典・記号マップ・シフト挙動の調査記録
 - `validate.py` / `check.sh` — JSONの整合性チェック（下記）
-- `previews/` — 全20タブのレイアウトプレビュー画像（`tools/render_preview.py` でJSONから生成）
+- プレビュー画像（`flick_qwerty_jp.png` 等）— 全20タブのレイアウトプレビュー。各キーボードのフォルダ内にJSONと並べて配置（生成は下記「レンダリング」節）
 - `tools/CustardValidator/` — CustardKit の Codable 型でJSONをデコード検証する小さなSwift製CLI（依存は GitHub 上の [azooKey/CustardKit](https://github.com/azooKey/CustardKit) を参照）
 
 ## 読み込み手順
 
-1. 使いたい combined JSON（`flick-qwerty.json`、`gboard-copy.json`、`flick-qwerty-ipad.json` または `ofuzake.json`）を iPhone で開ける場所へ置く（iCloud Drive 等）。
+1. 使いたい combined JSON（`flick-qwerty/flick-qwerty.json`、`gboard-copy/gboard-copy.json`、`ipad/flick-qwerty-ipad.json` または `ofuzake/ofuzake.json`）を iPhone で開ける場所へ置く（iCloud Drive 等）。
 2. azooKey アプリ →「拡張」→「カスタムタブの管理」→「読み込む」→ ファイルを選ぶ。
 3. 読み込まれたら「保存」。
 4. キーボードで変換候補欄を長押ししてタブバーを表示し、「Flick QWERTY JP」「Gboard Copy JP」等を選ぶ。
@@ -170,6 +170,16 @@ Gboard 本体の機能で、Custard JSON では再現できないもの（無理
 - 片手モード等のレイアウト変更、ツールバー（ショートカット列）
 - 記号面は専用タブで Gboard の2面構成に寄せましたが、段内の細部は資料により差異があり、/ と < > はフリックへの補完配置です。記号面の長押しバリエーション（分数・通貨切替等）と3ページ目以降は未再現です
 - JP下段の「あa1」キー（三状態サイクル）は Custard の1キーで再現できないため、?123 と言語切替キーに分離しています。JPレイアウトの基準は Android版Gboard（実機スクリーンショット）で、iOS版Gboardとは下段構成が異なる場合があります（詳細は SPEC.md）
+
+## レンダリング（プレビュー再生成）
+
+全20タブのプレビュー画像は、combined JSON から一括で再生成できます。
+
+```bash
+tools/render_all.sh
+```
+
+`tools/render_preview.py` が4つの combined JSON（`flick-qwerty/flick-qwerty.json`、`gboard-copy/gboard-copy.json`、`ipad/flick-qwerty-ipad.json`、`ofuzake/ofuzake.json`）を読み、各タブの PNG をその JSON と同じフォルダへ `<identifier>.png` として書き出します。個別に描きたい場合は `python3 tools/render_preview.py <combined JSON> [--out <出力先>]` の形で指定できます。
 
 ## 検証方法（check.sh）
 

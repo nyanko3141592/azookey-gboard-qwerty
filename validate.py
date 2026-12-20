@@ -12,14 +12,14 @@ JP_SYM = dict(EN_SYM)
 JP_SYM.update({'d':'¥','g':'〜','h':'・','k':'（','l':'）','c':'「','v':'」','b':'；','n':'！','m':'？'})
 SYMS = {"flick_qwerty_jp": JP_SYM, "flick_qwerty_en": EN_SYM}
 
-combined = json.load(open(base+"flick-qwerty.json"))
-jp = json.load(open(base+"flick-qwerty-jp.json"))
-en = json.load(open(base+"flick-qwerty-en.json"))
+combined = json.load(open(base+"flick-qwerty/flick-qwerty.json"))
+jp = json.load(open(base+"flick-qwerty/flick-qwerty-jp.json"))
+en = json.load(open(base+"flick-qwerty/flick-qwerty-en.json"))
 flick_tabs = {i: json.load(open(base+f)) for i, f in {
-    "flick_qwerty_jp_sym1": "flick-qwerty-jp-sym1.json",
-    "flick_qwerty_jp_sym2": "flick-qwerty-jp-sym2.json",
-    "flick_qwerty_en_sym1": "flick-qwerty-en-sym1.json",
-    "flick_qwerty_en_sym2": "flick-qwerty-en-sym2.json",
+    "flick_qwerty_jp_sym1": "flick-qwerty/flick-qwerty-jp-sym1.json",
+    "flick_qwerty_jp_sym2": "flick-qwerty/flick-qwerty-jp-sym2.json",
+    "flick_qwerty_en_sym1": "flick-qwerty/flick-qwerty-en-sym1.json",
+    "flick_qwerty_en_sym2": "flick-qwerty/flick-qwerty-en-sym2.json",
 }.items()}
 check("a_json_valid", True, "all 7 flick_qwerty files parsed")
 check("combined_is_list6", isinstance(combined, list) and len(combined)==6, "tabs=%s" % [t["identifier"] for t in combined])
@@ -104,9 +104,9 @@ bot = [press(k) for k in keys_by_row(en, 4)]
 check("en_comma_period", "," in bot and "." in bot, "bottom=%s" % bot)
 # ---- Gboard faithful copy version ----
 COPY_SYM = {'a':'@','s':'#','d':'$','f':'%','g':'&','h':'-','j':'+','k':'(','l':')','z':'*','x':'"','c':"'",'v':':','b':';','n':'!','m':'?'}
-cc = json.load(open(base+"gboard-copy.json"))
-cjp = json.load(open(base+"gboard-copy-jp.json"))
-cen = json.load(open(base+"gboard-copy-en.json"))
+cc = json.load(open(base+"gboard-copy/gboard-copy.json"))
+cjp = json.load(open(base+"gboard-copy/gboard-copy-jp.json"))
+cen = json.load(open(base+"gboard-copy/gboard-copy-en.json"))
 ctabs = {t["identifier"]: t for t in cc if t["identifier"] in ("gboard_copy_jp", "gboard_copy_en")}
 check("copy_combined_matches", ctabs == {"gboard_copy_jp": cjp, "gboard_copy_en": cen})
 cexp = {"gboard_copy_jp": ("Gboard Copy JP","ja_JP","roman2kana"), "gboard_copy_en": ("Gboard Copy EN","en_US","direct")}
@@ -169,10 +169,10 @@ check("copy_en_bottom_punct", "," in bot_en and "." in bot_en, "bottom=%s" % bot
 
 # ---- Gboard copy: dedicated symbol tabs (sym1/sym2 per language) ----
 SYM_FILES = {
-    "gboard_copy_jp_sym1": "gboard-copy-jp-sym1.json",
-    "gboard_copy_jp_sym2": "gboard-copy-jp-sym2.json",
-    "gboard_copy_en_sym1": "gboard-copy-en-sym1.json",
-    "gboard_copy_en_sym2": "gboard-copy-en-sym2.json",
+    "gboard_copy_jp_sym1": "gboard-copy/gboard-copy-jp-sym1.json",
+    "gboard_copy_jp_sym2": "gboard-copy/gboard-copy-jp-sym2.json",
+    "gboard_copy_en_sym1": "gboard-copy/gboard-copy-en-sym1.json",
+    "gboard_copy_en_sym2": "gboard-copy/gboard-copy-en-sym2.json",
 }
 sym_tabs = {}
 for ident, fn in SYM_FILES.items():
@@ -282,14 +282,14 @@ for ident, t in flick_tabs.items():
         check("flicksym2_angle_flicks_"+ident, flicks(lb).get("top")=="<" and flicks(rb).get("top")==">", "lb=%s rb=%s" % (flicks(lb), flicks(rb)))
 
 # ---- iPad version: mains + symbol tabs (grid 30x5) ----
-icomb = json.load(open(base+"flick-qwerty-ipad.json"))
-i_jp = json.load(open(base+"flick-qwerty-ipad-jp.json"))
-i_en = json.load(open(base+"flick-qwerty-ipad-en.json"))
+icomb = json.load(open(base+"ipad/flick-qwerty-ipad.json"))
+i_jp = json.load(open(base+"ipad/flick-qwerty-ipad-jp.json"))
+i_en = json.load(open(base+"ipad/flick-qwerty-ipad-en.json"))
 i_sym_tabs = {}
-for _i, _f in {"flick_qwerty_ipad_jp_sym1": "flick-qwerty-ipad-jp-sym1.json",
-               "flick_qwerty_ipad_jp_sym2": "flick-qwerty-ipad-jp-sym2.json",
-               "flick_qwerty_ipad_en_sym1": "flick-qwerty-ipad-en-sym1.json",
-               "flick_qwerty_ipad_en_sym2": "flick-qwerty-ipad-en-sym2.json"}.items():
+for _i, _f in {"flick_qwerty_ipad_jp_sym1": "ipad/flick-qwerty-ipad-jp-sym1.json",
+               "flick_qwerty_ipad_jp_sym2": "ipad/flick-qwerty-ipad-jp-sym2.json",
+               "flick_qwerty_ipad_en_sym1": "ipad/flick-qwerty-ipad-en-sym1.json",
+               "flick_qwerty_ipad_en_sym2": "ipad/flick-qwerty-ipad-en-sym2.json"}.items():
     i_sym_tabs[_i] = json.load(open(base+_f))
 itabs = {t["identifier"]: t for t in icomb}
 check("ipad_combined_is_list6", isinstance(icomb, list) and len(icomb)==6 and set(itabs)=={"flick_qwerty_ipad_jp","flick_qwerty_ipad_en"} | set(i_sym_tabs), "tabs=%s" % [t["identifier"] for t in icomb])
@@ -619,9 +619,9 @@ OF_EN_SYM = {"a": "@", "s": "#", "d": "$", "f": "%", "g": "&", "h": "-", "j": "+
 OF_JP_SYM = dict(OF_EN_SYM)
 OF_JP_SYM.update({"d": "¥", "g": "〜", "h": "・", "k": "（"})
 OF_PUNCT = {"ofuzake_jp": {"k": "、", "l": "。"}, "ofuzake_en": {"k": ",", "l": "."}}
-of_combined = json.load(open(base + "ofuzake.json"))
-of_jp = json.load(open(base + "ofuzake-jp.json"))
-of_en = json.load(open(base + "ofuzake-en.json"))
+of_combined = json.load(open(base + "ofuzake/ofuzake.json"))
+of_jp = json.load(open(base + "ofuzake/ofuzake-jp.json"))
+of_en = json.load(open(base + "ofuzake/ofuzake-en.json"))
 of_tabs = {t["identifier"]: t for t in of_combined}
 check("ofuzake_combined_is_list2", isinstance(of_combined, list) and len(of_combined) == 2, "tabs=%s" % [t["identifier"] for t in of_combined])
 check("ofuzake_combined_matches_individual", of_tabs == {"ofuzake_jp": of_jp, "ofuzake_en": of_en})
@@ -748,7 +748,7 @@ def _lab_text(lab):
     if not lab: return None
     return lab.get("text") if lab.get("type") == "text" else lab.get("main")
 ok, det = True, ""
-for _path in sorted(_glob.glob(base + "*.json")):
+for _path in sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake") for p in _glob.glob(base + d + "/*.json")):
     _data = json.load(open(_path))
     for _t in (_data if isinstance(_data, list) else [_data]):
         for _k in _t["interface"]["keys"]:

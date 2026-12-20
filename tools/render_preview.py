@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Render keyboard layout preview images from Custard JSON geometry.
 
-Reads the combined Custard JSON files (flick-qwerty.json / gboard-copy.json),
-draws each tab's key layout (main label in the center, flick assignments as
-small labels placed in the flick direction, long-press assignment in a corner)
-and writes PNG files to previews/<identifier>.png.
+Reads the combined Custard JSON files (by default all four:
+flick-qwerty/flick-qwerty.json, gboard-copy/gboard-copy.json,
+ipad/flick-qwerty-ipad.json and ofuzake/ofuzake.json), draws each tab's
+key layout (main label in the center, flick assignments as small labels
+placed in the flick direction, long-press assignment in a corner) and
+writes PNG files as <identifier>.png next to each source JSON
+(--out overrides the output directory).
 
 These are layout diagrams computed from the JSON, not device screenshots.
 
@@ -279,15 +282,17 @@ fonts_main_cache = {}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*", help="combined Custard JSON files")
-    ap.add_argument("--out", default="previews")
+    ap.add_argument("--out", default=None, help="output directory (default: same folder as each source JSON)")
     ap.add_argument("--font", default=None, help="primary font path (bold/main)")
     ap.add_argument("--font-regular", default=None, help="font path for small labels")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = args.files or [
-        os.path.join(root, "flick-qwerty.json"),
-        os.path.join(root, "gboard-copy.json"),
+        os.path.join(root, "flick-qwerty", "flick-qwerty.json"),
+        os.path.join(root, "gboard-copy", "gboard-copy.json"),
+        os.path.join(root, "ipad", "flick-qwerty-ipad.json"),
+        os.path.join(root, "ofuzake", "ofuzake.json"),
     ]
 
     primary = (args.font, 0) if args.font else first_existing(FONT_CANDIDATES)
@@ -313,14 +318,15 @@ def main():
         "foot": FontSet(regular, fallbacks, 16),
     }
 
-    os.makedirs(args.out, exist_ok=True)
+    if args.out:
+        os.makedirs(args.out, exist_ok=True)
     made = []
     for path in files:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         custards = data if isinstance(data, list) else [data]
         for custard in custards:
-            out = os.path.join(args.out, custard["identifier"] + ".png")
+            out = os.path.join(args.out or os.path.dirname(path), custard["identifier"] + ".png")
             render_tab(custard, out, fonts)
             made.append(out)
             print("wrote", out)

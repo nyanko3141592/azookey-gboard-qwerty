@@ -79,7 +79,8 @@ def convert_key(key):
 
 
 def main():
-    files = sorted(glob.glob(os.path.join(BASE, "*.json")))
+    files = sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake")
+               for p in glob.glob(os.path.join(BASE, d, "*.json")))
     total = 0
     for path in files:
         with open(path, encoding="utf-8") as fh:
