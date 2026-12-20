@@ -1,0 +1,51 @@
+# 親指タップ計測プロトタイプ（tap-measure）
+
+ブラウザで親指のタップ位置を実測し、その人専用の azooKey（Custard）キーボード配置を提案する単一HTMLページのプロトタイプ。
+
+## 使い方
+
+1. iPad を横持ち・両手持ちにする
+2. ページを開くと説明画面が出るので「計測をはじめる」
+3. 空白の格子に、お題のキーを「いつもの位置のつもり」でタップ（QWERTY 3段＋スペース左右、各2回＝56回、順序ランダム）
+4. 分析画面で重心・ばらつき（1σ楕円）・左右の到達境界を確認
+5. 「配置提案を見る」で30ユニットグリッドにスナップしたキー矩形のプレビュー
+6. 書き出しは2種：計測データJSON／Custard JSON（tenkey_style＋grid_fit、タップのみの最小構成、フリックなし）
+
+## 起動方法
+
+このフォルダで静的サーバーを立てるだけ（ビルド不要）。
+
+```sh
+cd ~/work/azookey-gboard-qwerty/tap-measure
+nohup python3 -m http.server 18765 --bind 0.0.0.0 > server.log 2>&1 &
+```
+
+- Tailscale 経由の URL: http://100.75.39.86:18765/
+- 停止: `pkill -f "http.server 18765"`
+- 再起動: 上のコマンドを再実行（ポート 18765 が使用中なら空いているポートに変え、この README も直す）
+
+## ファイル
+
+- `index.html` — 本体（バニラJS、単一ファイル）
+- `server.log` — サーバーログ（実行時生成）
+
+## 仕様メモ
+
+- 座標はグリッド領域内の正規化値（0〜1）で記録。touch／mouse 両対応（pointer events）
+- 到達境界：左手キーのタップの最大 x ／ 右手キーのタップの最小 x
+- 配置提案：行ごとに重心を x 順に並べ、隣接キーとの中点を境界にして30ユニットへ丸める（最小幅：文字2、スペース行6）
+- Custard の grid_fit は row_count＝横幅（30）、column_count＝縦（4）。プロジェクト既存タブと同じ形式
+
+## GitHub Pages 公開
+
+- 公開 URL: https://nyanko3141592.github.io/azookey-gboard-qwerty/tap-measure/
+- 正本はこのフォルダの `index.html`。Pages の配信元はリポジトリの `docs/`（branch: main）で、実ファイルは `docs/tap-measure/index.html`。
+- 更新手順：`index.html` を編集したら、必ずコピーしてから commit + push する（二重管理にしない）。
+
+```sh
+cp tap-measure/index.html docs/tap-measure/index.html
+git add tap-measure/index.html tap-measure/README.md docs/tap-measure/index.html
+git commit -m "tap-measure: update" && git push
+```
+
+- ローカル確認用サーバー（Tailscale）と Pages は別物。計測はすべてブラウザ内で処理され、データが外部に送信されることはない。

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>親指タップ計測 | azooKey キーボード配置プロトタイプ</title>
+<style>
+  :root { --accent:#0f766e; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; }
+  body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif; color:var(--ink); background:#f9fafb; display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+  header { padding:10px 16px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; min-height:64px; }
+  header .prompt { font-size:28px; font-weight:700; line-height:1.1; }
+  header .prompt small { display:block; font-size:13px; font-weight:400; color:var(--sub); margin-top:2px; }
+  header .meta { margin-left:auto; text-align:right; font-size:13px; color:var(--sub); white-space:nowrap; }
+  header button { font-size:14px; padding:8px 12px; }
+  main { flex:1; position:relative; min-height:0; }
+  #grid { position:absolute; inset:0; background:#fff; touch-action:none; user-select:none; -webkit-user-select:none;
+    background-image:
+      linear-gradient(to right, rgba(31,41,55,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(31,41,55,.07) 1px, transparent 1px);
+    background-size: calc(100%/30) calc(100%/10);
+    border-top:1px solid var(--line); }
+  #grid canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .tapdot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%;
+    background:rgba(15,118,110,.35); border:2px solid rgba(15,118,110,.7); pointer-events:none;
+    transition: opacity .45s ease-out; }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.active { display:flex; }
+  .panel { margin:auto; max-width:640px; padding:24px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .panel h1 { font-size:22px; margin:0 0 12px; }
+  .panel p, .panel li { font-size:15px; line-height:1.7; }
+  .panel ul { padding-left:20px; margin:8px 0; }
+  button { font:inherit; font-size:15px; padding:10px 18px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .toolbar { padding:10px 16px; background:#fff; border-top:1px solid var(--line); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .toolbar .note { font-size:13px; color:var(--sub); }
+  #summary { font-size:13px; color:var(--sub); padding:8px 16px; background:#fff; border-top:1px solid var(--line); line-height:1.6; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- 説明画面 -->
+<section id="scr-intro" class="screen active">
+  <div class="panel">
+    <h1>親指タップ計測（プロトタイプ）</h1>
+    <p>iPad を<strong>横持ち</strong>にして、<strong>両手の親指</strong>で操作する前提の計測です。</p>
+    <ul>
+      <li>画面には<strong>空白の格子</strong>だけが出ます。キーの絵やラベルは出ません。</li>
+      <li>上部にお題のキーが1つずつ出るので、そのキーを<strong>「いつもの位置のつもり」</strong>でタップしてください。</li>
+      <li>お題は QWERTY 3段とスペース（左親指・右親指）で、各キー2回、合計56回です。</li>
+      <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
+    </ul>
+    <p>端末を両手で持ち直してから、はじめてください。</p>
+    <button id="btn-start" class="primary">計測をはじめる</button>
+  </div>
+</section>
+
+<!-- 計測画面 -->
+<section id="scr-measure" class="screen">
+  <header>
+    <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を押すつもりでタップ</small></div>
+    <div class="meta"><span id="progress">0 / 56</span><br><button id="btn-undo">1つ戻す</button></div>
+  </header>
+  <main><div id="grid"></div></main>
+</section>
+
+<!-- 分析画面 -->
+<section id="scr-analysis" class="screen">
+  <header>
+    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝親指の到達境界</small></div>
+  </header>
+  <main><div id="grid-analysis" style="position:absolute;inset:0;background:#fff;"><canvas id="cv-analysis"></canvas></div></main>
+  <div id="summary"></div>
+  <div class="toolbar">
+    <button id="btn-to-proposal" class="primary">配置提案を見る</button>
+    <button id="btn-dl-measure">計測データJSONをダウンロード</button>
+    <button id="btn-restart1">はじめからやり直す</button>
+  </div>
+</section>
+
+<!-- 提案画面 -->
+<section id="scr-proposal" class="screen">
+  <header>
+    <div class="prompt">配置提案<small>重心を30ユニットグリッドにスナップしたキー矩形（タップのみの最小構成）</small></div>
+  </header>
+  <main><div style="position:absolute;inset:0;background:#fff;"><canvas id="cv-proposal"></canvas></div></main>
+  <div class="toolbar">
+    <button id="btn-dl-custard" class="primary">Custard JSONをダウンロード（azooKey用）</button>
+    <button id="btn-back-analysis">分析に戻る</button>
+    <button id="btn-restart2">はじめからやり直す</button>
+    <span class="note">このJSONはフリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* ========= コアロジック（DOM非依存・検証可能） ========= */
+const TapMeasure = (() => {
+  const COLS = 30;
+  const ROWS = [
+    ["q","w","e","r","t","y","u","i","o","p"],
+    ["a","s","d","f","g","h","j","k","l"],
+    ["z","x","c","v","b","n","m"],
+    ["space_left","space_right"],
+  ];
+  const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
+  const REPS = 2;
+
+  function allKeys() { return ROWS.flat(); }
+  function rowOf(key) { return ROWS.findIndex(r => r.includes(key)); }
+  function isLeft(key) { return LEFT.has(key); }
+  function displayOf(key) {
+    if (key === "space_left") return "スペース（左親指）";
+    if (key === "space_right") return "スペース（右親指）";
+    return key.toUpperCase();
+  }
+  function shuffle(arr, rnd) {
+    const a = arr.slice(); const r = rnd || Math.random;
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function makeQueue(rnd) {
+    const q = [];
+    for (const k of allKeys()) for (let i = 0; i < REPS; i++) q.push(k);
+    return shuffle(q, rnd);
+  }
+  function stats(taps) {
+    const by = {};
+    for (const t of taps) { (by[t.key] = by[t.key] || []).push(t); }
+    const out = {};
+    for (const k of Object.keys(by)) {
+      const pts = by[k]; const n = pts.length;
+      const cx = pts.reduce((s, p) => s + p.x, 0) / n;
+      const cy = pts.reduce((s, p) => s + p.y, 0) / n;
+      const varx = n > 1 ? pts.reduce((s, p) => s + (p.x - cx) ** 2, 0) / (n - 1) : 0;
+      const vary = n > 1 ? pts.reduce((s, p) => s + (p.y - cy) ** 2, 0) / (n - 1) : 0;
+      out[k] = { n, cx, cy, sx: Math.sqrt(varx), sy: Math.sqrt(vary) };
+    }
+    return out;
+  }
+  function reach(taps) {
+    let leftMax = null, rightMin = null;
+    for (const t of taps) {
+      if (isLeft(t.key)) leftMax = leftMax === null ? t.x : Math.max(leftMax, t.x);
+      else rightMin = rightMin === null ? t.x : Math.min(rightMin, t.x);
+    }
+    return { left_max_x: leftMax, right_min_x: rightMin };
+  }
+  /* 重心を30ユニットグリッドへスナップし、行ごとに隣接キーとの中点を境界にする */
+  function proposal(st) {
+    const rects = [];
+    ROWS.forEach((rowKeys, r) => {
+      const items = rowKeys
+        .filter(k => st[k])
+        .map(k => ({ key: k, cx: st[k].cx }))
+        .sort((a, b) => a.cx - b.cx);
+      if (!items.length) return;
+      const minW = r === 3 ? 6 : 2;
+      let prev = 0;
+      items.forEach((it, i) => {
+        let next;
+        if (i === items.length - 1) next = COLS;
+        else {
+          next = Math.round(((it.cx + items[i + 1].cx) / 2) * COLS);
+          const rest = items.length - i - 1;
+          next = Math.max(prev + minW, Math.min(next, COLS - minW * rest));
+        }
+        rects.push({ key: it.key, x: prev, y: r, width: next - prev, height: 1 });
+        prev = next;
+      });
+    });
+    return rects;
+  }
+  function buildMeasurementJSON(taps, createdAt) {
+    const st = stats(taps);
+    const keys = {};
+    for (const k of allKeys()) {
+      const kt = taps.filter(t => t.key === k);
+      keys[k] = {
+        row: rowOf(k), hand: isLeft(k) ? "left" : "right",
+        taps: kt.map(t => ({ x: t.x, y: t.y, t: t.t })),
+        centroid: st[k] ? { x: st[k].cx, y: st[k].cy } : null,
+        std: st[k] ? { x: st[k].sx, y: st[k].sy } : null,
+      };
+    }
+    return {
+      type: "azookey-tap-measure", version: 1,
+      created_at: createdAt || new Date().toISOString(),
+      coordinate: "normalized 0..1 within grid area",
+      reps_per_key: REPS, keys, reach: reach(taps),
+    };
+  }
+  function buildCustard(rects) {
+    const inputText = k => k.startsWith("space") ? " " : k;
+    const labelText = k => k.startsWith("space") ? "Space" : k.toUpperCase();
+    return {
+      identifier: "tap_measured_qwerty",
+      language: "en_US",
+      input_style: "direct",
+      metadata: { custard_version: "1.0", display_name: "Tap Measured QWERTY" },
+      interface: {
+        key_layout: { type: "grid_fit", row_count: COLS, column_count: ROWS.length },
+        key_style: "tenkey_style",
+        keys: rects.map(rc => ({
+          specifier_type: "grid_fit",
+          specifier: { x: rc.x, y: rc.y, width: rc.width, height: rc.height },
+          key_type: "custom",
+          key: {
+            design: { label: { type: "text", text: labelText(rc.key) }, color: "normal" },
+            press_actions: [{ type: "input", text: inputText(rc.key) }],
+            longpress_actions: { start: [], repeat: [] },
+            variations: [],
+          },
+        })),
+      },
+    };
+  }
+  return { COLS, ROWS, REPS, allKeys, rowOf, isLeft, displayOf, makeQueue, stats, reach, proposal, buildMeasurementJSON, buildCustard };
+})();
+if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
+</script>
+
+<script>
+"use strict";
+/* ========= UI ========= */
+const TM = TapMeasure;
+const $ = id => document.getElementById(id);
+const screens = { intro: $("scr-intro"), measure: $("scr-measure"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
+function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
+
+let queue = [], idx = 0, taps = [];
+
+function startMeasure() {
+  queue = TM.makeQueue(); idx = 0; taps = [];
+  show("measure"); updatePrompt();
+}
+function updatePrompt() {
+  if (idx >= queue.length) { finishMeasure(); return; }
+  const key = queue[idx];
+  $("prompt-key").textContent = TM.displayOf(key);
+  $("prompt-sub").textContent = key.startsWith("space") ? "いつもの位置のつもりでタップ" : "を押すつもりでタップ";
+  $("progress").textContent = idx + " / " + queue.length;
+}
+$("btn-start").addEventListener("click", startMeasure);
+$("btn-undo").addEventListener("click", () => { if (idx > 0) { idx--; taps.pop(); updatePrompt(); } });
+
+const grid = $("grid");
+grid.addEventListener("pointerdown", ev => {
+  ev.preventDefault();
+  if (idx >= queue.length) return;
+  const r = grid.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+  taps.push({ key: queue[idx], x, y, t: Date.now() });
+  const dot = document.createElement("div");
+  dot.className = "tapdot"; dot.style.left = (x * 100) + "%"; dot.style.top = (y * 100) + "%";
+  grid.appendChild(dot);
+  requestAnimationFrame(() => { dot.style.opacity = "0"; });
+  setTimeout(() => dot.remove(), 500);
+  idx++; updatePrompt();
+});
+
+function fitCanvas(cv) {
+  const r = cv.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function drawGridLines(ctx, w, h) {
+  ctx.strokeStyle = "rgba(31,41,55,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 1; i < 30; i++) { ctx.moveTo(w * i / 30, 0); ctx.lineTo(w * i / 30, h); }
+  for (let i = 1; i < 10; i++) { ctx.moveTo(0, h * i / 10); ctx.lineTo(w, h * i / 10); }
+  ctx.stroke();
+}
+function finishMeasure() {
+  show("analysis");
+  requestAnimationFrame(drawAnalysis);
+  const st = TM.stats(taps); const rc = TM.reach(taps);
+  $("summary").textContent =
+    "タップ総数 " + taps.length + " 件。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
+    "、右親指の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
+    "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。";
+}
+function drawAnalysis() {
+  const { ctx, w, h } = fitCanvas($("cv-analysis"));
+  ctx.clearRect(0, 0, w, h); drawGridLines(ctx, w, h);
+  const rc = TM.reach(taps);
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
+  if (rc.left_max_x != null) { ctx.strokeStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(w * rc.left_max_x, 0); ctx.lineTo(w * rc.left_max_x, h); ctx.stroke(); }
+  if (rc.right_min_x != null) { ctx.strokeStyle = "#ea580c"; ctx.beginPath(); ctx.moveTo(w * rc.right_min_x, 0); ctx.lineTo(w * rc.right_min_x, h); ctx.stroke(); }
+  ctx.setLineDash([]);
+  for (const t of taps) {
+    ctx.fillStyle = TM.isLeft(t.key) ? "rgba(37,99,235,.45)" : "rgba(234,88,12,.45)";
+    ctx.beginPath(); ctx.arc(w * t.x, h * t.y, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  const st = TM.stats(taps);
+  ctx.font = "600 13px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const k of Object.keys(st)) {
+    const s = st[k];
+    ctx.strokeStyle = TM.isLeft(k) ? "rgba(37,99,235,.8)" : "rgba(234,88,12,.8)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(w * s.cx, h * s.cy, Math.max(3, w * s.sx), Math.max(3, h * s.sy), 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#111827";
+    ctx.beginPath(); ctx.arc(w * s.cx, h * s.cy, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(k.startsWith("space") ? "Space" : k.toUpperCase(), w * s.cx, h * s.cy - 14);
+  }
+}
+function drawProposal() {
+  const { ctx, w, h } = fitCanvas($("cv-proposal"));
+  ctx.clearRect(0, 0, w, h);
+  const rects = TM.proposal(TM.stats(taps));
+  const pad = 12, iw = w - pad * 2, ih = h - pad * 2, rh = ih / TM.ROWS.length;
+  ctx.font = "600 15px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const rc of rects) {
+    const x = pad + iw * rc.x / TM.COLS, y = pad + rh * rc.y, kw = iw * rc.width / TM.COLS, kh = rh - 6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x + 2, y + 3, kw - 4, kh, 8); else ctx.rect(x + 2, y + 3, kw - 4, kh);
+    ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = "#111827";
+    ctx.fillText(rc.key.startsWith("space") ? "Space" : rc.key.toUpperCase(), x + kw / 2, y + rh / 2);
+  }
+}
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(drawProposal); });
+$("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
+$("btn-dl-measure").addEventListener("click", () => download("tap-measure-data.json", TM.buildMeasurementJSON(taps)));
+$("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(TM.proposal(TM.stats(taps)))));
+const restart = () => show("intro");
+$("btn-restart1").addEventListener("click", restart);
+$("btn-restart2").addEventListener("click", restart);
+window.addEventListener("resize", () => {
+  if (screens.analysis.classList.contains("active")) drawAnalysis();
+  if (screens.proposal.classList.contains("active")) drawProposal();
+});
+</script>
+</body>
+</html>
