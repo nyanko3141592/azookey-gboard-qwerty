@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "azookey-custard-mcp"
+version = "0.1.0"
+description = "MCP server to generate, validate and preview azooKey custom keyboards (Custard JSON)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "nyanko3141592" }]
+keywords = ["azookey", "custard", "keyboard", "mcp", "japanese"]
+dependencies = [
+    "mcp>=1.2.0,<2",
+    "Pillow>=10.0",
+    "fonttools>=4.0",
+]
+
+[project.scripts]
+azookey-custard-mcp = "azookey_custard_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/nyanko3141592/azookey-gboard-qwerty"
+
+[tool.hatch.build.targets.wheel]
+packages = ["azookey_custard_mcp"]

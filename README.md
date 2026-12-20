@@ -205,6 +205,13 @@ tools/render_all.sh
 - Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版／おふざけキーボードの JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version・フリックラベル（main_and_directions とバリエーションラベルの一致）を機械チェック
 - Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で27ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
 
+## MCPサーバー（エージェントから生成・検証・描画）
+
+`mcp-server/` に MCP（Model Context Protocol）サーバーを同梱しています。Muse や Muse 等の MCP 対応エージェントから、azooKey カスタムキーボード（Custard JSON）の**生成・検証・プレビュー描画**をツールとして呼び出せます。
+
+- ツール: `custard_spec`（仕様要点）／`generate_keyboard`（宣言的レイアウト→Custard JSON）／`validate_custard`（Stage 1 構造検証＋Stage 2 CustardKit デコード）／`render_preview`（レイアウト図PNG）／`list_keyboards`・`get_keyboard`（同梱キーボードを実例として取得）
+- 起動: `cd mcp-server && uv run azookey-custard-mcp`（uv 前提）。クライアント設定例・環境変数・宣言的レイアウト形式の詳細は [mcp-server/README.md](mcp-server/README.md)
+
 ## ライセンス
 
 MIT License（LICENSE ファイル参照）。azooKey／CustardKit 本体はそれぞれのプロジェクトのライセンスに従います。
