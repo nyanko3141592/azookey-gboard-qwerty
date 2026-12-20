@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "azookey-custard-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server to generate, validate and preview azooKey custom keyboards (Custard JSON)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,3 +25,9 @@ Homepage = "https://github.com/nyanko3141592/azookey-gboard-qwerty"
 
 [tool.hatch.build.targets.wheel]
 packages = ["azookey_custard_mcp"]
+
+# Ship the bundled keyboard JSONs (azookey_custard_mcp/keyboards/) in both the
+# wheel and the sdist even if they are ever git-ignored, so standalone (uvx)
+# installs can serve list_keyboards / get_keyboard without a repo checkout.
+[tool.hatch.build]
+artifacts = ["azookey_custard_mcp/keyboards/**/*.json"]

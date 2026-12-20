@@ -204,6 +204,7 @@ tools/render_all.sh
 - 実行: このフォルダで `./check.sh`（exit 0 = 全PASS）。Stage 2 の初回実行時は SwiftPM が CustardKit を取得して検証ツールをビルドします（ネットワークと Swift が必要）。
 - Stage 1: `validate.py` — flick_qwerty／コピー版／iPad版／おふざけキーボードの JSON構文・タブ項目・キー重なり・数字行・フリック記号マップ・ー／句読点キー・custard_version・フリックラベル（main_and_directions とバリエーションラベルの一致）を機械チェック
 - Stage 2: CustardKit の Swift Codable 型（Custard／[Custard]）で27ファイルをデコード検証（`tools/CustardValidator` の `custard-validate`。CustardKit 公式の単体検証CLIは存在しないため、CI の swift build/test が使う型そのものを利用しています）
+- Stage 3: MCP サーバー同梱コピー（`mcp-server/azookey_custard_mcp/keyboards/`）と正本 JSON の同期チェック（`tools/sync_bundled_keyboards.py --check`）
 
 ## MCPサーバー（エージェントから生成・検証・描画）
 
@@ -211,6 +212,7 @@ tools/render_all.sh
 
 - ツール: `custard_spec`（仕様要点）／`generate_keyboard`（宣言的レイアウト→Custard JSON）／`validate_custard`（Stage 1 構造検証＋Stage 2 CustardKit デコード）／`render_preview`（レイアウト図PNG）／`list_keyboards`・`get_keyboard`（同梱キーボードを実例として取得）
 - 起動: `cd mcp-server && uv run azookey-custard-mcp`（uv 前提）。クライアント設定例・環境変数・宣言的レイアウト形式の詳細は [mcp-server/README.md](mcp-server/README.md)
+- 同梱キーボードはパッケージ内にもコピーを持つため、uvx 単体起動でも `list_keyboards`／`get_keyboard` がそのまま動く（`AZOOKEY_CUSTARD_REPO` で clone を指した場合はそちらの正本を優先。Stage 2 検証だけは従来どおり clone＋Swift が必要）。コピーの同期は `python3 tools/sync_bundled_keyboards.py` で行い、`./check.sh` が同期ずれを検出する
 
 ## ライセンス
 

@@ -22,5 +22,8 @@ else
   echo "FAIL: validator binary not found and build failed"
   rc=1
 fi
+echo
+echo "== Stage 3: MCP bundled keyboards sync =="
+python3 tools/sync_bundled_keyboards.py --check || rc=1
 echo "check.sh exit code: $rc"
 exit $rc

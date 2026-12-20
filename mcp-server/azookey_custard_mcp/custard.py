@@ -481,6 +481,33 @@ def find_repo_root():
     return None
 
 
+def bundled_data_root():
+    """Keyboards shipped inside the MCP package itself.
+
+    tools/sync_bundled_keyboards.py copies the repository's keyboard JSONs
+    into azookey_custard_mcp/keyboards/ (same directory layout), so a
+    standalone install (e.g. via uvx, with no repository checkout) can still
+    serve them. Returns that directory, or None when no copies are present.
+    """
+    cand = Path(__file__).resolve().parent / "keyboards"
+    if cand.is_dir() and any((cand / d).is_dir() for d in KEYBOARD_DIRS):
+        return cand
+    return None
+
+
+def keyboards_root():
+    """Root that bundled-keyboard lookups (list / get / identifiers) read from.
+
+    Order: the repository checkout ($AZOOKEY_CUSTARD_REPO or auto-detected)
+    takes precedence, so a checkout always serves its live files; otherwise
+    fall back to the copies bundled inside the MCP package.
+    """
+    repo = find_repo_root()
+    if repo is not None:
+        return repo
+    return bundled_data_root()
+
+
 def bundled_files(root):
     """Combined + individual Custard JSON files of the bundled keyboards."""
     out = []

@@ -19,8 +19,8 @@ tools an agent can call.
 | `generate_keyboard` | Builds Custard JSON (`custard_version` 1.0) from a declarative layout description (tabs → rows → keys with label/width/flicks/long-press/actions). Can also write the result to a file (`save_to`). The output is Stage-1-validated before it is returned. |
 | `validate_custard` | Two-stage validation. Stage 1 (always, pure Python): structure, geometry (bounds/overlap), label/action shapes, reference integrity. Stage 2 (when available): decode with CustardKit's own Codable `Custard` type — the closest thing to an official check. |
 | `render_preview` | Renders layout preview PNGs from Custard JSON and returns them as images (main label centered, flick assignments in the flick direction, long-press in the corner). A geometry diagram, not a device screenshot. |
-| `list_keyboards` | Lists the keyboards bundled in this repository (flick-qwerty, gboard-copy, iPad, iPad Arc, ofuzake) with their tabs. |
-| `get_keyboard` | Returns one bundled keyboard file or tab (by file name or tab identifier) as JSON — worked examples / templates. |
+| `list_keyboards` | Lists the bundled keyboards (flick-qwerty, gboard-copy, iPad, iPad Arc, ofuzake) with their tabs. Reads the repository checkout when available, otherwise the copies bundled in the package. |
+| `get_keyboard` | Returns one bundled keyboard file or tab (by file name or tab identifier) as JSON — worked examples / templates. Same checkout-first, bundled-fallback lookup as `list_keyboards`. |
 
 ## Install & run
 
@@ -38,11 +38,15 @@ Or straight from GitHub, without cloning:
 uvx --from git+https://github.com/nyanko3141592/azookey-gboard-qwerty#subdirectory=mcp-server azookey-custard-mcp
 ```
 
-> Note: `list_keyboards` / `get_keyboard` (and Stage 2 validation) need the
-> repository checkout, because they read the bundled keyboards and the
-> validator from it. When the server is run from inside the cloned repo they
-> work automatically; with the `uvx` one-liner above, set
-> `AZOOKEY_CUSTARD_REPO` to your clone path (see below).
+> Note: `list_keyboards` / `get_keyboard` work out of the box in both modes.
+> The keyboard JSON files are also bundled inside the package itself
+> (`azookey_custard_mcp/keyboards/`, with a `SOURCE.json` manifest naming the
+> source file and commit of each copy), so even the `uvx` one-liner above can
+> serve them as examples / templates. When `AZOOKEY_CUSTARD_REPO` points at a
+> repository checkout (or the server runs inside one), the live files from
+> the checkout take precedence over the bundled copies. Only Stage 2
+> validation still needs the repository checkout, because it runs the Swift
+> `custard-validate` binary from it.
 
 ## MCP client configuration
 
@@ -67,7 +71,7 @@ stdio server works the same way.
 
 | Variable | Purpose |
 |---|---|
-| `AZOOKEY_CUSTARD_REPO` | Path to the azookey-gboard-qwerty checkout. Auto-detected when the server lives inside the repo; set it when running via `uvx` from elsewhere. |
+| `AZOOKEY_CUSTARD_REPO` | Path to the azookey-gboard-qwerty checkout. When set (or auto-detected), `list_keyboards` / `get_keyboard` read the live checkout files; otherwise the copies bundled in the package are used. Also used to locate the Stage 2 validator. |
 | `AZOOKEY_CUSTARD_VALIDATOR` | Path to the `custard-validate` binary for Stage 2 validation. Auto-detected at `<repo>/tools/CustardValidator/.build/release/custard-validate`. |
 | `AZOOKEY_CUSTARD_FONT` | Font file (TTF/TTC) used by `render_preview`. Needed on systems without macOS Hiragino or Linux Noto CJK fonts. |
 
@@ -130,6 +134,21 @@ uv run python tests/smoke_test.py
 
 Starts the server over stdio, calls every tool once, and runs a
 generate → validate → render round trip on a small two-tab QWERTY layout.
+
+### Bundled keyboard copies (maintainers)
+
+The copies under `azookey_custard_mcp/keyboards/` are generated from the
+repository's keyboard JSONs — never edit them by hand. After changing any
+keyboard JSON, re-sync and commit the copies together with the originals:
+
+```bash
+# from the repository root
+python3 tools/sync_bundled_keyboards.py
+```
+
+`./check.sh` (Stage 3) fails when the copies are out of sync. The copies'
+`SOURCE.json` records each file's source path and the git commit it was
+taken from.
 
 ## License
 

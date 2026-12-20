@@ -4,13 +4,15 @@ Tools:
   generate_keyboard  declarative layout -> Custard JSON
   validate_custard   Stage 1 (pure Python) + Stage 2 (CustardKit decode)
   render_preview     Custard JSON -> layout preview PNG image(s)
-  list_keyboards     bundled keyboards of this repository
+  list_keyboards     bundled keyboards (repo checkout, or package data)
   get_keyboard       one bundled keyboard file / tab as JSON text
   custard_spec       distilled Custard specification notes
 
 Environment variables:
   AZOOKEY_CUSTARD_REPO       path to the azookey-gboard-qwerty repository
-                             (auto-detected when the server lives in the repo)
+                             (auto-detected when the server lives in the repo;
+                             when a checkout is found, list/get read its live
+                             files, otherwise the package's bundled copies)
   AZOOKEY_CUSTARD_VALIDATOR  path to the custard-validate binary (Stage 2);
                              auto-detected under <repo>/tools/CustardValidator
   AZOOKEY_CUSTARD_FONT       font file for render_preview
@@ -41,7 +43,7 @@ def _repo_root():
 
 
 def _known_ids():
-    return cz.bundled_identifiers(_repo_root())
+    return cz.bundled_identifiers(cz.keyboards_root())
 
 
 def _stage2(data):
@@ -188,15 +190,25 @@ def render_preview(custard_json: str, identifier: str | None = None) -> list:
 
 @mcp.tool()
 def list_keyboards() -> dict:
-    """List the keyboards bundled in this repository (azookey-gboard-qwerty):
-    flick-qwerty (phone), gboard-copy, iPad, iPad Arc and ofuzake, with each
-    file's tabs (identifier, display name, key count). Use get_keyboard to
-    fetch one as a worked example / template."""
-    root = _repo_root()
+    """List the bundled keyboards (azookey-gboard-qwerty): flick-qwerty
+    (phone), gboard-copy, iPad, iPad Arc and ofuzake, with each file's tabs
+    (identifier, display name, key count). Use get_keyboard to fetch one as
+    a worked example / template.
+
+    The keyboards are read from the repository checkout when one is found
+    ($AZOOKEY_CUSTARD_REPO or auto-detected), and otherwise from the copies
+    bundled inside this package, so this also works in standalone (uvx)
+    installs. The result's "source" field says which was used.
+    """
+    root = cz.keyboards_root()
     if root is None:
-        return {"error": "repository root not found; set AZOOKEY_CUSTARD_REPO",
+        return {"error": "no bundled keyboards found (no repository checkout "
+                         "and no package data); set AZOOKEY_CUSTARD_REPO",
                 "keyboards": []}
-    return {"repo_root": str(root), "keyboards": cz.list_bundled(root)}
+    repo = _repo_root()
+    source = "repository" if repo is not None and root == repo else "bundled"
+    return {"source": source, "root": str(root),
+            "keyboards": cz.list_bundled(root)}
 
 
 @mcp.tool()
@@ -206,10 +218,11 @@ def get_keyboard(name: str) -> str:
     name may be a file name (e.g. "flick-qwerty.json"), a file stem
     (e.g. "flick-qwerty-jp"), or a tab identifier (e.g. "flick_qwerty_jp",
     which returns just that tab). Useful as a real-world example or template
-    before calling generate_keyboard."""
-    root = _repo_root()
+    before calling generate_keyboard. Reads from the repository checkout
+    when available, otherwise from the copies bundled in this package."""
+    root = cz.keyboards_root()
     if root is None:
-        return "error: repository root not found; set AZOOKEY_CUSTARD_REPO"
+        return "error: no bundled keyboards found; set AZOOKEY_CUSTARD_REPO"
     found = cz.get_bundled(root, name)
     if found is None:
         return f"error: no bundled keyboard or tab named {name!r}; call list_keyboards"

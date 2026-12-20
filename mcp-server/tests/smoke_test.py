@@ -119,14 +119,24 @@ async def main():
             print("render_preview: OK (content types: %s)" % kinds)
 
             lst = await session.call_tool("list_keyboards", {})
-            ltext = _text(lst)
-            print("list_keyboards: %s" % ("OK" if "flick_qwerty_jp" in ltext
-                                          else "repo not detected (skipped content check)"))
+            ldata = json.loads(_text(lst))
+            groups = {kb["group"] for kb in ldata["keyboards"]}
+            assert {"flick-qwerty", "gboard-copy", "ipad", "ofuzake"} <= groups, groups
+            unique_tabs = {t["identifier"] for kb in ldata["keyboards"]
+                           for t in kb["tabs"]}
+            print("list_keyboards: OK (%d files, source=%s, %d unique tabs)"
+                  % (len(ldata["keyboards"]), ldata.get("source"), len(unique_tabs)))
+            assert len(unique_tabs) == 22, sorted(unique_tabs)
 
             got = await session.call_tool("get_keyboard", {"name": "ofuzake_jp"})
             gtext = _text(got)
             assert "ofuzake_jp" in gtext
             print("get_keyboard: OK (%d chars)" % len(gtext))
+
+            arc = await session.call_tool(
+                "get_keyboard", {"name": "flick-qwerty-ipad-arc.json"})
+            assert "flick_qwerty_ipad_arc_jp" in _text(arc)
+            print("get_keyboard (iPad Arc combined file): OK")
     print("SMOKE TEST PASSED")
 
 
