@@ -207,3 +207,40 @@ JP差し替え（10キーのみ。英字段の位置関係を大きく崩さな�
 - 記号面の依存: 専用記号面は作らず、?123 は flick_qwerty の記号面（`flick_qwerty_jp_sym1`／`flick_qwerty_en_sym1`）へ遷移する。したがって ofuzake.json は flick-qwerty.json と併せて読み込む前提。記号面側の戻りキー（JP「あa1」相当の「ABC」キー等）は flick_qwerty 本体（`flick_qwerty_jp`／`flick_qwerty_en`）へ戻る仕様で、おふざけには戻らない（記号面は flick_qwerty 側の資産のため変更していない）。
 - 検証: validate.py に ofuzake 項目（ofuzake_*：タブ項目・幾何（20×2 内・重なりなし）・ホーム段のタップ／上・下フリック／長押し／ラベル照合・実キーに Q段／Z段の文字や数字が存在しないこと・delete・機能段の並びと遷移先・スペース仕様）を追加。check.sh のデコード対象に ofuzake.json／ofuzake-jp.json／ofuzake-en.json を追加（全PASS、exit 0）。
 - 未検証: 実機（iPhone + azooKey）でのフリック発火・実挙動。
+
+## 日本語フリック（かなテンキー、2026-12-20追加、本人の指示 13:39「普通の日本語フリックも作れるようにして」＋iPad は左右テンキー分割で実測範囲内）
+
+QWERTY とは別の入力方式として、かなテンキーのフリックキーボードを追加した。タブは2つ: 電話版 `japanese_flick_phone`（表示名「日本語フリック」）と iPad 分割版 `japanese_flick_ipad`（同「日本語フリック iPad」）。結合 `japanese-flick/japanese-flick.json` ＋個別2ファイル。生成は tools/make_japanese_flick.py。両タブとも ja_JP／direct／tenkey_style／custard_version 1.0。
+
+### 仕様確認（一次情報、2026-12-20確認）
+- 出典: azooKey/azooKey `AzooKeyCore/Sources/KeyboardViews/Custard/FlickJapaneseCustard.swift`（組み込み日本語フリックタブの定義そのもの、GitHub raw で全文取得）と、CustardKit の `json/howToMake.md`／`swift/sources/CustardActions.swift`（ローカル clone、pin 7bddc14）。
+- 組み込みタブの構成: identifier `japanese_flick`、ja_JP／direct、custard_version 1.2、grid_fit 5×4（row_count=5＝横5セル、column_count=4＝縦4セル）、tenkey_style。かなは direct 入力で変換候補が出る（roman2kana ではない）。
+- かなフリック割当（組み込みの flickSimpleInputs）: タップ＝あ段、左＝i段、上＝u段、右＝e段、下＝o段（例: た＝タップ、ち＝左、つ＝上、て＝右、と＝下）。や行は左＝「／右＝」（ゐゑは使わない）、わ行は左＝を／上＝ん／右＝ー（下フリックなし）。これは本人の指示文の Gboard 式割当（あ＝タップ、左い／上う／右え／下お）とも一致する。
+- **濁点・半濁点・小書きの扱い（最重要）**: 「゛」「゜」の文字を入力して変換エンジンに処理させる方式ではない。Custard には専用アクション `replace_default` があり、`replace_type` に `default`／`dakuten`／`handakuten`／`kogaki`、`fallbacks` に後続候補を指定する（CustardKit `ReplaceBehavior`）。`default` のサイクルは定義コメントどおり あ→ぁ→あ、は→ば→ぱ→は、つ→っ→づ→つ、a→A→a。これが azooKey 標準の「小ﾞﾟ」キーの挙動そのものである。加えてシステムキー `flick_kogaki`（ユーザがカスタム可能な標準の小ﾞﾟキー。howToMake.md は grid_fit＋tenkey_style での利用を推奨と明記）があり、組み込みタブはこちらを使っている。本実装も組み込みに倣い `flick_kogaki` を採用した（`replace_default` はカスタムキーで同等品を作る場合の代替手段として MCP スキーマ側で対応済み。下記「MCP対応」参照）。
+- 句読点キーもシステムキー `flick_kutoten` が標準（組み込みが使用）。タブ切替の `flick_star123_tab`／`flick_abc_tab`／`flick_hira_tab` も同様にフリック専用システムキーで、組み込みタブの左端列はこの3つ＋`change_keyboard`。
+- 削除／スペースは組み込みでは custom キー（ヘルパー flickDelete()／flickSpace()、定義は AzooKeyCore の CustardKit.swift）: 削除＝ラベル system_image `delete.left`、color special、タップ delete(1)、長押し repeat delete(1)、左フリック＝smart_delete_default（ラベル system_image `xmark`）。スペース＝ラベル text「空白」、color special、タップ input 半角スペース、長押し start toggle_cursor_bar、左フリック move_cursor −1（長押し repeat あり）、上フリック input 全角スペース、下フリック input タブ文字。
+- system_image ラベルは pin 済み CustardKit（7bddc14）の CustardKeyLabelStyle に存在し、デコード検証も通過した。
+
+### 電話版レイアウト（grid_fit 5×4、19キー）
+組み込みタブの忠実移植。列構成: x=0＝タブ列（☆123／abc／あいう／🌐 のシステムキー、組み込みの順）、x=1＝あ・た・ま＋小ﾞﾟ（system flick_kogaki）、x=2＝か・な・や・わ、x=3＝さ・は・ら＋、。？！（system flick_kutoten）、x=4＝削除（custom、flickDelete 複製）／スペース（custom、flickSpace 複製）／enter（system、高さ2で y=2〜3）。
+組み込みとの差分は2点のみ: (1) かなキーとスペースキーのラベルを本プロジェクトの流儀（2026-12-19 の本人指示）で main_and_directions にし、フリック割当をキー面に表示する（組み込みは text ラベル。削除キーの system_image は組み込みどおり維持）。(2) custard_version はプロジェクト流儀で 1.0（組み込みは 1.2）。キー数・位置・割当は validate.py の jf_phone_* で組み込み定義と照合している。
+記号面／英語面は専用タブを作らず、☆123／abc（システムキー）の遷移先である azooKey 組み込みの flick_numbersymbols／flick_english に任せる（組み込みタブと同じ設計）。組み込み面の「あいう」からは組み込みの日本語フリックタブへ戻るため、本タブへの復帰はタブバー経由になる（制約として README に明記）。
+
+### iPad分割版レイアウト（grid_fit 30×5、33キー）
+- かなクラスタ: 幅3のキーで左クラスタ x=0,3,6（あ か さ／た な）、右クラスタ x=21,24,27（は ま や／ら わ）。分割は本人の例示（左＝あ か さ た な、右＝は ま や ら わ）どおり。フリック割当は電話版と同一。
+- 各クラスタの専用キー: 小ﾞﾟ（system flick_kogaki、左 x=6,y=1／右 x=27,y=1。かなブロックの内側下段に隣接）、機能段 y=2＝削除（flickDelete 複製）／、。？！（system flick_kutoten）／カーソルキー（custom: タップ＝toggle_cursor_bar、左フリック＝−1、右フリック＝+1）。スペース段 y=3＝クラスタごとに flickSpace 複製（幅9、左 x=0／右 x=21）。両手とも自側で「かな入力→濁点→削除→句読点→スペース」が完結する。
+- 中央（x=9〜20）: 低頻度キーのみ。y=1＝（ ） 【 】、y=2＝・ 〜 … 々（いずれも幅3・タップのみ・フリックなし）。y=0 と y=3 の中央は空き。
+- 下段 y=4: 左から ☆123（幅4）／abc（幅4）／あいう（幅4）／🌐（幅4）のシステムキー（電話版のタブ列を横並びにしたもの）、右端は enter（幅4、x=26。他の iPad 面と同位置）。
+- 到達範囲の判定（実測は finger-range.md。段ごとのキー中心の安全範囲＝弧バリアント節の表、マージン1.5単位）: クラスタ側キー（x+w≤9 または x≥21）の中心は全てマージンなし実測範囲内。マージン込み範囲に対しても、例外は最上段の さ（中心7.5、安全範囲 左≤6.1）とは（中心22.5、安全範囲 右≥22.8）の2キーだけで、どちらも実測範囲（左7.6／右21.3）内にある「境界キー」として残置した（弧バリアントの EN T と同じ扱い。本人の判断待ちで、実機で押しにくければ幅2化等の再配置が要る）。判定は validate.py の jf_ipad_reach が機械チェックする（範囲外が増えたら FAIL になる）。
+- 判断点: (1) スペースは下段（y=4）ではなくクラスタ直下の y=3 に置いた（親指の真下に置くため。下段は切替と Enter に使う）。(2) カーソル専用キーを新設した（電話版はスペースのフリックで兼用。iPad はキー数に余裕があるため独立させた）。(3) 中央の記号はタップのみでフリックを付けていない（低頻度のため。direction_labels チェックの対象外）。
+
+### MCP対応（generate_keyboard のスキーマ拡張、後方互換）
+従来スキーマで表現できなかった3点を mcp-server/azookey_custard_mcp/custard.py に追加した（いずれも追加のみで既存の入力形式は不変）:
+1. アクションのショートハンド `{"replace_default": "default"}`（文字列＝replace_type）／`{"replace_default": {"replace_type": ..., "fallbacks": [...]}}`（オブジェクト）。従来は `{"type": "replace_default", ...}` の raw 形式でしか書けず、ショートハンド側は ACTION_FIELDS の汎用分岐で replace_type が落ちて検証エラーになっていた。
+2. フリック先キーのラベルに raw ラベルオブジェクト（`{"type": "system_image", "system_image": "xmark"}` 等）を指定可能に（従来は text ラベルのみ）。あわせて検証側（Stage 1）も system_image ラベルを受け付けるよう拡張した（従来は unknown label type でエラー。CustardKit 本体は対応済み）。
+3. フリック先キーの `longpress_repeat`（従来は longpress=start のみで、削除／カーソルの repeat が表現できなかった）。
+表現力の検証: 電話版タブを宣言的レイアウトで generate_keyboard から再生成し、同梱タブと dict 単位で一致（キー／バリエーションの順序を正規化して比較）することを mcp-server/tests/smoke_test.py に組み込んだ（全PASS）。同梱キーボードへの追加は KEYBOARD_DIRS（custard.py／tools/sync_bundled_keyboards.py の両方）に japanese-flick を加え、同期スクリプトでコピー済み（list_keyboards は6種24タブになった）。
+
+### 検証
+- validate.py に jf_* アサーション（タブ項目・幾何・かなフリックマップ・電話版のシステムキー配置／削除・スペースの複製一致・iPad のクラスタ配置／中央かな不在／到達範囲）を追加。check.sh の Stage 2 デコード対象に3ファイルを追加し、全PASS（exit 0）。MCP の汎用 Stage 1 でも同梱30ファイル全てエラー・警告ゼロ。
+- 未検証: 実機（iPhone／iPad + azooKey）でのフリック発火・システムキー（flick_kogaki 等）の実挙動・スペース／削除の長押しリピート。

@@ -105,8 +105,19 @@ def generate_keyboard(layout: dict, save_to: str | None = None) -> dict:
                                        {"delete": 1}, {"move_tab": "tab_id"})
       move_tab: "tab_id" | {"tab_type": "system", "identifier": "emoji_tab"}
       flick: {"top": "q" | {"input": "q", "label": "Q"}, "bottom": ..., ...}
+             A flick target may also be {"press": [action, ...],
+             "label": "x" | {"type": "system_image", "system_image": "xmark"},
+             "longpress": [...], "longpress_repeat": [...]} -- the object
+             form of "label" is passed through as the variation key's raw
+             label, and longpress_repeat fills the variation's
+             longpress_actions.repeat (e.g. a cursor flick that keeps
+             moving while held).
       longpress: "@" | [action, ...] | {"start": [...], "repeat": [...]}
       longpress_repeat: [action, ...]
+      Action shorthands also include {"replace_default": "default" |
+      "dakuten" | "handakuten" | "kogaki"} (or the object form
+      {"replace_default": {"replace_type": ..., "fallbacks": [...]}}):
+      azooKey's dakuten / handakuten / small-kana toggle for kana keys.
       width / height (cells, default 1), color (normal/special/selected/unimportant)
     Key (system): {"system": "upper_lower"|"enter"|"next_candidate"|..., "width": n}
       System keys cannot have flicks or long-press actions.
@@ -191,7 +202,8 @@ def render_preview(custard_json: str, identifier: str | None = None) -> list:
 @mcp.tool()
 def list_keyboards() -> dict:
     """List the bundled keyboards (azookey-gboard-qwerty): flick-qwerty
-    (phone), gboard-copy, iPad, iPad Arc and ofuzake, with each file's tabs
+    (phone), gboard-copy, iPad, iPad Arc, ofuzake and japanese-flick
+    (kana tenkey, phone + iPad split), with each file's tabs
     (identifier, display name, key count). Use get_keyboard to fetch one as
     a worked example / template.
 

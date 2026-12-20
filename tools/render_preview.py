@@ -118,6 +118,9 @@ def first_existing(candidates):
     return (None, 0)
 
 
+SYSTEM_IMAGE_GLYPHS = {"delete.left": "⌫", "xmark": "✕"}
+
+
 def label_of(key_obj):
     design = key_obj.get("design", {})
     label = design.get("label", {}) or {}
@@ -128,6 +131,9 @@ def label_of(key_obj):
         return label.get("main", ""), label.get("sub")
     if t == "main_and_directions":
         return label.get("main", ""), None
+    if t == "system_image":
+        return SYSTEM_IMAGE_GLYPHS.get(label.get("system_image", ""),
+                                       label.get("system_image", "")), None
     return "", None
 
 
@@ -155,6 +161,18 @@ def system_label(sys_type, lang):
         return "改行" if lang == "jp" else "Enter"
     if sys_type == "next_candidate":
         return "次候補" if lang == "jp" else "Space"
+    if sys_type == "change_keyboard":
+        return "🌐"
+    if sys_type == "flick_kogaki":
+        return "小ﾞﾟ"
+    if sys_type == "flick_kutoten":
+        return "、。？！"
+    if sys_type == "flick_hira_tab":
+        return "あいう"
+    if sys_type == "flick_abc_tab":
+        return "abc"
+    if sys_type == "flick_star123_tab":
+        return "☆123"
     return sys_type
 
 
@@ -295,6 +313,7 @@ def main():
         os.path.join(root, "ipad", "flick-qwerty-ipad.json"),
         os.path.join(root, "ipad", "flick-qwerty-ipad-arc.json"),
         os.path.join(root, "ofuzake", "ofuzake.json"),
+        os.path.join(root, "japanese-flick", "japanese-flick.json"),
     ]
 
     primary = (args.font, 0) if args.font else first_existing(FONT_CANDIDATES)

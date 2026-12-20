@@ -832,6 +832,197 @@ for ident, t in of_tabs.items():
     check("ofuzake_function_row_" + ident, ok, det)
     print(ident, "keys=", len(keys))
 
+# ---- Japanese flick (kana tenkey) keyboards (user request 2026-12-20) ----
+# Phone tab = Custard port of azooKey's built-in flick Japanese tab
+# (FlickJapaneseCustard.swift); iPad tab = split clusters inside the
+# measured thumb-reach ranges (finger-range.md).
+JF_FLICKS = {
+    "あ": {"left": "い", "top": "う", "right": "え", "bottom": "お"},
+    "か": {"left": "き", "top": "く", "right": "け", "bottom": "こ"},
+    "さ": {"left": "し", "top": "す", "right": "せ", "bottom": "そ"},
+    "た": {"left": "ち", "top": "つ", "right": "て", "bottom": "と"},
+    "な": {"left": "に", "top": "ぬ", "right": "ね", "bottom": "の"},
+    "は": {"left": "ひ", "top": "ふ", "right": "へ", "bottom": "ほ"},
+    "ま": {"left": "み", "top": "む", "right": "め", "bottom": "も"},
+    "や": {"left": "「", "top": "ゆ", "right": "」", "bottom": "よ"},
+    "ら": {"left": "り", "top": "る", "right": "れ", "bottom": "ろ"},
+    "わ": {"left": "を", "top": "ん", "right": "ー"},
+}
+JF_DELETE = {"design": {"label": {"type": "system_image",
+                                  "system_image": "delete.left"},
+                        "color": "special"},
+             "press_actions": [{"type": "delete", "count": 1}],
+             "longpress_actions": {"start": [],
+                                   "repeat": [{"type": "delete",
+                                               "count": 1}]},
+             "variations": [
+                 {"type": "flick_variation", "direction": "left",
+                  "key": {"design": {"label": {"type": "system_image",
+                                               "system_image": "xmark"}},
+                          "press_actions": [{"type": "smart_delete_default"}],
+                          "longpress_actions": {"start": [], "repeat": []}}}]}
+JF_SPACE = {"design": {"label": {"type": "main_and_directions",
+                                 "main": "空白",
+                                 "directions": {"left": "←", "top": "全角",
+                                                "bottom": "tab"}},
+                       "color": "special"},
+            "press_actions": [{"type": "input", "text": " "}],
+            "longpress_actions": {"start": [{"type": "toggle_cursor_bar"}],
+                                  "repeat": []},
+            "variations": [
+                {"type": "flick_variation", "direction": "left",
+                 "key": {"design": {"label": {"type": "text", "text": "←"}},
+                         "press_actions": [{"type": "move_cursor",
+                                            "count": -1}],
+                         "longpress_actions": {
+                             "start": [],
+                             "repeat": [{"type": "move_cursor",
+                                         "count": -1}]}}},
+                {"type": "flick_variation", "direction": "top",
+                 "key": {"design": {"label": {"type": "text", "text": "全角"}},
+                         "press_actions": [{"type": "input", "text": "　"}],
+                         "longpress_actions": {"start": [], "repeat": []}}},
+                {"type": "flick_variation", "direction": "bottom",
+                 "key": {"design": {"label": {"type": "text", "text": "tab"}},
+                         "press_actions": [{"type": "input", "text": "\t"}],
+                         "longpress_actions": {"start": [], "repeat": []}}}]}
+jf_combined = json.load(open(base + "japanese-flick/japanese-flick.json"))
+jf_phone = json.load(open(base + "japanese-flick/japanese-flick-phone.json"))
+jf_ipad = json.load(open(base + "japanese-flick/japanese-flick-ipad.json"))
+jf_tabs = {t["identifier"]: t for t in jf_combined}
+check("jf_combined_is_list2", isinstance(jf_combined, list) and len(jf_combined) == 2, "tabs=%s" % [t["identifier"] for t in jf_combined])
+check("jf_combined_matches_individual", jf_tabs == {"japanese_flick_phone": jf_phone, "japanese_flick_ipad": jf_ipad})
+jf_exp = {"japanese_flick_phone": ("日本語フリック", {"type": "grid_fit", "row_count": 5, "column_count": 4}),
+          "japanese_flick_ipad": ("日本語フリック iPad", {"type": "grid_fit", "row_count": 30, "column_count": 5})}
+ok, det = True, []
+for ident, (dn, layout) in jf_exp.items():
+    t = jf_tabs.get(ident)
+    if not t:
+        ok = False; det.append(ident + " missing"); continue
+    if t["metadata"]["display_name"] != dn:
+        ok = False; det.append("%s display_name=%s" % (ident, t["metadata"]["display_name"]))
+    if (t["language"], t["input_style"]) != ("ja_JP", "direct"):
+        ok = False; det.append("%s lang/style=%s/%s" % (ident, t["language"], t["input_style"]))
+    if t["metadata"]["custard_version"] != "1.0":
+        ok = False; det.append(ident + " custard_version")
+    if t["interface"]["key_layout"] != layout:
+        ok = False; det.append("%s layout=%s" % (ident, t["interface"]["key_layout"]))
+    if t["interface"]["key_style"] != "tenkey_style":
+        ok = False; det.append(ident + " key_style")
+check("jf_tab_fields", ok, "; ".join(det) or "all match")
+
+
+def jf_geometry(t, cols, rows):
+    rects = [(k["specifier"]["x"], k["specifier"]["y"], k["specifier"]["width"], k["specifier"]["height"]) for k in t["interface"]["keys"]]
+    for i, (x, y, w, h) in enumerate(rects):
+        if x < 0 or y < 0 or x + w > cols or y + h > rows:
+            return False, "out of bounds %s" % ((x, y, w, h),)
+        for (x2, y2, w2, h2) in rects[i + 1:]:
+            if x < x2 + w2 and x2 < x + w and y < y2 + h2 and y2 < y + h:
+                return False, "overlap %s vs %s" % ((x, y, w, h), (x2, y2, w2, h2))
+    return True, "%d keys no overlap, within %dx%d" % (len(rects), cols, rows)
+
+
+def jf_kana_check(t):
+    keys = t["interface"]["keys"]
+    ok, det = True, ""
+    for ch, want in JF_FLICKS.items():
+        ks = [k for k in keys if press(k) == ch]
+        if len(ks) != 1:
+            ok = False; det += " %s count=%d" % (ch, len(ks)); continue
+        k = ks[0]
+        if flicks(k) != want:
+            ok = False; det += " %s flicks=%s" % (ch, flicks(k))
+        lbl = k["key"]["design"]["label"]
+        if lbl.get("type") != "main_and_directions" or lbl.get("main") != ch or lbl.get("directions") != want:
+            ok = False; det += " %s label=%s" % (ch, lbl)
+        if k["key"].get("longpress_actions") != {"start": [], "repeat": []}:
+            ok = False; det += " %s longpress" % ch
+    return ok, det
+
+
+def jf_system_map(t):
+    return {(k["specifier"]["x"], k["specifier"]["y"]): k["key"]["type"] for k in t["interface"]["keys"] if k["key_type"] == "system"}
+
+
+for ident, cols, rows in (("japanese_flick_phone", 5, 4), ("japanese_flick_ipad", 30, 5)):
+    ok, det = jf_geometry(jf_tabs[ident], cols, rows)
+    check("jf_geometry_" + ident, ok, det)
+    ok, det = jf_kana_check(jf_tabs[ident])
+    check("jf_kana_flicks_" + ident, ok, det or "10 kana rows match the built-in flick map")
+
+# phone: system keys exactly where the built-in tab puts them
+p = jf_phone
+check("jf_phone_key_count", len(p["interface"]["keys"]) == 19, "keys=%d" % len(p["interface"]["keys"]))
+want_sys = {(0, 0): "flick_star123_tab", (0, 1): "flick_abc_tab",
+            (0, 2): "flick_hira_tab", (0, 3): "change_keyboard",
+            (1, 3): "flick_kogaki", (3, 3): "flick_kutoten", (4, 2): "enter"}
+got_sys = jf_system_map(p)
+check("jf_phone_system_keys", got_sys == want_sys, "got=%s" % got_sys)
+ent = [k for k in p["interface"]["keys"] if k["key_type"] == "system" and k["key"]["type"] == "enter"]
+check("jf_phone_enter_span", len(ent) == 1 and ent[0]["specifier"]["height"] == 2, "enter=%s" % [k["specifier"] for k in ent])
+p_del = [k["key"] for k in p["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type") == "delete"]
+p_sp = [k["key"] for k in p["interface"]["keys"] if press(k) == " "]
+check("jf_phone_delete_replica", len(p_del) == 1 and p_del[0] == JF_DELETE, "count=%d" % len(p_del))
+check("jf_phone_space_replica", len(p_sp) == 1 and p_sp[0] == JF_SPACE, "count=%d" % len(p_sp))
+kana_pos = {press(k): (k["specifier"]["x"], k["specifier"]["y"]) for k in p["interface"]["keys"] if press(k) in JF_FLICKS}
+want_pos = {"あ": (1, 0), "た": (1, 1), "ま": (1, 2), "か": (2, 0), "な": (2, 1),
+            "や": (2, 2), "わ": (2, 3), "さ": (3, 0), "は": (3, 1), "ら": (3, 2)}
+check("jf_phone_kana_positions", kana_pos == want_pos, "got=%s" % kana_pos)
+
+# iPad: split clusters + reach ranges + per-cluster function keys
+q = jf_ipad
+check("jf_ipad_key_count", len(q["interface"]["keys"]) == 33, "keys=%d" % len(q["interface"]["keys"]))
+kana_pos = {press(k): (k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if press(k) in JF_FLICKS}
+want_pos = {"あ": (0, 0), "か": (3, 0), "さ": (6, 0), "た": (0, 1), "な": (3, 1),
+            "は": (21, 0), "ま": (24, 0), "や": (27, 0), "ら": (21, 1), "わ": (24, 1)}
+check("jf_ipad_kana_positions", kana_pos == want_pos, "got=%s" % kana_pos)
+check("jf_ipad_no_kana_in_center", all(x + 3 <= 9 or x >= 21 for x, y in kana_pos.values()), "all kana keys inside the two clusters")
+want_sys = {(6, 1): "flick_kogaki", (27, 1): "flick_kogaki",
+            (3, 2): "flick_kutoten", (24, 2): "flick_kutoten",
+            (0, 4): "flick_star123_tab", (4, 4): "flick_abc_tab",
+            (8, 4): "flick_hira_tab", (12, 4): "change_keyboard",
+            (26, 4): "enter"}
+got_sys = jf_system_map(q)
+check("jf_ipad_system_keys", got_sys == want_sys, "got=%s" % got_sys)
+q_del = [k["key"] for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type") == "delete"]
+q_sp = [k["key"] for k in q["interface"]["keys"] if press(k) == " "]
+check("jf_ipad_delete_replicas", len(q_del) == 2 and all(d == JF_DELETE for d in q_del), "count=%d" % len(q_del))
+check("jf_ipad_space_replicas", len(q_sp) == 2 and all(s == JF_SPACE for s in q_sp), "count=%d" % len(q_sp))
+cur = [k for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] == [{"type": "toggle_cursor_bar"}]]
+ok = len(cur) == 2 and all({v["direction"]: v["key"]["press_actions"] for v in k["key"]["variations"]} == {"left": [{"type": "move_cursor", "count": -1}], "right": [{"type": "move_cursor", "count": 1}]} for k in cur)
+check("jf_ipad_cursor_keys", ok, "count=%d" % len(cur))
+center = {press(k): (k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["specifier"]["x"] >= 9 and k["specifier"]["x"] + k["specifier"]["width"] <= 21}
+want_center = {"（": (9, 1), "）": (12, 1), "【": (15, 1), "】": (18, 1),
+               "・": (9, 2), "〜": (12, 2), "…": (15, 2), "々": (18, 2)}
+check("jf_ipad_center_symbols", center == want_center and all(not k["key"].get("variations") for k in q["interface"]["keys"] if press(k) in want_center), "got=%s" % center)
+# Reach: cluster-side keys (x+w<=9 or x>=21) must have their centre inside
+# the RAW measured reach for their row; inside the 1.5-unit margined range
+# too, except the two documented boundary kana (sa at y=0 centre 7.5,
+# ha at y=0 centre 22.5).
+JF_RAW = {0: (7.6, 21.3), 1: (9.6, 18.9), 2: (10.8, 17.8), 3: (10.9, 17.6), 4: (9.7, 17.6)}
+JF_SAFE = {0: (6.1, 22.8), 1: (8.1, 20.4), 2: (9.3, 19.3), 3: (9.4, 19.1), 4: (8.2, 19.1)}
+ok, det = True, ""
+for k in q["interface"]["keys"]:
+    s = k["specifier"]
+    if not (s["x"] + s["width"] <= 9 or s["x"] >= 21):
+        continue
+    cx = s["x"] + s["width"] / 2
+    raw_l, raw_r = JF_RAW[s["y"]]
+    safe_l, safe_r = JF_SAFE[s["y"]]
+    if s["x"] + s["width"] <= 9:
+        if cx > raw_l:
+            ok = False; det += " %s centre %s > raw %s" % ((s["x"], s["y"]), cx, raw_l)
+        if cx > safe_l and not (press(k) == "さ" and s["y"] == 0):
+            ok = False; det += " %s centre %s > safe %s" % ((s["x"], s["y"]), cx, safe_l)
+    else:
+        if cx < raw_r:
+            ok = False; det += " %s centre %s < raw %s" % ((s["x"], s["y"]), cx, raw_r)
+        if cx < safe_r and not (press(k) == "は" and s["y"] == 0):
+            ok = False; det += " %s centre %s < safe %s" % ((s["x"], s["y"]), cx, safe_r)
+check("jf_ipad_reach", ok, det or "cluster key centres inside measured reach (sa/ha top-row = documented boundary keys)")
+print("japanese_flick_phone keys=", len(p["interface"]["keys"]), " japanese_flick_ipad keys=", len(q["interface"]["keys"]))
+
 # ---- direction labels (2026-12-19, user request 12:21): every custom key
 # with flick variations carries a main_and_directions label whose directions
 # match the variation labels, so azooKey shows the flick labels on the key face.
@@ -840,7 +1031,7 @@ def _lab_text(lab):
     if not lab: return None
     return lab.get("text") if lab.get("type") == "text" else lab.get("main")
 ok, det = True, ""
-for _path in sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake") for p in _glob.glob(base + d + "/*.json")):
+for _path in sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake", "japanese-flick") for p in _glob.glob(base + d + "/*.json")):
     _data = json.load(open(_path))
     for _t in (_data if isinstance(_data, list) else [_data]):
         for _k in _t["interface"]["keys"]:

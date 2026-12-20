@@ -73,7 +73,8 @@ ACTION_FIELDS = {
     "launch_application": ("scheme_type", "target"),
 }
 
-KEYBOARD_DIRS = ("flick-qwerty", "gboard-copy", "ipad", "ofuzake")
+KEYBOARD_DIRS = ("flick-qwerty", "gboard-copy", "ipad", "ofuzake",
+                 "japanese-flick")
 
 
 # --------------------------------------------------------------------------
@@ -91,6 +92,9 @@ def build_action(spec):
       {"delete": 1}                 -> {"type": "delete", "count": 1}
       {"move_tab": "tab_id"}        -> custom move_tab
       {"move_tab": {"tab_type": "system", "identifier": "emoji_tab"}}
+      {"replace_default": "dakuten"} -> {"type": "replace_default",
+                                          "replace_type": "dakuten"}
+      {"replace_default": {"replace_type": "default", "fallbacks": [...]}}
       {"type": "input", ...}        -> passed through unchanged (raw form)
     """
     if isinstance(spec, str):
@@ -110,6 +114,12 @@ def build_action(spec):
         if isinstance(value, str):
             return {"type": "move_tab", "tab_type": "custom", "identifier": value}
         return {"type": "move_tab", **value}
+    if kind == "replace_default":
+        if isinstance(value, str):
+            return {"type": "replace_default", "replace_type": value}
+        if isinstance(value, dict):
+            return {"type": "replace_default", **value}
+        raise ValueError(f"replace_default shorthand needs a string or object: {spec!r}")
     if kind in ACTION_FIELDS:
         return {"type": kind}
     raise ValueError(f"unknown action shorthand: {kind!r}")
@@ -128,9 +138,14 @@ def build_actions(spec):
 # --------------------------------------------------------------------------
 
 def _flick_label_and_actions(fspec):
-    """A flick spec -> (label_text, press_actions, longpress_start)."""
+    """A flick spec -> (label, press_actions, longpress_start, longpress_repeat).
+
+    label is a string (rendered as a text label) or a raw label object
+    (a dict with "type", e.g. {"type": "system_image",
+    "system_image": "xmark"}), passed through unchanged.
+    """
     if isinstance(fspec, str):
-        return fspec, [{"type": "input", "text": fspec}], []
+        return fspec, [{"type": "input", "text": fspec}], [], []
     if not isinstance(fspec, dict):
         raise ValueError(f"flick spec must be a string or object: {fspec!r}")
     if "press" in fspec or "input" in fspec or "move_tab" in fspec:
@@ -141,9 +156,10 @@ def _flick_label_and_actions(fspec):
                 if a.get("type") in ("input", "direct_input"):
                     label = a["text"]
                     break
-        return label or "", actions, build_actions(fspec.get("longpress"))
+        return label or "", actions, build_actions(fspec.get("longpress")), \
+            build_actions(fspec.get("longpress_repeat"))
     # raw variation key passthrough is not supported; treat dict as actions
-    return fspec.get("label", ""), build_actions(fspec.get("actions")), []
+    return fspec.get("label", ""), build_actions(fspec.get("actions")), [], []
 
 
 def _longpress(spec):
@@ -202,16 +218,21 @@ def build_key(kspec, x, y):
     for direction in DIRECTIONS:
         if direction not in flicks:
             continue
-        flabel, factions, flong = _flick_label_and_actions(flicks[direction])
-        flick_labels[direction] = flabel
-        vdesign = {"label": {"type": "text", "text": flabel}}
+        flabel, factions, flong, flong_repeat = _flick_label_and_actions(flicks[direction])
+        if isinstance(flabel, dict):
+            vlabel = dict(flabel)
+            flick_labels[direction] = flabel.get("text") or flabel.get("main") or ""
+        else:
+            vlabel = {"type": "text", "text": flabel}
+            flick_labels[direction] = flabel
+        vdesign = {"label": vlabel}
         fspec = flicks[direction]
         if isinstance(fspec, dict) and "color" in fspec:
             vdesign["color"] = fspec["color"]
         vkey = {
             "design": vdesign,
             "press_actions": factions,
-            "longpress_actions": {"start": flong, "repeat": []},
+            "longpress_actions": {"start": flong, "repeat": flong_repeat},
         }
         variations.append({"type": "flick_variation", "direction": direction, "key": vkey})
 
@@ -323,6 +344,9 @@ def _check_key(key_obj, where, errors, move_tab_refs):
         for d in (label.get("directions") or {}):
             if d not in DIRECTIONS:
                 errors.append(f"{where}: label direction {d!r} is not one of {DIRECTIONS}")
+    elif ltype == "system_image":
+        if "system_image" not in label:
+            errors.append(f"{where}: system_image label without system_image")
     else:
         errors.append(f"{where}: unknown label type {ltype!r}")
     if design.get("color", "normal") not in KEY_COLORS:

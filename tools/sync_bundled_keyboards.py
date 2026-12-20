@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-KEYBOARD_DIRS = ("flick-qwerty", "gboard-copy", "ipad", "ofuzake")
+KEYBOARD_DIRS = ("flick-qwerty", "gboard-copy", "ipad", "ofuzake", "japanese-flick")
 DEST = REPO_ROOT / "mcp-server" / "azookey_custard_mcp" / "keyboards"
 MANIFEST_NAME = "SOURCE.json"
 

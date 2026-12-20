@@ -142,6 +142,9 @@ def _make_fonts():
 _main_cache = {}
 
 
+_SYSTEM_IMAGE_GLYPHS = {"delete.left": "⌫", "xmark": "✕"}
+
+
 def _label_of(key_obj):
     label = (key_obj.get("design", {}) or {}).get("label", {}) or {}
     t = label.get("type")
@@ -151,6 +154,9 @@ def _label_of(key_obj):
         return label.get("main", ""), label.get("sub")
     if t == "main_and_directions":
         return label.get("main", ""), None
+    if t == "system_image":
+        return _SYSTEM_IMAGE_GLYPHS.get(label.get("system_image", ""),
+                                        label.get("system_image", "")), None
     return "", None
 
 
@@ -173,6 +179,18 @@ def _system_label(sys_type, lang):
         return "改行" if lang == "jp" else "Enter"
     if sys_type == "next_candidate":
         return "次候補" if lang == "jp" else "Space"
+    if sys_type == "change_keyboard":
+        return "🌐"
+    if sys_type == "flick_kogaki":
+        return "小ﾞﾟ"
+    if sys_type == "flick_kutoten":
+        return "、。？！"
+    if sys_type == "flick_hira_tab":
+        return "あいう"
+    if sys_type == "flick_abc_tab":
+        return "abc"
+    if sys_type == "flick_star123_tab":
+        return "☆123"
     return sys_type
 
 

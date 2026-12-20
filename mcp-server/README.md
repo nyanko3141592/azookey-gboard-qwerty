@@ -15,11 +15,11 @@ tools an agent can call.
 
 | Tool | What it does |
 |---|---|
-| `custard_spec` | Returns distilled Custard spec notes: format structure, the grid_fit naming trap, why flicks need `tenkey_style`, system keys and their limits, the action vocabulary (incl. compound actions), label styles, and what cannot be reproduced from Gboard. **Read this first.** |
+| `custard_spec` | Returns distilled Custard spec notes: format structure, the grid_fit naming trap, why flicks need `tenkey_style`, system keys and their limits, the action vocabulary (incl. compound actions and the `replace_default` dakuten toggle), label styles (incl. `system_image`), kana flick (Japanese tenkey) layouts, and what cannot be reproduced from Gboard. **Read this first.** |
 | `generate_keyboard` | Builds Custard JSON (`custard_version` 1.0) from a declarative layout description (tabs → rows → keys with label/width/flicks/long-press/actions). Can also write the result to a file (`save_to`). The output is Stage-1-validated before it is returned. |
 | `validate_custard` | Two-stage validation. Stage 1 (always, pure Python): structure, geometry (bounds/overlap), label/action shapes, reference integrity. Stage 2 (when available): decode with CustardKit's own Codable `Custard` type — the closest thing to an official check. |
 | `render_preview` | Renders layout preview PNGs from Custard JSON and returns them as images (main label centered, flick assignments in the flick direction, long-press in the corner). A geometry diagram, not a device screenshot. |
-| `list_keyboards` | Lists the bundled keyboards (flick-qwerty, gboard-copy, iPad, iPad Arc, ofuzake) with their tabs. Reads the repository checkout when available, otherwise the copies bundled in the package. |
+| `list_keyboards` | Lists the bundled keyboards (flick-qwerty, gboard-copy, iPad, iPad Arc, ofuzake, japanese-flick) with their tabs. Reads the repository checkout when available, otherwise the copies bundled in the package. |
 | `get_keyboard` | Returns one bundled keyboard file or tab (by file name or tab identifier) as JSON — worked examples / templates. Same checkout-first, bundled-fallback lookup as `list_keyboards`. |
 
 ## Install & run

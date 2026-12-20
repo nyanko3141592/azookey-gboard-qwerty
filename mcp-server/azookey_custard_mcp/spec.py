@@ -80,6 +80,8 @@ CustardKit 公式コードの仕様で、key_style が pc_style の場合 flick_
  "directions":{"top":"@","bottom":"@","left":"…","right":"…"}}
     中央＋4方向に小さく表示。フリック割り当てをキー面に常時表示したい場合はこれ。
     ⚠ main_and_directions には sub の枠がない（長押し記号はキー面に出なくなる）。
+{"type":"system_image","system_image":"delete.left"}     SF Symbols の画像
+    （例: delete.left, xmark）。
 color は normal / special / selected / unimportant。
 
 ## 再現できないもの（Gboard との差）
@@ -90,6 +92,28 @@ color は normal / special / selected / unimportant。
 - 記号面の長押しバリエーション、3ページ目以降の記号ページの自動構成
   （記号面はタブを分けて move_tab でつなぐ）
 - 変換エンジン自体（Custard はタブの見た目とキー動作だけを定義する）
+
+## 日本語フリック（かなテンキー）
+- 構成は language ja_JP + input_style direct + tenkey_style + grid_fit。
+  かなを直接入力して変換候補を出す方式（roman2kana ではない）。
+  azooKey 組み込みの日本語フリックタブ（japanese_flick）もこの構成。
+- かなキーは custom キー + flick_variation。組み込みの割当は
+  タップ=あ段、左=i段、上=u段、右=e段、下=o段（例: た/ち/つ/て/と）。
+  や行は左=「・右=」、わ行は左=を・上=ん・右=ー（下なし）。
+- 濁点・半濁点・小書きは「゛」「゜」の文字を入力する方式では**ない**。
+  専用アクション {"type":"replace_default","replace_type":...} が担う。
+  replace_type は default / dakuten / handakuten / kogaki で、fallbacks に
+  後続候補を並べられる。default は あ→ぁ→あ、は→ば→ぱ→は、
+  つ→っ→づ→つ、a→A→a のサイクル（azooKey 標準の「小ﾞﾟ」キーの挙動）。
+  システムキー flick_kogaki も同じ役割の標準キー（ユーザがカスタム可能）。
+- 句読点キーはシステムキー flick_kutoten、タブ切替は flick_star123_tab /
+  flick_abc_tab / flick_hira_tab（いずれも grid_fit + tenkey_style での
+  利用が推奨されるフリック専用システムキー）。
+- 組み込みの削除/スペース（flickDelete / flickSpace）も JSON で複製できる:
+  削除 = system_image ラベル "delete.left"、タップ delete 1、長押し repeat、
+  左フリック smart_delete_default（ラベル system_image "xmark"）。
+  スペース = タップ半角スペース、左フリック move_cursor -1（長押し repeat）、
+  上フリック全角スペース、下フリック tab、長押し toggle_cursor_bar。
 
 ## 検証について
 公式の単体検証 CLI は存在しない。本 MCP サーバーの validate_custard は

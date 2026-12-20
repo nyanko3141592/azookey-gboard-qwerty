@@ -73,6 +73,108 @@ def _text(result):
     return "".join(getattr(c, "text", "") for c in result.content)
 
 
+def _kana(center, left, top, right, bottom=None):
+    flick = {"left": left, "top": top, "right": right}
+    if bottom is not None:
+        flick["bottom"] = bottom
+    return {"label": center, "flick": flick}
+
+
+# The bundled japanese_flick_phone tab, expressed in the declarative
+# layout schema. The smoke test asserts that generate_keyboard reproduces
+# the bundled tab exactly (modulo key / variation ordering), which pins
+# the schema's expressiveness for kana flick keyboards: flick system
+# keys, a system_image key face (delete), a flick target with a raw
+# system_image label and longpress_repeat (delete / space flicks).
+KANA_LAYOUT = {
+    "tabs": [
+        {
+            "identifier": "japanese_flick_phone",
+            "display_name": "日本語フリック",
+            "language": "ja_JP",
+            "input_style": "direct",
+            "grid": {"cols": 5, "rows": 4},
+            "rows": [
+                [
+                    {"system": "flick_star123_tab"},
+                    _kana("あ", "い", "う", "え", "お"),
+                    _kana("か", "き", "く", "け", "こ"),
+                    _kana("さ", "し", "す", "せ", "そ"),
+                    {"label": {"type": "system_image",
+                               "system_image": "delete.left"},
+                     "color": "special",
+                     "press": [{"delete": 1}],
+                     "longpress_repeat": [{"delete": 1}],
+                     "flick": {"left": {
+                         "press": [{"type": "smart_delete_default"}],
+                         "label": {"type": "system_image",
+                                   "system_image": "xmark"}}}},
+                ],
+                [
+                    {"system": "flick_abc_tab"},
+                    _kana("た", "ち", "つ", "て", "と"),
+                    _kana("な", "に", "ぬ", "ね", "の"),
+                    _kana("は", "ひ", "ふ", "へ", "ほ"),
+                    {"label": "空白", "color": "special",
+                     "press": [{"input": " "}],
+                     "longpress": [{"type": "toggle_cursor_bar"}],
+                     "flick": {
+                         "left": {"press": [{"move_cursor": -1}],
+                                  "label": "←",
+                                  "longpress_repeat": [{"move_cursor": -1}]},
+                         "top": {"input": "　", "label": "全角"},
+                         "bottom": {"input": "\t", "label": "tab"}}},
+                ],
+                [
+                    {"system": "flick_hira_tab"},
+                    _kana("ま", "み", "む", "め", "も"),
+                    _kana("や", "「", "ゆ", "」", "よ"),
+                    _kana("ら", "り", "る", "れ", "ろ"),
+                    {"system": "enter", "height": 2},
+                ],
+                [
+                    {"system": "change_keyboard"},
+                    {"system": "flick_kogaki"},
+                    _kana("わ", "を", "ん", "ー"),
+                    {"system": "flick_kutoten"},
+                ],
+            ],
+        },
+        {
+            # Exercises the replace_default shorthand (dakuten toggle).
+            "identifier": "smoke_kana_extra",
+            "display_name": "Smoke Kana Extra",
+            "language": "ja_JP",
+            "input_style": "direct",
+            "grid": {"cols": 5, "rows": 1},
+            "rows": [
+                [
+                    {"label": "小ﾞﾟ", "width": 2, "color": "special",
+                     "press": [{"replace_default": "default"}]},
+                    {"label": "濁", "width": 2, "color": "special",
+                     "press": [{"replace_default": {
+                         "replace_type": "dakuten",
+                         "fallbacks": ["handakuten"]}}]},
+                ],
+            ],
+        },
+    ]
+}
+
+
+def _canonical(tab):
+    tab = json.loads(json.dumps(tab, ensure_ascii=False))
+    keys = tab["interface"]["keys"]
+    for k in keys:
+        if k["key_type"] == "custom":
+            k["key"]["variations"] = sorted(
+                k["key"].get("variations", []),
+                key=lambda v: v.get("direction", ""))
+    tab["interface"]["keys"] = sorted(
+        keys, key=lambda k: (k["specifier"]["y"], k["specifier"]["x"]))
+    return tab
+
+
 async def main():
     if len(sys.argv) > 1:
         command, args = sys.argv[1], sys.argv[2:]
@@ -121,12 +223,13 @@ async def main():
             lst = await session.call_tool("list_keyboards", {})
             ldata = json.loads(_text(lst))
             groups = {kb["group"] for kb in ldata["keyboards"]}
-            assert {"flick-qwerty", "gboard-copy", "ipad", "ofuzake"} <= groups, groups
+            assert {"flick-qwerty", "gboard-copy", "ipad", "ofuzake",
+                    "japanese-flick"} <= groups, groups
             unique_tabs = {t["identifier"] for kb in ldata["keyboards"]
                            for t in kb["tabs"]}
             print("list_keyboards: OK (%d files, source=%s, %d unique tabs)"
                   % (len(ldata["keyboards"]), ldata.get("source"), len(unique_tabs)))
-            assert len(unique_tabs) == 22, sorted(unique_tabs)
+            assert len(unique_tabs) == 24, sorted(unique_tabs)
 
             got = await session.call_tool("get_keyboard", {"name": "ofuzake_jp"})
             gtext = _text(got)
@@ -137,6 +240,25 @@ async def main():
                 "get_keyboard", {"name": "flick-qwerty-ipad-arc.json"})
             assert "flick_qwerty_ipad_arc_jp" in _text(arc)
             print("get_keyboard (iPad Arc combined file): OK")
+
+            kgen = await session.call_tool(
+                "generate_keyboard", {"layout": KANA_LAYOUT})
+            kpayload = json.loads(_text(kgen))
+            assert kpayload["validation"]["stage1_ok"], kpayload["validation"]
+            ktabs = json.loads(kpayload["json"])
+            extra = [k for k in ktabs[1]["interface"]["keys"]]
+            assert extra[0]["key"]["press_actions"] == [
+                {"type": "replace_default", "replace_type": "default"}], extra
+            assert extra[1]["key"]["press_actions"] == [
+                {"type": "replace_default", "replace_type": "dakuten",
+                 "fallbacks": ["handakuten"]}], extra
+            bundled = await session.call_tool(
+                "get_keyboard", {"name": "japanese_flick_phone"})
+            btab = json.loads(_text(bundled))
+            assert _canonical(ktabs[0]) == _canonical(btab), \
+                "generate_keyboard does not reproduce japanese_flick_phone"
+            print("generate_keyboard (kana flick phone == bundled tab, "
+                  "replace_default shorthand): OK")
     print("SMOKE TEST PASSED")
 
 
