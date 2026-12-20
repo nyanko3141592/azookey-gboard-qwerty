@@ -51,7 +51,8 @@
   .ref-key.space { min-width:200px; }
   .ref-key.current { background:var(--accent); border-color:var(--accent); color:#fff; }
   #passage { background:#fff; border-bottom:1px solid var(--line); padding:10px 16px 12px;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em; }
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em;
+    max-height:36vh; overflow-y:auto; }
   #passage .sent { margin:2px 0; color:#9ca3af; }
   #passage .sent.active { color:var(--ink); }
   #passage .ch.done { color:#0f766e; }
@@ -513,6 +514,9 @@ function updateCursor() {
     div.classList.toggle("active", pos >= acc && pos < acc + len);
     acc += len;
   });
+  /* 文章が縦に長くなっても（複数周回など）現在の文が常に見えるよう、表示エリア内をスクロールする */
+  const activeDiv = document.querySelector("#passage .sent.active");
+  if (activeDiv) activeDiv.scrollIntoView({ block: "nearest" });
   document.querySelectorAll(".ref-key").forEach(el => {
     el.classList.toggle("current", el.dataset.key === ch || (el.dataset.key === "space" && ch === " "));
   });
