@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>親指タップ計測 | azooKey キーボード配置プロトタイプ</title>
+<title>親指タップ計測 | Azuki Custard Factory</title>
 <style>
   :root { --accent:#0f766e; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -15,13 +15,28 @@
   header .meta { margin-left:auto; text-align:right; font-size:13px; color:var(--sub); white-space:nowrap; }
   header button { font-size:14px; padding:8px 12px; }
   main { flex:1; position:relative; min-height:0; }
-  #grid { position:absolute; inset:0; background:#fff; touch-action:none; user-select:none; -webkit-user-select:none;
+  #brand { display:flex; align-items:center; gap:16px; padding:6px 16px; background:#111827; color:#fff; font-size:14px; flex:none; }
+  #brand .name { font-weight:800; letter-spacing:.03em; }
+  #brand nav { display:flex; gap:14px; margin-left:auto; }
+  #brand a { color:#d1d5db; text-decoration:none; }
+  #brand a:hover { color:#fff; text-decoration:underline; }
+  #brand .here { color:#fff; font-weight:700; }
+  #app { position:relative; flex:1; min-height:0; }
+  #stage { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:#fff; }
+  #stage-hint { padding:10px 16px; color:var(--sub); font-size:14px; line-height:1.6; }
+  #guide { position:relative; flex:none; height:56%; background:#f9fafb; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;
     background-image:
-      linear-gradient(to right, rgba(31,41,55,.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(31,41,55,.07) 1px, transparent 1px);
-    background-size: calc(100%/30) calc(100%/10);
+      linear-gradient(to right, rgba(31,41,55,.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(31,41,55,.06) 1px, transparent 1px);
+    background-size: calc(100%/30) calc(100%/4);
     border-top:1px solid var(--line); }
-  #grid canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .guide-key { position:absolute; display:flex; align-items:center; justify-content:center;
+    background:#fff; border:1px solid #9ca3af; border-radius:8px; font-size:16px; font-weight:600; color:var(--ink);
+    pointer-events:none; box-shadow:0 1px 2px rgba(0,0,0,.08);
+    transition: left .7s ease, top .7s ease, width .7s ease, height .7s ease; }
+  .guide-key.space { font-size:12px; color:var(--sub); }
+  #base-layout-options { display:contents; }
+  #adapt-preview { position:relative; width:100%; aspect-ratio:2.1; background:#f9fafb; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:8px; }
   /* 分析・提案キャンバスも計測グリッドと同一の表示スケールにする（DPR倍率で拡大表示しない） */
   main canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .tapdot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%;
@@ -89,6 +104,15 @@
 </style>
 </head>
 <body>
+<div id="brand">
+  <span class="name">Azuki Custard Factory</span>
+  <nav>
+    <a href="../">トップ</a>
+    <span class="here">親指タップ計測</span>
+    <a href="../editor/">Custardエディタ</a>
+  </nav>
+</div>
+<div id="app">
 
 <!-- 説明画面 -->
 <section id="scr-intro" class="screen active">
@@ -96,23 +120,30 @@
     <h1>親指タップ計測（プロトタイプ）</h1>
     <p>iPad を<strong>横持ち</strong>にして、<strong>両手の親指</strong>で操作する前提の計測です。</p>
     <ul>
-      <li>計測する格子は<strong>空白</strong>です（キーの絵はありません）。上部に参照用の QWERTY 配列図が出るので、配列を覚えていなくても大丈夫です。</li>
+      <li>まず下で<strong>ベース配列</strong>（作りたいレイアウト）を選びます。画面の下半分に、その配列の<strong>ガイドキーボード</strong>が表示されます。最初は標準形（キーは均等分割、スペースは最下段）です。</li>
+      <li>計測中、ガイドのレイアウトは<strong>固定</strong>です。ガイドは<strong>見ずに（無視して）</strong>、上部の文章をタイピングゲームのように打ち続けてください。タップは下半分のキーボードのあたりで受けます（表示キーに当たっている必要はありません）。上部に参照用の QWERTY 配列図も出るので、配列を覚えていなくても大丈夫です。</li>
       <li>タップした位置には、その文字の<strong>ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
-      <li>上部に<strong>文章が全文表示</strong>されます。タイピングゲームのように、ハイライトされた文字から順に、空白の格子を<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
+      <li>上部に<strong>文章が全文表示</strong>されます。ハイライトされた文字から順に<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
+      <li>文章を<strong>ワンセット打ち終えた時点</strong>で、それまでのタップ群を覆うように、キーの幅・高さ・位置が<strong>まとめて一括で更新</strong>されます。更新された形が次のセットのガイドになり、セットを重ねるほど形が育ちます（計測の途中でキーが動くことはありません）。</li>
       <li>文章セットは下で選べます。<strong>英語</strong>は全26文字をカバーするパングラム3本、<strong>ローマ字日本語</strong>はローマ字で日本語を打つときの実表記（し＝shi、ち＝chi、つ＝tsu、ん＝n／nn、長音＝ou／uu など）の日常文8本です。スペースは単語の間で自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
       <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
-      <li>周回数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
+      <li>セット数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
       <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
+      <li>書き出しは3種あります：計測データJSON（重心・統計入り）、<strong>タップ点のみJSON</strong>（キー別に分けた生のタップ座標だけ。AI にそのまま読み込ませられます）、Custard JSON。Custard JSON はこのサイトの別ページ「Custardエディタ」でも開いて調整できます。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
+    <div class="set-select" role="radiogroup" aria-label="ベース配列">
+      <span class="options-title">ベース配列</span>
+      <span id="base-layout-options"></span>
+    </div>
     <div class="set-select" role="radiogroup" aria-label="文章セット">
       <span class="options-title">文章セット</span>
       <label><input type="radio" name="sentence-set" value="english"> 英語</label>
       <label><input type="radio" name="sentence-set" value="romaji"> ローマ字日本語</label>
       <label><input type="radio" name="sentence-set" value="both" checked> 両方</label>
     </div>
-    <div class="set-select" role="radiogroup" aria-label="周回数">
-      <span class="options-title">周回数</span>
+    <div class="set-select" role="radiogroup" aria-label="セット数">
+      <span class="options-title">セット数</span>
       <label><input type="radio" name="round-count" value="1" checked> 1周</label>
       <label><input type="radio" name="round-count" value="2"> 2周</label>
       <label><input type="radio" name="round-count" value="3"> 3周</label>
@@ -129,13 +160,32 @@
   </header>
   <div id="passage" aria-label="タイピング文章"></div>
   <div id="ref" aria-hidden="true"></div>
-  <main><div id="grid"></div></main>
+  <main>
+    <div id="stage">
+      <div id="stage-hint">下のキーボードは<strong>見ずに</strong>、文章を打ち続けてください。タップはキーボードのあたりで受けます（キーに当たらなくて大丈夫です）。キーの形はセットが終わるごとにまとめて更新されます。</div>
+      <div id="guide" aria-label="ガイドキーボード"></div>
+    </div>
+  </main>
+</section>
+
+<!-- セット完了・レイアウト更新画面 -->
+<section id="scr-adapt" class="screen">
+  <div class="panel" style="max-width:720px; width:calc(100% - 32px);">
+    <h1 id="adapt-title">セット1が終わりました</h1>
+    <p>それまでのタップ群を覆うように、キーの幅・高さ・位置をまとめて更新しました。次のセットはこの形をガイドに打ちます。セットを重ねるほど形が育ちます。</p>
+    <div id="adapt-preview" aria-label="更新後のガイドキーボード"></div>
+    <p id="adapt-note" style="font-size:13px; color:var(--sub);"></p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+      <button id="btn-next-set" class="primary">次のセットを打つ</button>
+      <button id="btn-finish-sets">計測を終えて分析へ</button>
+    </div>
+  </div>
 </section>
 
 <!-- 分析画面 -->
 <section id="scr-analysis" class="screen">
   <header>
-    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝親指の到達境界</small></div>
+    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝親指の到達境界。座標は計測時のガイドキーボード領域基準（0〜1）</small></div>
   </header>
   <main><div id="grid-analysis" style="position:absolute;inset:0;background:#fff;"><canvas id="cv-analysis"></canvas></div></main>
   <div id="summary"></div>
@@ -143,6 +193,7 @@
     <button id="btn-to-proposal" class="primary">配置提案を見る</button>
     <button id="btn-more-round">もう一周する（タップ累積）</button>
     <button id="btn-dl-measure">計測データJSONをダウンロード</button>
+    <button id="btn-dl-points">タップ点のみJSONをダウンロード</button>
     <button id="btn-restart1">はじめからやり直す</button>
   </div>
 </section>
@@ -177,11 +228,13 @@
   </main>
   <div class="toolbar">
     <button id="btn-dl-custard" class="primary">Custard JSONをダウンロード（azooKey用）</button>
+    <button id="btn-open-editor">Custardエディタで開く</button>
     <button id="btn-back-analysis">分析に戻る</button>
     <button id="btn-restart2">はじめからやり直す</button>
     <span class="note">改行・Delete は常時含まれます。カンマ・ピリオドの選択とキー除外も反映されます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
   </div>
 </section>
+</div><!-- /#app -->
 
 <script>
 "use strict";
@@ -277,6 +330,71 @@ const TapMeasure = (() => {
     }
     return { left_max_x: leftMax, right_min_x: rightMin };
   }
+  /* ベース配列（作りたいレイアウト）のプリセット。将来は rows を差し替えたプリセットを足せる構造。
+     計測はこの配列に沿って最適化していく。 */
+  const BASE_LAYOUTS = [
+    { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS },
+  ];
+  function baseLayoutById(id) { return BASE_LAYOUTS.find(b => b.id === id) || BASE_LAYOUTS[0]; }
+  /* 標準形ガイド：行内は均等分割、行の高さも均等（スペースは最下段）。座標はガイド領域内の正規化値（0〜1） */
+  function standardGuideRects(rows) {
+    const rs = rows || ROWS;
+    const rects = [];
+    rs.forEach((row, r) => {
+      const w = 1 / row.length;
+      row.forEach((k, i) => rects.push({ key: k, x: i * w, y: r / rs.length, width: w, height: 1 / rs.length }));
+    });
+    return rects;
+  }
+  /* セット完了時のガイド一括更新：累積タップの重心を覆うようにキー矩形を組み直す。
+     行内は重心の x 順に並べ、隣接キーとの中点を境界にする（最小幅つき）。
+     行の高さは行ごとの重心 y の中点を境界にする（最小高さつき）。
+     サンプルのないキーは前回矩形の中心を仮の重心として位置を保つ。 */
+  function adaptGuideRects(st, prev, rows) {
+    const rs = rows || ROWS;
+    const prevC = {};
+    for (const rc of prev) prevC[rc.key] = { cx: rc.x + rc.width / 2, cy: rc.y + rc.height / 2 };
+    const cxOf = k => (st[k] ? st[k].cx : (prevC[k] ? prevC[k].cx : 0.5));
+    const rowCy = rs.map(row => {
+      const ys = row.filter(k => st[k]).map(k => st[k].cy);
+      if (ys.length) return ys.reduce((a, b) => a + b, 0) / ys.length;
+      const pcs = row.map(k => prevC[k]).filter(Boolean);
+      return pcs.length ? pcs.reduce((a, p) => a + p.cy, 0) / pcs.length : 0.5;
+    });
+    const minH = 0.10;
+    const yb = [0];
+    for (let r = 0; r < rs.length - 1; r++) yb.push((rowCy[r] + rowCy[r + 1]) / 2);
+    yb.push(1);
+    for (let r = 1; r < yb.length - 1; r++) if (yb[r] - yb[r - 1] < minH) yb[r] = yb[r - 1] + minH;
+    for (let r = yb.length - 2; r >= 1; r--) if (yb[r + 1] - yb[r] < minH) yb[r] = yb[r + 1] - minH;
+    const rects = [];
+    rs.forEach((row, r) => {
+      const items = row.map(k => ({ key: k, cx: cxOf(k) })).sort((a, b) => a.cx - b.cx);
+      const minW = 0.055;
+      let prevEdge = 0;
+      items.forEach((it, i) => {
+        let next;
+        if (i === items.length - 1) next = 1;
+        else {
+          next = (it.cx + items[i + 1].cx) / 2;
+          const rest = items.length - i - 1;
+          next = Math.max(prevEdge + minW, Math.min(next, 1 - minW * rest));
+        }
+        rects.push({ key: it.key, x: prevEdge, y: yb[r], width: next - prevEdge, height: yb[r + 1] - yb[r] });
+        prevEdge = next;
+      });
+    });
+    return rects;
+  }
+  /* タップ点のみの素データ：キー別に分けた生タップ座標だけの JSON（AI 読み込み用） */
+  function buildTapPointsJSON(taps) {
+    const out = {};
+    for (const k of allKeys()) {
+      const kt = taps.filter(t => t.key === k);
+      if (kt.length) out[k] = kt.map(t => ({ x: Math.round(t.x * 10000) / 10000, y: Math.round(t.y * 10000) / 10000 }));
+    }
+    return out;
+  }
   function normalizeOptions(opts) {
     return {
       functions: true, /* 改行（Enter）＋Delete は選択式をやめて常時含める */
@@ -358,7 +476,7 @@ const TapMeasure = (() => {
     return {
       type: "azookey-tap-measure", version: 1,
       created_at: createdAt || new Date().toISOString(),
-      coordinate: "normalized 0..1 within grid area",
+      coordinate: "normalized 0..1 within guide keyboard area",
       measurement_mode: "typing_sentences", sentence_set: activeSetId, sentences: SENTENCES,
       rounds_completed: SENTENCES.join("").length ? Math.round(taps.length / SENTENCES.join("").length * 1000) / 1000 : 0,
       note: sentenceSetNote(),
@@ -416,7 +534,8 @@ const TapMeasure = (() => {
   }
   return { COLS, ROWS, ENGLISH_SENTENCES, ROMAJI_SENTENCES, SENTENCE_SETS, useSentenceSet, activeSentenceSet,
     get SENTENCES() { return SENTENCES; },
-    stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard };
+    stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard,
+    BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 </script>
@@ -426,14 +545,31 @@ if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 /* ========= UI ========= */
 const TM = TapMeasure;
 const $ = id => document.getElementById(id);
-const screens = { intro: $("scr-intro"), measure: $("scr-measure"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
+const screens = { intro: $("scr-intro"), measure: $("scr-measure"), adapt: $("scr-adapt"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
 function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
 
 let chars = [], pos = 0, taps = [], pins = [], charEls = [];
-let passageRounds = 1;      /* passage に組み立て済みの周回数 */
 let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
+let baseLayoutId = "qwerty-standard";
+let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
+let setsCompleted = 0;      /* 打ち終えたセット数 */
+let guideRects = TM.standardGuideRects();  /* 現在のガイド形状（セット完了ごとに一括更新。計測中は固定） */
 
-/* QWERTY リファレンス（参照専用。計測グリッドの位置とは対応させない） */
+/* ベース配列の選択肢（プリセットから生成。プリセットを足すと自動で増える） */
+{
+  const wrap = $("base-layout-options");
+  TM.BASE_LAYOUTS.forEach((b, i) => {
+    const lab = document.createElement("label");
+    const inp = document.createElement("input");
+    inp.type = "radio"; inp.name = "base-layout"; inp.value = b.id;
+    if (i === 0) inp.checked = true;
+    lab.appendChild(inp);
+    lab.appendChild(document.createTextNode(" " + b.label));
+    wrap.appendChild(lab);
+  });
+}
+
+/* QWERTY リファレンス（参照専用。ガイドキーボードの位置とは対応させない） */
 const refEl = $("ref");
 for (const row of TM.ROWS.slice(0, 3)) {
   const r = document.createElement("div"); r.className = "ref-row";
@@ -466,7 +602,7 @@ function appendPassageRound() {
 }
 function buildPassage() {
   $("passage").innerHTML = ""; charEls = [];
-  for (let r = 0; r < passageRounds; r++) appendPassageRound();
+  appendPassageRound();
 }
 function selectedSentenceSet() {
   const el = document.querySelector('input[name="sentence-set"]:checked');
@@ -477,32 +613,50 @@ function selectedRounds() {
   const n = el ? parseInt(el.value, 10) : 1;
   return [1, 2, 3].includes(n) ? n : 1;
 }
+function selectedBaseLayout() {
+  const el = document.querySelector('input[name="base-layout"]:checked');
+  return el ? el.value : TM.BASE_LAYOUTS[0].id;
+}
 function startMeasure() {
   TM.useSentenceSet(selectedSentenceSet());
-  passageRounds = selectedRounds();
-  const one = TM.stream();
-  chars = []; for (let r = 0; r < passageRounds; r++) chars = chars.concat(one);
+  plannedSets = selectedRounds();
+  baseLayoutId = selectedBaseLayout();
+  chars = TM.stream();
   pos = 0; taps = [];
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
+  setsCompleted = 0;
+  guideRects = TM.standardGuideRects(TM.baseLayoutById(baseLayoutId).rows);
   buildPassage();
+  paintRects(guide, guideRects);
   show("measure"); updateCursor();
 }
-/* 分析画面からもう一周：タップとピンは累積したまま、文章を1周分追加して計測を続ける */
-function continueRound() {
-  passageRounds++;
-  chars = chars.concat(TM.stream());
-  appendPassageRound();
+/* 次のセット：文章を組み直し、現在のガイド形状（更新済み）で計測を続ける。タップとピンは累積したまま */
+function beginSet() {
+  chars = TM.stream();
+  pos = 0;
+  buildPassage();
+  paintRects(guide, guideRects);
   show("measure"); updateCursor();
+}
+/* セット完了：累積タップの重心を覆うようにガイドを一括更新し、更新画面を出す（計測の途中では形を変えない） */
+function onSetComplete() {
+  setsCompleted++;
+  const prevRects = guideRects;
+  guideRects = TM.adaptGuideRects(TM.stats(taps), guideRects, TM.baseLayoutById(baseLayoutId).rows);
+  $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
+  $("adapt-note").textContent = "予定" + plannedSets + "セット中 " + setsCompleted + "セット完了。タップ累計 " + taps.length + " 件。この形が次のセットのガイドになります。";
+  show("adapt");
+  const preview = $("adapt-preview");
+  paintRects(preview, prevRects);
+  requestAnimationFrame(() => paintRects(preview, guideRects));
 }
 function updateCursor() {
-  if (pos >= chars.length) { finishMeasure(); return; }
+  if (pos >= chars.length) { onSetComplete(); return; }
   const ch = chars[pos];
   $("prompt-key").textContent = ch === " " ? "スペース" : ch.toUpperCase();
   $("prompt-sub").textContent = "を打つ（文章のハイライト位置）";
-  const per = TM.stream().length;
-  const round = per ? Math.min(passageRounds, Math.floor(pos / per) + 1) : 1;
-  $("progress").textContent = pos + " / " + chars.length + "（" + round + "周目／全" + passageRounds + "周）";
+  $("progress").textContent = pos + " / " + chars.length + "（セット" + (setsCompleted + 1) + "）";
   charEls.forEach((el, i) => {
     el.classList.toggle("done", i < pos);
     el.classList.toggle("current", i === pos);
@@ -524,11 +678,29 @@ function updateCursor() {
 $("btn-start").addEventListener("click", startMeasure);
 $("btn-undo").addEventListener("click", () => { if (pos > 0) { pos--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updateCursor(); } });
 
-const grid = $("grid");
-grid.addEventListener("pointerdown", ev => {
+/* ガイド／プレビューへキー矩形を描く。要素はキーごとに再利用し、CSS transition で一括更新の変化を見せる */
+function paintRects(container, rects) {
+  const seen = new Set();
+  for (const rc of rects) {
+    seen.add(rc.key);
+    let el = container.querySelector('[data-gkey="' + rc.key + '"]');
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "guide-key" + (rc.key.startsWith("space") ? " space" : "");
+      el.dataset.gkey = rc.key;
+      el.textContent = rc.key.startsWith("space") ? "Space" : rc.key.toUpperCase();
+      container.appendChild(el);
+    }
+    el.style.left = (rc.x * 100) + "%"; el.style.top = (rc.y * 100) + "%";
+    el.style.width = (rc.width * 100) + "%"; el.style.height = (rc.height * 100) + "%";
+  }
+  container.querySelectorAll(".guide-key").forEach(el => { if (!seen.has(el.dataset.gkey)) el.remove(); });
+}
+const guide = $("guide");
+guide.addEventListener("pointerdown", ev => {
   ev.preventDefault();
   if (pos >= chars.length) return;
-  const r = grid.getBoundingClientRect();
+  const r = guide.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
   const ch = chars[pos];
@@ -538,7 +710,7 @@ grid.addEventListener("pointerdown", ev => {
   pin.className = "tappin " + (TM.isLeft(key) ? "left" : "right");
   pin.textContent = ch === " " ? "\u2423" : ch.toUpperCase();
   pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
-  grid.appendChild(pin); pins.push(pin);
+  guide.appendChild(pin); pins.push(pin);
   pos++; updateCursor();
 });
 
@@ -572,7 +744,7 @@ function finishMeasure() {
   const counts = TM.allKeys().filter(k => st[k])
     .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
   $("summary").textContent =
-    "タップ総数 " + taps.length + " 件（" + passageRounds + "周分）。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
+    "タップ総数 " + taps.length + " 件（" + setsCompleted + "セット分）。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
     "、右親指の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
     "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。" +
     "キー別サンプル数：" + counts + "。" +
@@ -682,11 +854,22 @@ function download(name, obj) {
 }
 $("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(buildProposalKeyboard); });
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
-$("btn-dl-measure").addEventListener("click", () => download("tap-measure-data.json", TM.buildMeasurementJSON(taps)));
+$("btn-dl-measure").addEventListener("click", () => {
+  const mj = TM.buildMeasurementJSON(taps);
+  mj.base_layout = baseLayoutId; mj.sets_completed = setsCompleted;
+  download("tap-measure-data.json", mj);
+});
+$("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps)));
+$("btn-open-editor").addEventListener("click", () => {
+  try { localStorage.setItem("acf:custard-handoff", JSON.stringify(TM.buildCustard(currentProposalRects()))); } catch (e) {}
+  location.href = "../editor/";
+});
+$("btn-next-set").addEventListener("click", beginSet);
+$("btn-finish-sets").addEventListener("click", finishMeasure);
 $("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(currentProposalRects())));
 $("opt-punct").addEventListener("change", buildProposalKeyboard);
 $("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
-$("btn-more-round").addEventListener("click", continueRound);
+$("btn-more-round").addEventListener("click", beginSet);
 $("btn-clear-trial").addEventListener("click", () => { $("trial-text").value = ""; });
 const restart = () => { excluded.clear(); show("intro"); };
 $("btn-restart1").addEventListener("click", restart);

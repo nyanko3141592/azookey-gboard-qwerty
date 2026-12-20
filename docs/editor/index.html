@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Custardエディタ | Azuki Custard Factory</title>
+<style>
+  :root { --accent:#0f766e; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif; color:var(--ink); background:#f9fafb; }
+  #brand { display:flex; align-items:center; gap:16px; padding:6px 16px; background:#111827; color:#fff; font-size:14px; }
+  #brand .name { font-weight:800; letter-spacing:.03em; }
+  #brand nav { display:flex; gap:14px; margin-left:auto; }
+  #brand a { color:#d1d5db; text-decoration:none; }
+  #brand a:hover { color:#fff; text-decoration:underline; }
+  #brand .here { color:#fff; font-weight:700; }
+  header.page { padding:12px 16px 4px; }
+  header.page h1 { font-size:20px; margin:0; }
+  header.page p { margin:4px 0 0; font-size:13px; color:var(--sub); line-height:1.6; }
+  .bar { padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button { font:inherit; font-size:14px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.danger { color:#b91c1c; border-color:#fecaca; background:#fef2f2; }
+  #status { font-size:13px; color:var(--sub); }
+  #status.error { color:#b91c1c; }
+  #load-panel { margin:0 16px 10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; display:none; }
+  #load-panel.open { display:block; }
+  #load-text { width:100%; height:140px; font:12px/1.5 ui-monospace, Menlo, monospace; border:1px solid #d1d5db; border-radius:8px; padding:8px; }
+  .meta-grid { display:flex; gap:10px 18px; flex-wrap:wrap; padding:4px 16px 10px; font-size:14px; align-items:flex-end; }
+  .meta-grid label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--sub); }
+  .meta-grid input { font:inherit; font-size:14px; color:var(--ink); padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; width:170px; }
+  .meta-grid input.num { width:76px; }
+  #board-wrap { padding:4px 16px 12px; }
+  #board { position:relative; width:100%; background:#eef0f2; border:1px solid var(--line); border-radius:12px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none;
+    background-image:
+      linear-gradient(to right, rgba(31,41,55,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(31,41,55,.07) 1px, transparent 1px); }
+  .ed-key { position:absolute; display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background:#fff; border:1px solid #9ca3af; border-radius:7px; font-size:14px; font-weight:600; color:var(--ink);
+    box-shadow:0 1px 2px rgba(0,0,0,.10); cursor:grab; padding:1px; text-align:center; line-height:1.1; }
+  .ed-key.system { background:#dbeafe; border-color:#93c5fd; }
+  .ed-key.selected { outline:3px solid var(--accent); outline-offset:-1px; z-index:3; }
+  #inspector { margin:0 16px 16px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; display:none; }
+  #inspector.open { display:block; }
+  #inspector h2 { font-size:15px; margin:0 0 8px; }
+  #inspector .row { display:flex; gap:10px 16px; flex-wrap:wrap; align-items:flex-end; }
+  #inspector label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--sub); }
+  #inspector input { font:inherit; font-size:14px; color:var(--ink); padding:6px 8px; border:1px solid #d1d5db; border-radius:8px; width:80px; }
+  #inspector input.label-input { width:180px; }
+  .hint { font-size:12px; color:var(--sub); padding:0 16px 18px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div id="brand">
+  <span class="name">Azuki Custard Factory</span>
+  <nav>
+    <a href="../">トップ</a>
+    <a href="../tap-measure/">親指タップ計測</a>
+    <span class="here">Custardエディタ</span>
+  </nav>
+</div>
+
+<header class="page">
+  <h1>Custard エディタ</h1>
+  <p>azooKey のカスタムタブ（Custard JSON）を読み込んで、キーの位置・幅・高さをドラッグで直し、JSON で書き出せます。キーの本体をドラッグ＝移動、右端・下端をドラッグ＝幅・高さの変更（グリッド単位は整数です）。キーを選ぶと下の欄で数値でも編集できます。</p>
+</header>
+
+<div class="bar">
+  <button id="btn-file">ファイルから読み込む</button>
+  <input type="file" id="file-input" accept=".json,application/json" class="hidden" style="display:none">
+  <button id="btn-paste">JSONを貼り付けて読み込む</button>
+  <button id="btn-sample">サンプル（標準QWERTY）を読み込む</button>
+  <button id="btn-add-key">キーを追加</button>
+  <button id="btn-export" class="primary">Custard JSONを書き出す</button>
+  <span id="status"></span>
+</div>
+
+<div id="load-panel">
+  <textarea id="load-text" placeholder="Custard JSON をここに貼り付けてください"></textarea>
+  <div style="margin-top:8px; display:flex; gap:10px;">
+    <button id="btn-load-text" class="primary">読み込む</button>
+    <button id="btn-close-load">閉じる</button>
+  </div>
+</div>
+
+<div class="meta-grid" aria-label="ドキュメント設定">
+  <label>identifier<input id="meta-identifier" type="text"></label>
+  <label>表示名<input id="meta-display-name" type="text"></label>
+  <label>language<input id="meta-language" type="text"></label>
+  <label>input_style<input id="meta-input-style" type="text"></label>
+  <label>横ユニット数（row_count）<input id="meta-row-count" class="num" type="number" min="1" step="1"></label>
+  <label>行数（column_count）<input id="meta-col-count" class="num" type="number" min="1" step="1"></label>
+</div>
+
+<div id="board-wrap"><div id="board" aria-label="キーボード編集エリア"></div></div>
+
+<div id="inspector" aria-label="選択キーの編集">
+  <h2 id="insp-title">キーの編集</h2>
+  <div class="row">
+    <label>ラベル<input id="insp-label" class="label-input" type="text"></label>
+    <label>x<input id="insp-x" type="number" step="1"></label>
+    <label>y<input id="insp-y" type="number" step="1"></label>
+    <label>幅<input id="insp-w" type="number" step="1" min="1"></label>
+    <label>高さ<input id="insp-h" type="number" step="1" min="1"></label>
+    <button id="btn-delete-key" class="danger">このキーを削除</button>
+  </div>
+</div>
+
+<p class="hint">書き出す JSON は、読み込んだドキュメントの identifier・言語・各キーのアクション等を保ったまま、キー配置だけを差し替えたものです。新しく追加したキーは、ラベル文字をそのまま入力する最小のキーになります。grid_fit の位置指定は整数のみ有効なので、ドラッグも数値編集も整数単位にそろえます。</p>
+
+<script>
+"use strict";
+/* ========= コアロジック（DOM非依存・検証可能） ========= */
+const CustardDoc = (() => {
+  let seq = 0;
+  function labelOf(keyType, keyObj) {
+    if (keyType === "system") return (keyObj && keyObj.type) ? keyObj.type : "system";
+    const l = keyObj && keyObj.design && keyObj.design.label;
+    if (l) {
+      if (l.type === "text") return l.text;
+      if (l.type === "system_image") return l.value || "image";
+    }
+    return "";
+  }
+  function parse(text) {
+    const doc = JSON.parse(text);
+    if (!doc || typeof doc !== "object") throw new Error("JSON のルートがオブジェクトではありません");
+    const iface = doc.interface || {};
+    const kl = iface.key_layout || {};
+    const keys = (iface.keys || []).map(k => {
+      const s = k.specifier || {};
+      return {
+        id: "k" + (++seq),
+        x: Number.isFinite(s.x) ? s.x : 0, y: Number.isFinite(s.y) ? s.y : 0,
+        width: Number.isFinite(s.width) ? s.width : 1, height: Number.isFinite(s.height) ? s.height : 1,
+        keyType: k.key_type || "custom", keyObj: k.key || {},
+      };
+    });
+    return {
+      doc,
+      identifier: doc.identifier || "untitled",
+      language: doc.language || "en_US",
+      inputStyle: doc.input_style || "direct",
+      displayName: (doc.metadata && doc.metadata.display_name) || "",
+      custardVersion: (doc.metadata && doc.metadata.custard_version) || "1.0",
+      keyStyle: iface.key_style || "tenkey_style",
+      rowCount: kl.row_count || 30,
+      colCount: kl.column_count || 4,
+      keys,
+    };
+  }
+  function newInputKey(label) {
+    return {
+      design: { label: { type: "text", text: label }, color: "normal" },
+      press_actions: [{ type: "input", text: label }],
+      longpress_actions: { start: [], repeat: [] },
+      variations: [],
+    };
+  }
+  function serialize(state) {
+    const doc = JSON.parse(JSON.stringify(state.doc || {}));
+    doc.identifier = state.identifier;
+    doc.language = state.language;
+    doc.input_style = state.inputStyle;
+    doc.metadata = Object.assign({}, doc.metadata, {
+      custard_version: state.custardVersion || "1.0",
+      display_name: state.displayName,
+    });
+    doc.interface = doc.interface || {};
+    doc.interface.key_layout = { type: "grid_fit", row_count: state.rowCount, column_count: state.colCount };
+    doc.interface.key_style = state.keyStyle || "tenkey_style";
+    doc.interface.keys = state.keys.map(k => ({
+      specifier_type: "grid_fit",
+      specifier: {
+        x: Math.max(0, Math.round(k.x)), y: Math.max(0, Math.round(k.y)),
+        width: Math.max(1, Math.round(k.width)), height: Math.max(1, Math.round(k.height)),
+      },
+      key_type: k.keyType,
+      key: k.keyObj,
+    }));
+    return doc;
+  }
+  function overlaps(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  }
+  /* 指定サイズのキーを置ける最初の空き場所（行優先）を探す。なければ null */
+  function firstFreeSpot(keys, rowCount, colCount, w, h) {
+    for (let y = 0; y + h <= colCount; y++) {
+      for (let x = 0; x + w <= rowCount; x++) {
+        const cand = { x, y, width: w, height: h };
+        if (!keys.some(k => overlaps(cand, k))) return cand;
+      }
+    }
+    return null;
+  }
+  return { parse, serialize, newInputKey, labelOf, overlaps, firstFreeSpot };
+})();
+if (typeof window !== "undefined") window.CustardDoc = CustardDoc;
+</script>
+
+<script>
+"use strict";
+/* ========= UI ========= */
+const CD = CustardDoc;
+const $ = id => document.getElementById(id);
+const board = $("board");
+let state = null;
+let selectedId = null;
+
+function setStatus(msg, isError) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.classList.toggle("error", !!isError);
+}
+function selectedKey() { return state ? state.keys.find(k => k.id === selectedId) || null : null; }
+
+function sampleState() {
+  const rows = [
+    ["q","w","e","r","t","y","u","i","o","p"],
+    ["a","s","d","f","g","h","j","k","l"],
+    ["z","x","c","v","b","n","m"],
+  ];
+  const keys = [];
+  rows.forEach((row, r) => {
+    row.forEach((ch, i) => {
+      keys.push({
+        specifier_type: "grid_fit",
+        specifier: { x: i * 3, y: r, width: 3, height: 1 },
+        key_type: "custom",
+        key: CD.newInputKey(ch),
+      });
+    });
+    if (r === 2) {
+      keys.push({
+        specifier_type: "grid_fit",
+        specifier: { x: 27, y: 2, width: 3, height: 1 },
+        key_type: "custom",
+        key: {
+          design: { label: { type: "text", text: "⌫" }, color: "special" },
+          press_actions: [{ type: "delete", count: 1 }],
+          longpress_actions: { start: [], repeat: [{ type: "delete", count: 1 }] },
+          variations: [],
+        },
+      });
+    }
+  });
+  keys.push({ specifier_type: "grid_fit", specifier: { x: 0, y: 3, width: 11, height: 1 }, key_type: "custom",
+    key: { design: { label: { type: "text", text: "Space" }, color: "normal" },
+      press_actions: [{ type: "input", text: " " }], longpress_actions: { start: [], repeat: [] }, variations: [] } });
+  keys.push({ specifier_type: "grid_fit", specifier: { x: 11, y: 3, width: 3, height: 1 }, key_type: "custom", key: CD.newInputKey(",") });
+  keys.push({ specifier_type: "grid_fit", specifier: { x: 14, y: 3, width: 11, height: 1 }, key_type: "custom",
+    key: { design: { label: { type: "text", text: "Space" }, color: "normal" },
+      press_actions: [{ type: "input", text: " " }], longpress_actions: { start: [], repeat: [] }, variations: [] } });
+  keys.push({ specifier_type: "grid_fit", specifier: { x: 25, y: 3, width: 2, height: 1 }, key_type: "custom", key: CD.newInputKey(".") });
+  keys.push({ specifier_type: "grid_fit", specifier: { x: 27, y: 3, width: 3, height: 1 }, key_type: "system", key: { type: "enter" } });
+  return CD.parse(JSON.stringify({
+    identifier: "sample_qwerty", language: "en_US", input_style: "direct",
+    metadata: { custard_version: "1.0", display_name: "Sample QWERTY" },
+    interface: { key_layout: { type: "grid_fit", row_count: 30, column_count: 4 }, key_style: "tenkey_style", keys },
+  }));
+}
+
+function loadState(newState, note) {
+  state = newState;
+  selectedId = state.keys.length ? state.keys[0].id : null;
+  syncMetaInputs();
+  renderBoard();
+  setStatus(note || ("読み込みました（キー " + state.keys.length + " 個）"));
+}
+function syncMetaInputs() {
+  $("meta-identifier").value = state.identifier;
+  $("meta-display-name").value = state.displayName;
+  $("meta-language").value = state.language;
+  $("meta-input-style").value = state.inputStyle;
+  $("meta-row-count").value = state.rowCount;
+  $("meta-col-count").value = state.colCount;
+}
+function pullMetaInputs() {
+  if (!state) return;
+  state.identifier = $("meta-identifier").value.trim() || "untitled";
+  state.displayName = $("meta-display-name").value;
+  state.language = $("meta-language").value.trim() || "en_US";
+  state.inputStyle = $("meta-input-style").value.trim() || "direct";
+  const rc = parseInt($("meta-row-count").value, 10);
+  const cc = parseInt($("meta-col-count").value, 10);
+  if (Number.isFinite(rc) && rc >= 1) state.rowCount = rc;
+  if (Number.isFinite(cc) && cc >= 1) state.colCount = cc;
+  for (const k of state.keys) {
+    k.x = Math.min(k.x, Math.max(0, state.rowCount - 1));
+    k.y = Math.min(k.y, Math.max(0, state.colCount - 1));
+    k.width = Math.min(k.width, state.rowCount - k.x);
+    k.height = Math.min(k.height, state.colCount - k.y);
+  }
+}
+function boardHeightPx() {
+  return Math.max(140, Math.round(board.clientWidth * state.colCount / state.rowCount * 1.5));
+}
+function renderBoard() {
+  if (!state) return;
+  board.style.height = boardHeightPx() + "px";
+  board.style.backgroundSize = (100 / state.rowCount) + "% " + (100 / state.colCount) + "%";
+  board.innerHTML = "";
+  for (const k of state.keys) {
+    const el = document.createElement("div");
+    el.className = "ed-key" + (k.keyType === "system" ? " system" : "") + (k.id === selectedId ? " selected" : "");
+    el.dataset.kid = k.id;
+    el.textContent = CD.labelOf(k.keyType, k.keyObj);
+    positionEl(el, k);
+    board.appendChild(el);
+  }
+  renderInspector();
+}
+function positionEl(el, k) {
+  el.style.left = (k.x * 100 / state.rowCount) + "%";
+  el.style.top = (k.y * 100 / state.colCount) + "%";
+  el.style.width = (k.width * 100 / state.rowCount) + "%";
+  el.style.height = (k.height * 100 / state.colCount) + "%";
+}
+function renderInspector() {
+  const k = selectedKey();
+  const insp = $("inspector");
+  if (!k) { insp.classList.remove("open"); return; }
+  insp.classList.add("open");
+  $("insp-title").textContent = "キーの編集（" + (k.keyType === "system" ? "system: " : "") + CD.labelOf(k.keyType, k.keyObj) + "）";
+  $("insp-label").value = CD.labelOf(k.keyType, k.keyObj);
+  $("insp-x").value = k.x; $("insp-y").value = k.y;
+  $("insp-w").value = k.width; $("insp-h").value = k.height;
+}
+function selectKey(id) {
+  selectedId = id;
+  board.querySelectorAll(".ed-key").forEach(el => el.classList.toggle("selected", el.dataset.kid === id));
+  renderInspector();
+}
+
+/* ---- ドラッグ（移動／幅・高さ変更、整数ユニットにスナップ） ---- */
+let drag = null;
+board.addEventListener("pointerdown", ev => {
+  const el = ev.target.closest(".ed-key");
+  if (!el || !state) return;
+  ev.preventDefault();
+  const k = state.keys.find(x => x.id === el.dataset.kid);
+  if (!k) return;
+  selectKey(k.id);
+  const kr = el.getBoundingClientRect();
+  const edge = 14;
+  const nearR = ev.clientX > kr.right - edge;
+  const nearB = ev.clientY > kr.bottom - edge;
+  const mode = nearR && nearB ? "resize-rb" : nearR ? "resize-r" : nearB ? "resize-b" : "move";
+  el.style.cursor = mode === "move" ? "grabbing" : mode === "resize-r" ? "ew-resize" : mode === "resize-b" ? "ns-resize" : "nwse-resize";
+  drag = { key: k, el, mode, startX: ev.clientX, startY: ev.clientY,
+    orig: { x: k.x, y: k.y, width: k.width, height: k.height } };
+  board.setPointerCapture(ev.pointerId);
+});
+board.addEventListener("pointermove", ev => {
+  if (!drag || !state) return;
+  const unitW = board.clientWidth / state.rowCount;
+  const unitH = board.clientHeight / state.colCount;
+  const du = Math.round((ev.clientX - drag.startX) / unitW);
+  const dv = Math.round((ev.clientY - drag.startY) / unitH);
+  const o = drag.orig, k = drag.key;
+  if (drag.mode === "move") {
+    k.x = Math.max(0, Math.min(o.x + du, state.rowCount - o.width));
+    k.y = Math.max(0, Math.min(o.y + dv, state.colCount - o.height));
+  }
+  if (drag.mode === "resize-r" || drag.mode === "resize-rb") {
+    k.width = Math.max(1, Math.min(o.width + du, state.rowCount - o.x));
+  }
+  if (drag.mode === "resize-b" || drag.mode === "resize-rb") {
+    k.height = Math.max(1, Math.min(o.height + dv, state.colCount - o.y));
+  }
+  positionEl(drag.el, k);
+  $("insp-x").value = k.x; $("insp-y").value = k.y;
+  $("insp-w").value = k.width; $("insp-h").value = k.height;
+});
+function endDrag() { if (drag) { drag.el.style.cursor = ""; drag = null; } }
+board.addEventListener("pointerup", endDrag);
+board.addEventListener("pointercancel", endDrag);
+
+/* ---- インスペクタ ---- */
+function inspNum(id, v) { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; }
+$("insp-label").addEventListener("change", () => {
+  const k = selectedKey(); if (!k) return;
+  const v = $("insp-label").value;
+  if (k.keyType === "custom") {
+    const old = CD.labelOf(k.keyType, k.keyObj);
+    k.keyObj.design = k.keyObj.design || {};
+    k.keyObj.design.label = { type: "text", text: v };
+    const pa = k.keyObj.press_actions;
+    if (Array.isArray(pa) && pa.length === 1 && pa[0].type === "input" && pa[0].text === old) pa[0].text = v;
+  }
+  renderBoard();
+});
+for (const [id, prop] of [["insp-x", "x"], ["insp-y", "y"], ["insp-w", "width"], ["insp-h", "height"]]) {
+  $(id).addEventListener("change", () => {
+    const k = selectedKey(); if (!k) return;
+    const n = inspNum(id, $(id).value); if (n === null) { renderInspector(); return; }
+    if (prop === "x") k.x = Math.max(0, Math.min(n, state.rowCount - k.width));
+    if (prop === "y") k.y = Math.max(0, Math.min(n, state.colCount - k.height));
+    if (prop === "width") k.width = Math.max(1, Math.min(n, state.rowCount - k.x));
+    if (prop === "height") k.height = Math.max(1, Math.min(n, state.colCount - k.y));
+    renderBoard();
+  });
+}
+$("btn-delete-key").addEventListener("click", () => {
+  const k = selectedKey(); if (!k || !state) return;
+  state.keys = state.keys.filter(x => x.id !== k.id);
+  selectedId = state.keys.length ? state.keys[0].id : null;
+  renderBoard();
+  setStatus("キーを削除しました（残り " + state.keys.length + " 個）");
+});
+
+/* ---- 読み込み／書き出し ---- */
+function loadFromText(text, note) {
+  try { loadState(CD.parse(text), note); }
+  catch (e) { setStatus("読み込みに失敗しました: " + e.message, true); }
+}
+$("btn-file").addEventListener("click", () => $("file-input").click());
+$("file-input").addEventListener("change", ev => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => loadFromText(String(reader.result), "ファイル「" + f.name + "」を読み込みました");
+  reader.readAsText(f);
+  ev.target.value = "";
+});
+$("btn-paste").addEventListener("click", () => $("load-panel").classList.toggle("open"));
+$("btn-close-load").addEventListener("click", () => $("load-panel").classList.remove("open"));
+$("btn-load-text").addEventListener("click", () => {
+  loadFromText($("load-text").value, "貼り付けた JSON を読み込みました");
+  $("load-panel").classList.remove("open");
+});
+$("btn-sample").addEventListener("click", () => loadState(sampleState(), "サンプル（標準QWERTY）を読み込みました"));
+$("btn-add-key").addEventListener("click", () => {
+  if (!state) { setStatus("先に JSON を読み込むか、サンプルを読み込んでください", true); return; }
+  pullMetaInputs();
+  const spot = CD.firstFreeSpot(state.keys, state.rowCount, state.colCount, 2, 1);
+  if (!spot) { setStatus("空き場所がありません", true); return; }
+  const keyObj = CD.newInputKey("A");
+  const k = { id: "k-new-" + Date.now(), x: spot.x, y: spot.y, width: spot.width, height: spot.height, keyType: "custom", keyObj };
+  state.keys.push(k);
+  selectKey(k.id);
+  renderBoard();
+  setStatus("キーを追加しました。ラベルは下の欄で変えられます");
+});
+for (const id of ["meta-identifier", "meta-display-name", "meta-language", "meta-input-style", "meta-row-count", "meta-col-count"]) {
+  $(id).addEventListener("change", () => { pullMetaInputs(); renderBoard(); });
+}
+$("btn-export").addEventListener("click", () => {
+  if (!state) { setStatus("先に JSON を読み込むか、サンプルを読み込んでください", true); return; }
+  pullMetaInputs();
+  const doc = CD.serialize(state);
+  const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.identifier || "custard") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setStatus("書き出しました（キー " + state.keys.length + " 個）");
+});
+window.addEventListener("resize", () => { if (state) renderBoard(); });
+
+/* 計測ページからの受け渡し（localStorage 経由） */
+(function init() {
+  let handed = null;
+  try {
+    handed = localStorage.getItem("acf:custard-handoff");
+    if (handed) localStorage.removeItem("acf:custard-handoff");
+  } catch (e) {}
+  if (handed) {
+    try { loadState(CD.parse(handed), "計測ページから JSON を読み込みました"); return; }
+    catch (e) { setStatus("計測ページからの読み込みに失敗しました: " + e.message, true); }
+  }
+  loadState(sampleState(), "サンプル（標準QWERTY）を読み込みました。「ファイルから読み込む」か、計測ページの「Custardエディタで開く」からも開けます");
+})();
+</script>
+</body>
+</html>
