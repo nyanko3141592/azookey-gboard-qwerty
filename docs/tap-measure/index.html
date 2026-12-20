@@ -50,6 +50,13 @@
     font-size:12px; font-weight:600; color:var(--sub); background:#f3f4f6; border:1px solid var(--line); border-radius:5px; }
   .ref-key.space { min-width:200px; }
   .ref-key.current { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #passage { background:#fff; border-bottom:1px solid var(--line); padding:10px 16px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em; }
+  #passage .sent { margin:2px 0; color:#9ca3af; }
+  #passage .sent.active { color:var(--ink); }
+  #passage .ch.done { color:#0f766e; }
+  #passage .ch.current { background:#fde68a; border-radius:4px; box-shadow:0 0 0 2px #f59e0b inset; color:#111827; }
+  #passage .ch.space.current { background:#fde68a; }
   .hidden { display:none !important; }
 </style>
 </head>
@@ -62,9 +69,9 @@
     <p>iPad を<strong>横持ち</strong>にして、<strong>両手の親指</strong>で操作する前提の計測です。</p>
     <ul>
       <li>計測する格子は<strong>空白</strong>です（キーの絵はありません）。上部に参照用の QWERTY 配列図が出るので、配列を覚えていなくても大丈夫です。</li>
-      <li>タップした位置には、そのキーの<strong>文字ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
-      <li>上部にお題のキーが1つずつ出るので、そのキーを<strong>「いつもの位置のつもり」</strong>でタップしてください。</li>
-      <li>お題は QWERTY 3段とスペース（左親指・右親指）で、各キー2回、合計56回です。</li>
+      <li>タップした位置には、その文字の<strong>ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
+      <li>上部に<strong>英文が全文表示</strong>されます。タイピングゲームのように、ハイライトされた文字から順に、空白の格子を<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
+      <li>文章は全26文字をカバーするパングラム3本です。スペースは単語の間で自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
       <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
@@ -75,9 +82,10 @@
 <!-- 計測画面 -->
 <section id="scr-measure" class="screen">
   <header>
-    <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を押すつもりでタップ</small></div>
-    <div class="meta"><span id="progress">0 / 56</span><br><button id="btn-undo">1つ戻す</button></div>
+    <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を打つ（文章のハイライト位置）</small></div>
+    <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-undo">1つ戻す</button></div>
   </header>
+  <div id="passage" aria-label="タイピング文章"></div>
   <div id="ref" aria-hidden="true"></div>
   <main><div id="grid"></div></main>
 </section>
@@ -122,7 +130,16 @@ const TapMeasure = (() => {
     ["space_left","space_right"],
   ];
   const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
-  const REPS = 2;
+  /* タイピング文章：全26文字をカバーするパングラム（英小文字＋スペースのみ） */
+  const SENTENCES = [
+    "the quick brown fox jumps over the lazy dog",
+    "pack my box with five dozen liquor jugs",
+    "sphinx of black quartz judge my vow",
+  ];
+  function stream() { return SENTENCES.join("").split(""); }
+  /* スペースはタップ位置の左右でどちらの親指かを判定する */
+  function spaceHand(x) { return x < 0.5 ? "space_left" : "space_right"; }
+  function keyForChar(ch, x) { return ch === " " ? spaceHand(x) : ch; }
 
   function allKeys() { return ROWS.flat(); }
   function rowOf(key) { return ROWS.findIndex(r => r.includes(key)); }
@@ -136,11 +153,6 @@ const TapMeasure = (() => {
     const a = arr.slice(); const r = rnd || Math.random;
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
-  }
-  function makeQueue(rnd) {
-    const q = [];
-    for (const k of allKeys()) for (let i = 0; i < REPS; i++) q.push(k);
-    return shuffle(q, rnd);
   }
   function stats(taps) {
     const by = {};
@@ -205,7 +217,9 @@ const TapMeasure = (() => {
       type: "azookey-tap-measure", version: 1,
       created_at: createdAt || new Date().toISOString(),
       coordinate: "normalized 0..1 within grid area",
-      reps_per_key: REPS, keys, reach: reach(taps),
+      measurement_mode: "typing_sentences", sentences: SENTENCES,
+      note: "sample counts per key depend on letter frequency in the sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)",
+      keys, reach: reach(taps),
     };
   }
   function buildCustard(rects) {
@@ -233,7 +247,7 @@ const TapMeasure = (() => {
       },
     };
   }
-  return { COLS, ROWS, REPS, allKeys, rowOf, isLeft, displayOf, makeQueue, stats, reach, proposal, buildMeasurementJSON, buildCustard };
+  return { COLS, ROWS, SENTENCES, stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 </script>
@@ -246,7 +260,7 @@ const $ = id => document.getElementById(id);
 const screens = { intro: $("scr-intro"), measure: $("scr-measure"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
 function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
 
-let queue = [], idx = 0, taps = [], pins = [];
+let chars = [], pos = 0, taps = [], pins = [], charEls = [];
 
 /* QWERTY リファレンス（参照専用。計測グリッドの位置とは対応させない） */
 const refEl = $("ref");
@@ -266,39 +280,65 @@ for (const row of TM.ROWS.slice(0, 3)) {
   r.appendChild(c); refEl.appendChild(r);
 }
 
-function startMeasure() {
-  queue = TM.makeQueue(); idx = 0; taps = [];
-  pins.forEach(p => p.remove()); pins = [];
-  show("measure"); updatePrompt();
+function buildPassage() {
+  const wrap = $("passage"); wrap.innerHTML = ""; charEls = [];
+  TM.SENTENCES.forEach(sent => {
+    const div = document.createElement("div"); div.className = "sent";
+    for (const ch of sent) {
+      const sp = document.createElement("span");
+      sp.className = "ch" + (ch === " " ? " space" : "");
+      sp.textContent = ch === " " ? "\u00a0" : ch;
+      div.appendChild(sp); charEls.push(sp);
+    }
+    wrap.appendChild(div);
+  });
 }
-function updatePrompt() {
-  if (idx >= queue.length) { finishMeasure(); return; }
-  const key = queue[idx];
-  $("prompt-key").textContent = TM.displayOf(key);
-  $("prompt-sub").textContent = key.startsWith("space") ? "いつもの位置のつもりでタップ" : "を押すつもりでタップ";
-  $("progress").textContent = idx + " / " + queue.length;
+function startMeasure() {
+  chars = TM.stream(); pos = 0; taps = [];
+  pins.forEach(p => p.remove()); pins = [];
+  buildPassage();
+  show("measure"); updateCursor();
+}
+function updateCursor() {
+  if (pos >= chars.length) { finishMeasure(); return; }
+  const ch = chars[pos];
+  $("prompt-key").textContent = ch === " " ? "スペース" : ch.toUpperCase();
+  $("prompt-sub").textContent = "を打つ（文章のハイライト位置）";
+  $("progress").textContent = pos + " / " + chars.length;
+  charEls.forEach((el, i) => {
+    el.classList.toggle("done", i < pos);
+    el.classList.toggle("current", i === pos);
+  });
+  /* ハイライト中の文だけ濃く表示する */
+  let acc = 0;
+  document.querySelectorAll("#passage .sent").forEach((div, si) => {
+    const len = TM.SENTENCES[si].length;
+    div.classList.toggle("active", pos >= acc && pos < acc + len);
+    acc += len;
+  });
   document.querySelectorAll(".ref-key").forEach(el => {
-    el.classList.toggle("current", el.dataset.key === key || (el.dataset.key === "space" && key.startsWith("space")));
+    el.classList.toggle("current", el.dataset.key === ch || (el.dataset.key === "space" && ch === " "));
   });
 }
 $("btn-start").addEventListener("click", startMeasure);
-$("btn-undo").addEventListener("click", () => { if (idx > 0) { idx--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updatePrompt(); } });
+$("btn-undo").addEventListener("click", () => { if (pos > 0) { pos--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updateCursor(); } });
 
 const grid = $("grid");
 grid.addEventListener("pointerdown", ev => {
   ev.preventDefault();
-  if (idx >= queue.length) return;
+  if (pos >= chars.length) return;
   const r = grid.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
-  const key = queue[idx];
+  const ch = chars[pos];
+  const key = TM.keyForChar(ch, x);
   taps.push({ key, x, y, t: Date.now() });
   const pin = document.createElement("div");
   pin.className = "tappin " + (TM.isLeft(key) ? "left" : "right");
-  pin.textContent = key.startsWith("space") ? "\u2423" : key.toUpperCase();
+  pin.textContent = ch === " " ? "\u2423" : ch.toUpperCase();
   pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
   grid.appendChild(pin); pins.push(pin);
-  idx++; updatePrompt();
+  pos++; updateCursor();
 });
 
 function fitCanvas(cv) {
@@ -324,7 +364,8 @@ function finishMeasure() {
   $("summary").textContent =
     "タップ総数 " + taps.length + " 件。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
     "、右親指の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
-    "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。";
+    "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。" +
+    " ※各キーのサンプル数は、文章中の文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。スペースの左右はタップ位置 x<0.5／x≥0.5 で判定しています。";
 }
 function drawAnalysis() {
   /* ズームなし：正規化座標 0〜1 をキャンバス全域へそのまま写す（タップ範囲への自動フィットはしない） */
