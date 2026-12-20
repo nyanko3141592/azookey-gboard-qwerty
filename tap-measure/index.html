@@ -36,6 +36,18 @@
   .toolbar { padding:10px 16px; background:#fff; border-top:1px solid var(--line); display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .toolbar .note { font-size:13px; color:var(--sub); }
   #summary { font-size:13px; color:var(--sub); padding:8px 16px; background:#fff; border-top:1px solid var(--line); line-height:1.6; }
+  .tappin { position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff;
+    pointer-events:none; box-shadow:0 1px 3px rgba(0,0,0,.35); border:2px solid #fff; z-index:2; }
+  .tappin.left { background:#2563eb; }
+  .tappin.right { background:#ea580c; }
+  #ref { background:#fff; border-bottom:1px solid var(--line); padding:6px 8px 8px;
+    display:flex; flex-direction:column; gap:3px; align-items:center; }
+  .ref-row { display:flex; gap:3px; }
+  .ref-key { min-width:27px; height:24px; padding:0 4px; display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; color:var(--sub); background:#f3f4f6; border:1px solid var(--line); border-radius:5px; }
+  .ref-key.space { min-width:200px; }
+  .ref-key.current { background:var(--accent); border-color:var(--accent); color:#fff; }
   .hidden { display:none !important; }
 </style>
 </head>
@@ -47,7 +59,8 @@
     <h1>親指タップ計測（プロトタイプ）</h1>
     <p>iPad を<strong>横持ち</strong>にして、<strong>両手の親指</strong>で操作する前提の計測です。</p>
     <ul>
-      <li>画面には<strong>空白の格子</strong>だけが出ます。キーの絵やラベルは出ません。</li>
+      <li>計測する格子は<strong>空白</strong>です（キーの絵はありません）。上部に参照用の QWERTY 配列図が出るので、配列を覚えていなくても大丈夫です。</li>
+      <li>タップした位置には、そのキーの<strong>文字ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
       <li>上部にお題のキーが1つずつ出るので、そのキーを<strong>「いつもの位置のつもり」</strong>でタップしてください。</li>
       <li>お題は QWERTY 3段とスペース（左親指・右親指）で、各キー2回、合計56回です。</li>
       <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
@@ -63,6 +76,7 @@
     <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を押すつもりでタップ</small></div>
     <div class="meta"><span id="progress">0 / 56</span><br><button id="btn-undo">1つ戻す</button></div>
   </header>
+  <div id="ref" aria-hidden="true"></div>
   <main><div id="grid"></div></main>
 </section>
 
@@ -230,10 +244,29 @@ const $ = id => document.getElementById(id);
 const screens = { intro: $("scr-intro"), measure: $("scr-measure"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
 function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
 
-let queue = [], idx = 0, taps = [];
+let queue = [], idx = 0, taps = [], pins = [];
+
+/* QWERTY リファレンス（参照専用。計測グリッドの位置とは対応させない） */
+const refEl = $("ref");
+for (const row of TM.ROWS.slice(0, 3)) {
+  const r = document.createElement("div"); r.className = "ref-row";
+  for (const k of row) {
+    const c = document.createElement("div");
+    c.className = "ref-key"; c.dataset.key = k; c.textContent = k.toUpperCase();
+    r.appendChild(c);
+  }
+  refEl.appendChild(r);
+}
+{
+  const r = document.createElement("div"); r.className = "ref-row";
+  const c = document.createElement("div");
+  c.className = "ref-key space"; c.dataset.key = "space"; c.textContent = "Space";
+  r.appendChild(c); refEl.appendChild(r);
+}
 
 function startMeasure() {
   queue = TM.makeQueue(); idx = 0; taps = [];
+  pins.forEach(p => p.remove()); pins = [];
   show("measure"); updatePrompt();
 }
 function updatePrompt() {
@@ -242,9 +275,12 @@ function updatePrompt() {
   $("prompt-key").textContent = TM.displayOf(key);
   $("prompt-sub").textContent = key.startsWith("space") ? "いつもの位置のつもりでタップ" : "を押すつもりでタップ";
   $("progress").textContent = idx + " / " + queue.length;
+  document.querySelectorAll(".ref-key").forEach(el => {
+    el.classList.toggle("current", el.dataset.key === key || (el.dataset.key === "space" && key.startsWith("space")));
+  });
 }
 $("btn-start").addEventListener("click", startMeasure);
-$("btn-undo").addEventListener("click", () => { if (idx > 0) { idx--; taps.pop(); updatePrompt(); } });
+$("btn-undo").addEventListener("click", () => { if (idx > 0) { idx--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updatePrompt(); } });
 
 const grid = $("grid");
 grid.addEventListener("pointerdown", ev => {
@@ -253,12 +289,13 @@ grid.addEventListener("pointerdown", ev => {
   const r = grid.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
-  taps.push({ key: queue[idx], x, y, t: Date.now() });
-  const dot = document.createElement("div");
-  dot.className = "tapdot"; dot.style.left = (x * 100) + "%"; dot.style.top = (y * 100) + "%";
-  grid.appendChild(dot);
-  requestAnimationFrame(() => { dot.style.opacity = "0"; });
-  setTimeout(() => dot.remove(), 500);
+  const key = queue[idx];
+  taps.push({ key, x, y, t: Date.now() });
+  const pin = document.createElement("div");
+  pin.className = "tappin " + (TM.isLeft(key) ? "left" : "right");
+  pin.textContent = key.startsWith("space") ? "\u2423" : key.toUpperCase();
+  pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
+  grid.appendChild(pin); pins.push(pin);
   idx++; updatePrompt();
 });
 
