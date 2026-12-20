@@ -58,6 +58,27 @@
   #passage .ch.current { background:#fde68a; border-radius:4px; box-shadow:0 0 0 2px #f59e0b inset; color:#111827; }
   #passage .ch.space.current { background:#fde68a; }
   .hidden { display:none !important; }
+  .options { padding:9px 16px; background:#fff; border-bottom:1px solid var(--line);
+    display:flex; gap:12px 22px; flex-wrap:wrap; align-items:center; font-size:14px; }
+  .options .options-title { font-weight:700; color:var(--ink); }
+  .options label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .options input { width:18px; height:18px; accent-color:var(--accent); }
+  .proposal-main { display:flex; flex-direction:column; }
+  .trial-pane { flex:1 1 50%; min-height:0; padding:10px 12px; background:#f3f4f6;
+    display:flex; flex-direction:column; gap:8px; }
+  .trial-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .trial-head label { font-size:14px; font-weight:700; }
+  .trial-head button { font-size:13px; padding:6px 10px; }
+  #trial-text { flex:1; width:100%; min-height:0; resize:none; border:1px solid #d1d5db; border-radius:10px;
+    padding:12px; font:20px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color:var(--ink); background:#fff; }
+  .keyboard-pane { flex:1 1 50%; min-height:0; position:relative; background:#e5e7eb; border-top:1px solid #d1d5db; }
+  .try-keyboard { position:absolute; inset:6px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .try-key { position:absolute; margin:0; padding:2px; display:flex; align-items:center; justify-content:center;
+    background:#fff; border:1px solid #9ca3af; border-radius:9px; color:var(--ink);
+    font-size:17px; font-weight:600; line-height:1; box-shadow:0 1px 2px rgba(0,0,0,.12);
+    touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .try-key.function { background:#dbeafe; border-color:#93c5fd; }
+  .try-key.pressed, .try-key:active { background:var(--accent); border-color:var(--accent); color:#fff; transform:translateY(1px); }
 </style>
 </head>
 <body>
@@ -73,6 +94,7 @@
       <li>上部に<strong>英文が全文表示</strong>されます。タイピングゲームのように、ハイライトされた文字から順に、空白の格子を<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
       <li>文章は全26文字をカバーするパングラム3本です。スペースは単語の間で自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
       <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
+      <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行＋Delete、カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
     <button id="btn-start" class="primary">計測をはじめる</button>
@@ -107,14 +129,30 @@
 <!-- 提案画面 -->
 <section id="scr-proposal" class="screen">
   <header>
-    <div class="prompt">配置提案<small>重心を30ユニットグリッドにスナップしたキー矩形（タップのみの最小構成）</small></div>
+    <div class="prompt">配置提案・試し打ち<small>上半分が入力欄、下半分が提案キーボードです。そのままタップして試せます</small></div>
   </header>
-  <main><div style="position:absolute;inset:0;background:#fff;"><canvas id="cv-proposal"></canvas></div></main>
+  <div class="options" aria-label="追加キー選択">
+    <span class="options-title">追加キー</span>
+    <label><input type="checkbox" id="opt-functions" checked> 改行（Enter）＋ Delete</label>
+    <label><input type="checkbox" id="opt-punct" checked> カンマ（,）＋ ピリオド（.）</label>
+  </div>
+  <main class="proposal-main">
+    <div class="trial-pane">
+      <div class="trial-head">
+        <label for="trial-text">試し打ち</label>
+        <button id="btn-clear-trial" type="button">入力をクリア</button>
+      </div>
+      <textarea id="trial-text" readonly inputmode="none" placeholder="下の提案キーボードで入力した文字がここに表示されます"></textarea>
+    </div>
+    <div class="keyboard-pane">
+      <div id="try-keyboard" class="try-keyboard" aria-label="提案キーボード試用"></div>
+    </div>
+  </main>
   <div class="toolbar">
     <button id="btn-dl-custard" class="primary">Custard JSONをダウンロード（azooKey用）</button>
     <button id="btn-back-analysis">分析に戻る</button>
     <button id="btn-restart2">はじめからやり直す</button>
-    <span class="note">このJSONはフリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
+    <span class="note">選択中の追加キーを含みます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
   </div>
 </section>
 
@@ -147,6 +185,10 @@ const TapMeasure = (() => {
   function displayOf(key) {
     if (key === "space_left") return "スペース（左親指）";
     if (key === "space_right") return "スペース（右親指）";
+    if (key === "delete") return "⌫";
+    if (key === "enter") return "Enter";
+    if (key === "comma") return ",";
+    if (key === "period") return ".";
     return key.toUpperCase();
   }
   function shuffle(arr, rnd) {
@@ -176,29 +218,70 @@ const TapMeasure = (() => {
     }
     return { left_max_x: leftMax, right_min_x: rightMin };
   }
+  function normalizeOptions(opts) {
+    return {
+      functions: !opts || opts.functions !== false,
+      punctuation: !opts || opts.punctuation !== false,
+    };
+  }
   /* 重心を30ユニットグリッドへスナップし、行ごとに隣接キーとの中点を境界にする */
-  function proposal(st) {
-    const rects = [];
-    ROWS.forEach((rowKeys, r) => {
-      const items = rowKeys
-        .filter(k => st[k])
-        .map(k => ({ key: k, cx: st[k].cx }))
-        .sort((a, b) => a.cx - b.cx);
-      if (!items.length) return;
-      const minW = r === 3 ? 6 : 2;
-      let prev = 0;
-      items.forEach((it, i) => {
-        let next;
-        if (i === items.length - 1) next = COLS;
-        else {
-          next = Math.round(((it.cx + items[i + 1].cx) / 2) * COLS);
-          const rest = items.length - i - 1;
-          next = Math.max(prev + minW, Math.min(next, COLS - minW * rest));
-        }
-        rects.push({ key: it.key, x: prev, y: r, width: next - prev, height: 1 });
-        prev = next;
-      });
+  function allocateRow(rects, rowKeys, r, start, end, st) {
+    const items = rowKeys
+      .filter(k => st[k])
+      .map(k => ({ key: k, cx: st[k].cx }))
+      .sort((a, b) => a.cx - b.cx);
+    if (!items.length) return;
+    const minW = 2;
+    let prev = start;
+    items.forEach((it, i) => {
+      let next;
+      if (i === items.length - 1) next = end;
+      else {
+        next = Math.round(((it.cx + items[i + 1].cx) / 2) * COLS);
+        const rest = items.length - i - 1;
+        next = Math.max(prev + minW, Math.min(next, end - minW * rest));
+      }
+      rects.push({ key: it.key, x: prev, y: r, width: next - prev, height: 1 });
+      prev = next;
     });
+  }
+  function proposal(st, opts) {
+    const options = normalizeOptions(opts);
+    const rects = [];
+    allocateRow(rects, ROWS[0], 0, 0, COLS, st);
+    allocateRow(rects, ROWS[1], 1, 0, COLS, st);
+
+    /* Delete は文字最下段の右端に置くため、その幅だけ文字キー列を左へ寄せる */
+    const deleteW = options.functions ? 4 : 0;
+    allocateRow(rects, ROWS[2], 2, 0, COLS - deleteW, st);
+    if (options.functions) rects.push({ key: "delete", x: COLS - deleteW, y: 2, width: deleteW, height: 1 });
+
+    /* 最下段：左スペース／カンマ／右スペース／ピリオド／Enter の順。
+       カンマとピリオドはスペースの左右近傍、Enter は右下端に置く。 */
+    const enterW = options.functions ? 4 : 0;
+    const periodW = options.punctuation ? 3 : 0;
+    const commaW = options.punctuation ? 3 : 0;
+    const periodX = COLS - enterW - periodW;
+    const spaceEnd = periodW ? periodX : COLS - enterW;
+    const hasLeftSpace = !!st.space_left;
+    const hasRightSpace = !!st.space_right;
+    if (hasLeftSpace && hasRightSpace) {
+      const target = Math.round(((st.space_left.cx + st.space_right.cx) / 2) * COLS);
+      if (commaW) {
+        const commaX = Math.max(6, Math.min(target, spaceEnd - commaW - 6));
+        rects.push({ key: "space_left", x: 0, y: 3, width: commaX, height: 1 });
+        rects.push({ key: "comma", x: commaX, y: 3, width: commaW, height: 1 });
+        rects.push({ key: "space_right", x: commaX + commaW, y: 3, width: spaceEnd - commaX - commaW, height: 1 });
+      } else {
+        const split = Math.max(6, Math.min(target, spaceEnd - 6));
+        rects.push({ key: "space_left", x: 0, y: 3, width: split, height: 1 });
+        rects.push({ key: "space_right", x: split, y: 3, width: spaceEnd - split, height: 1 });
+      }
+    } else if (hasLeftSpace || hasRightSpace) {
+      rects.push({ key: hasLeftSpace ? "space_left" : "space_right", x: 0, y: 3, width: spaceEnd, height: 1 });
+    }
+    if (periodW) rects.push({ key: "period", x: periodX, y: 3, width: periodW, height: 1 });
+    if (enterW) rects.push({ key: "enter", x: COLS - enterW, y: 3, width: enterW, height: 1 });
     return rects;
   }
   function buildMeasurementJSON(taps, createdAt) {
@@ -223,8 +306,17 @@ const TapMeasure = (() => {
     };
   }
   function buildCustard(rects) {
-    const inputText = k => k.startsWith("space") ? " " : k;
-    const labelText = k => k.startsWith("space") ? "Space" : k.toUpperCase();
+    const inputText = k => {
+      if (k.startsWith("space")) return " ";
+      if (k === "comma") return ",";
+      if (k === "period") return ".";
+      return k;
+    };
+    const labelText = k => {
+      if (k.startsWith("space")) return "Space";
+      if (k === "delete") return "⌫";
+      return displayOf(k);
+    };
     return {
       identifier: "tap_measured_qwerty",
       language: "en_US",
@@ -233,17 +325,32 @@ const TapMeasure = (() => {
       interface: {
         key_layout: { type: "grid_fit", row_count: COLS, column_count: ROWS.length },
         key_style: "tenkey_style",
-        keys: rects.map(rc => ({
-          specifier_type: "grid_fit",
-          specifier: { x: rc.x, y: rc.y, width: rc.width, height: rc.height },
-          key_type: "custom",
-          key: {
-            design: { label: { type: "text", text: labelText(rc.key) }, color: "normal" },
-            press_actions: [{ type: "input", text: inputText(rc.key) }],
-            longpress_actions: { start: [], repeat: [] },
-            variations: [],
-          },
-        })),
+        keys: rects.map(rc => {
+          const specifier = { x: rc.x, y: rc.y, width: rc.width, height: rc.height };
+          if (rc.key === "enter") {
+            return { specifier_type: "grid_fit", specifier, key_type: "system", key: { type: "enter" } };
+          }
+          if (rc.key === "delete") {
+            return {
+              specifier_type: "grid_fit", specifier, key_type: "custom",
+              key: {
+                design: { label: { type: "text", text: "⌫" }, color: "special" },
+                press_actions: [{ type: "delete", count: 1 }],
+                longpress_actions: { start: [], repeat: [{ type: "delete", count: 1 }] },
+                variations: [],
+              },
+            };
+          }
+          return {
+            specifier_type: "grid_fit", specifier, key_type: "custom",
+            key: {
+              design: { label: { type: "text", text: labelText(rc.key) }, color: "normal" },
+              press_actions: [{ type: "input", text: inputText(rc.key) }],
+              longpress_actions: { start: [], repeat: [] },
+              variations: [],
+            },
+          };
+        }),
       },
     };
   }
@@ -391,19 +498,44 @@ function drawAnalysis() {
     ctx.fillText(k.startsWith("space") ? "Space" : k.toUpperCase(), w * s.cx, h * s.cy - 14);
   }
 }
-function drawProposal() {
-  const { ctx, w, h } = fitCanvas($("cv-proposal"));
-  ctx.clearRect(0, 0, w, h);
-  const rects = TM.proposal(TM.stats(taps));
-  const pad = 12, iw = w - pad * 2, ih = h - pad * 2, rh = ih / TM.ROWS.length;
-  ctx.font = "600 15px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (const rc of rects) {
-    const x = pad + iw * rc.x / TM.COLS, y = pad + rh * rc.y, kw = iw * rc.width / TM.COLS, kh = rh - 6;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x + 2, y + 3, kw - 4, kh, 8); else ctx.rect(x + 2, y + 3, kw - 4, kh);
-    ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = "#111827";
-    ctx.fillText(rc.key.startsWith("space") ? "Space" : rc.key.toUpperCase(), x + kw / 2, y + rh / 2);
+function proposalOptions() {
+  return { functions: $("opt-functions").checked, punctuation: $("opt-punct").checked };
+}
+function currentProposalRects() {
+  return TM.proposal(TM.stats(taps), proposalOptions());
+}
+function trialKeyLabel(key) {
+  if (key.startsWith("space")) return "Space";
+  return TM.displayOf(key);
+}
+function pressTryKey(key, el) {
+  const ta = $("trial-text");
+  if (key === "delete") ta.value = ta.value.slice(0, -1);
+  else if (key === "enter") ta.value += "\n";
+  else if (key.startsWith("space")) ta.value += " ";
+  else if (key === "comma") ta.value += ",";
+  else if (key === "period") ta.value += ".";
+  else ta.value += key;
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 140);
+  ta.scrollTop = ta.scrollHeight;
+}
+function buildProposalKeyboard() {
+  const kb = $("try-keyboard");
+  kb.innerHTML = "";
+  for (const rc of currentProposalRects()) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "try-key" + (rc.key === "delete" || rc.key === "enter" ? " function" : "");
+    b.dataset.key = rc.key;
+    b.textContent = trialKeyLabel(rc.key);
+    b.setAttribute("aria-label", trialKeyLabel(rc.key));
+    b.style.left = "calc(" + (rc.x * 100 / TM.COLS) + "% + 2px)";
+    b.style.top = "calc(" + (rc.y * 100 / TM.ROWS.length) + "% + 2px)";
+    b.style.width = "calc(" + (rc.width * 100 / TM.COLS) + "% - 4px)";
+    b.style.height = "calc(" + (100 / TM.ROWS.length) + "% - 4px)";
+    b.addEventListener("pointerdown", ev => { ev.preventDefault(); pressTryKey(rc.key, b); });
+    kb.appendChild(b);
   }
 }
 function download(name, obj) {
@@ -412,16 +544,18 @@ function download(name, obj) {
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(drawProposal); });
+$("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(buildProposalKeyboard); });
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
 $("btn-dl-measure").addEventListener("click", () => download("tap-measure-data.json", TM.buildMeasurementJSON(taps)));
-$("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(TM.proposal(TM.stats(taps)))));
+$("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(currentProposalRects())));
+$("opt-functions").addEventListener("change", buildProposalKeyboard);
+$("opt-punct").addEventListener("change", buildProposalKeyboard);
+$("btn-clear-trial").addEventListener("click", () => { $("trial-text").value = ""; });
 const restart = () => show("intro");
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
   if (screens.analysis.classList.contains("active")) drawAnalysis();
-  if (screens.proposal.classList.contains("active")) drawProposal();
 });
 </script>
 </body>
