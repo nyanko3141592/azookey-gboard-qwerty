@@ -142,256 +142,6 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 3,
-          "y": 0,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "か",
-              "directions": {
-                "left": "き",
-                "top": "く",
-                "right": "け",
-                "bottom": "こ"
-              }
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "か"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "き"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "き"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "く"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "く"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "け"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "け"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "こ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "こ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 6,
-          "y": 0,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "さ",
-              "directions": {
-                "left": "し",
-                "top": "す",
-                "right": "せ",
-                "bottom": "そ"
-              }
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "さ"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "し"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "し"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "す"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "す"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "せ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "せ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "そ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "そ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
           "x": 0,
           "y": 1,
           "width": 3,
@@ -503,6 +253,256 @@
                   {
                     "type": "input",
                     "text": "と"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 0,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "ま",
+              "directions": {
+                "left": "み",
+                "top": "む",
+                "right": "め",
+                "bottom": "も"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "ま"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "み"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "み"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "む"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "む"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "め"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "め"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "も"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "も"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 3,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "か",
+              "directions": {
+                "left": "き",
+                "top": "く",
+                "right": "け",
+                "bottom": "こ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "か"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "き"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "き"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "く"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "く"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "け"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "け"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "こ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "こ"
                   }
                 ],
                 "longpress_actions": {
@@ -642,258 +642,8 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 21,
-          "y": 0,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "は",
-              "directions": {
-                "left": "ひ",
-                "top": "ふ",
-                "right": "へ",
-                "bottom": "ほ"
-              }
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "は"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "ひ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "ひ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "ふ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "ふ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "へ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "へ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "ほ"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "ほ"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 24,
-          "y": 0,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "ま",
-              "directions": {
-                "left": "み",
-                "top": "む",
-                "right": "め",
-                "bottom": "も"
-              }
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "ま"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "み"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "み"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "む"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "む"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "め"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "め"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "も"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "も"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 27,
-          "y": 0,
+          "x": 3,
+          "y": 2,
           "width": 3,
           "height": 1
         },
@@ -1017,8 +767,258 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 21,
+          "x": 6,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "さ",
+              "directions": {
+                "left": "し",
+                "top": "す",
+                "right": "せ",
+                "bottom": "そ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "さ"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "し"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "し"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "す"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "す"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "せ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "せ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "そ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "そ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 6,
           "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "は",
+              "directions": {
+                "left": "ひ",
+                "top": "ふ",
+                "right": "へ",
+                "bottom": "ほ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "は"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ひ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ひ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ふ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ふ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "へ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "へ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ほ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ほ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 6,
+          "y": 2,
           "width": 3,
           "height": 1
         },
@@ -1142,8 +1142,21 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 24,
-          "y": 1,
+          "x": 0,
+          "y": 3,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "system",
+        "key": {
+          "type": "flick_kogaki"
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 3,
+          "y": 3,
           "width": 3,
           "height": 1
         },
@@ -1245,13 +1258,888 @@
         "specifier_type": "grid_fit",
         "specifier": {
           "x": 6,
-          "y": 1,
+          "y": 3,
           "width": 3,
           "height": 1
         },
         "key_type": "system",
         "key": {
-          "type": "flick_kogaki"
+          "type": "flick_kutoten"
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 21,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "あ",
+              "directions": {
+                "left": "い",
+                "top": "う",
+                "right": "え",
+                "bottom": "お"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "あ"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "い"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "い"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "う"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "う"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "え"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "え"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "お"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "お"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 21,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "た",
+              "directions": {
+                "left": "ち",
+                "top": "つ",
+                "right": "て",
+                "bottom": "と"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "た"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ち"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ち"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "つ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "つ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "て"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "て"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "と"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "と"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 21,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "ま",
+              "directions": {
+                "left": "み",
+                "top": "む",
+                "right": "め",
+                "bottom": "も"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "ま"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "み"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "み"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "む"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "む"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "め"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "め"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "も"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "も"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 24,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "か",
+              "directions": {
+                "left": "き",
+                "top": "く",
+                "right": "け",
+                "bottom": "こ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "か"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "き"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "き"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "く"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "く"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "け"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "け"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "こ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "こ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 24,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "な",
+              "directions": {
+                "left": "に",
+                "top": "ぬ",
+                "right": "ね",
+                "bottom": "の"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "な"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "に"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "に"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ぬ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ぬ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ね"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ね"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "の"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "の"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 24,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "や",
+              "directions": {
+                "left": "「",
+                "top": "ゆ",
+                "right": "」",
+                "bottom": "よ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "や"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "「"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "「"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ゆ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ゆ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "」"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "」"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "よ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "よ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 27,
+          "y": 0,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "さ",
+              "directions": {
+                "left": "し",
+                "top": "す",
+                "right": "せ",
+                "bottom": "そ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "さ"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "し"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "し"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "す"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "す"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "せ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "せ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "そ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "そ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
         }
       },
       {
@@ -1262,6 +2150,256 @@
           "width": 3,
           "height": 1
         },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "は",
+              "directions": {
+                "left": "ひ",
+                "top": "ふ",
+                "right": "へ",
+                "bottom": "ほ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "は"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ひ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ひ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ふ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ふ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "へ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "へ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ほ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ほ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 27,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "ら",
+              "directions": {
+                "left": "り",
+                "top": "る",
+                "right": "れ",
+                "bottom": "ろ"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "ら"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "り"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "り"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "る"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "る"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "れ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "れ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ろ"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ろ"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 21,
+          "y": 3,
+          "width": 3,
+          "height": 1
+        },
         "key_type": "system",
         "key": {
           "type": "flick_kogaki"
@@ -1270,8 +2408,234 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
+          "x": 24,
+          "y": 3,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "わ",
+              "directions": {
+                "left": "を",
+                "top": "ん",
+                "right": "ー"
+              }
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "わ"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "を"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "を"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ん"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ん"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "right",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "ー"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "ー"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 27,
+          "y": 3,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "system",
+        "key": {
+          "type": "flick_kutoten"
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
           "x": 0,
-          "y": 2,
+          "y": 4,
+          "width": 6,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "空白",
+              "directions": {
+                "left": "←",
+                "top": "全角",
+                "bottom": "tab"
+              }
+            },
+            "color": "special"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": " "
+            }
+          ],
+          "longpress_actions": {
+            "start": [
+              {
+                "type": "toggle_cursor_bar"
+              }
+            ],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "←"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "move_cursor",
+                    "count": -1
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "全角"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "　"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "tab"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "\t"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 6,
+          "y": 4,
           "width": 3,
           "height": 1
         },
@@ -1327,103 +2691,8 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 3,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "system",
-        "key": {
-          "type": "flick_kutoten"
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 6,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "↔",
-              "directions": {
-                "left": "←",
-                "right": "→"
-              }
-            },
-            "color": "special"
-          },
-          "press_actions": [
-            {
-              "type": "toggle_cursor_bar"
-            }
-          ],
-          "longpress_actions": {
-            "start": [
-              {
-                "type": "toggle_cursor_bar"
-              }
-            ],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "←"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": -1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "→"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": 1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
           "x": 21,
-          "y": 2,
+          "y": 4,
           "width": 3,
           "height": 1
         },
@@ -1480,565 +2749,359 @@
         "specifier_type": "grid_fit",
         "specifier": {
           "x": 24,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "system",
-        "key": {
-          "type": "flick_kutoten"
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 27,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "↔",
-              "directions": {
-                "left": "←",
-                "right": "→"
-              }
-            },
-            "color": "special"
-          },
-          "press_actions": [
-            {
-              "type": "toggle_cursor_bar"
-            }
-          ],
-          "longpress_actions": {
-            "start": [
-              {
-                "type": "toggle_cursor_bar"
-              }
-            ],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "←"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": -1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "right",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "→"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": 1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 0,
-          "y": 3,
-          "width": 9,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "空白",
-              "directions": {
-                "left": "←",
-                "top": "全角",
-                "bottom": "tab"
-              }
-            },
-            "color": "special"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": " "
-            }
-          ],
-          "longpress_actions": {
-            "start": [
-              {
-                "type": "toggle_cursor_bar"
-              }
-            ],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "←"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": -1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": [
-                    {
-                      "type": "move_cursor",
-                      "count": -1
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "全角"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "　"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "tab"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "\t"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 21,
-          "y": 3,
-          "width": 9,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "main_and_directions",
-              "main": "空白",
-              "directions": {
-                "left": "←",
-                "top": "全角",
-                "bottom": "tab"
-              }
-            },
-            "color": "special"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": " "
-            }
-          ],
-          "longpress_actions": {
-            "start": [
-              {
-                "type": "toggle_cursor_bar"
-              }
-            ],
-            "repeat": []
-          },
-          "variations": [
-            {
-              "type": "flick_variation",
-              "direction": "left",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "←"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "move_cursor",
-                    "count": -1
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": [
-                    {
-                      "type": "move_cursor",
-                      "count": -1
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "top",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "全角"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "　"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            },
-            {
-              "type": "flick_variation",
-              "direction": "bottom",
-              "key": {
-                "design": {
-                  "label": {
-                    "type": "text",
-                    "text": "tab"
-                  }
-                },
-                "press_actions": [
-                  {
-                    "type": "input",
-                    "text": "\t"
-                  }
-                ],
-                "longpress_actions": {
-                  "start": [],
-                  "repeat": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 9,
-          "y": 1,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "（"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "（"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 12,
-          "y": 1,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "）"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "）"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 15,
-          "y": 1,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "【"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "【"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 18,
-          "y": 1,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "】"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "】"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 9,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "・"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "・"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 12,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "〜"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "〜"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 15,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "…"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "…"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 18,
-          "y": 2,
-          "width": 3,
-          "height": 1
-        },
-        "key_type": "custom",
-        "key": {
-          "design": {
-            "label": {
-              "type": "text",
-              "text": "々"
-            },
-            "color": "normal"
-          },
-          "press_actions": [
-            {
-              "type": "input",
-              "text": "々"
-            }
-          ],
-          "longpress_actions": {
-            "start": [],
-            "repeat": []
-          },
-          "variations": []
-        }
-      },
-      {
-        "specifier_type": "grid_fit",
-        "specifier": {
-          "x": 0,
           "y": 4,
-          "width": 4,
+          "width": 6,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "main_and_directions",
+              "main": "空白",
+              "directions": {
+                "left": "←",
+                "top": "全角",
+                "bottom": "tab"
+              }
+            },
+            "color": "special"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": " "
+            }
+          ],
+          "longpress_actions": {
+            "start": [
+              {
+                "type": "toggle_cursor_bar"
+              }
+            ],
+            "repeat": []
+          },
+          "variations": [
+            {
+              "type": "flick_variation",
+              "direction": "left",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "←"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "move_cursor",
+                    "count": -1
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": [
+                    {
+                      "type": "move_cursor",
+                      "count": -1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "top",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "全角"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "　"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            },
+            {
+              "type": "flick_variation",
+              "direction": "bottom",
+              "key": {
+                "design": {
+                  "label": {
+                    "type": "text",
+                    "text": "tab"
+                  }
+                },
+                "press_actions": [
+                  {
+                    "type": "input",
+                    "text": "\t"
+                  }
+                ],
+                "longpress_actions": {
+                  "start": [],
+                  "repeat": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 9,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "（"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "（"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 12,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "）"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "）"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 15,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "【"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "【"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 18,
+          "y": 1,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "】"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "】"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 9,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "・"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "・"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 12,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "〜"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "〜"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 15,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "…"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "…"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 18,
+          "y": 2,
+          "width": 3,
+          "height": 1
+        },
+        "key_type": "custom",
+        "key": {
+          "design": {
+            "label": {
+              "type": "text",
+              "text": "々"
+            },
+            "color": "normal"
+          },
+          "press_actions": [
+            {
+              "type": "input",
+              "text": "々"
+            }
+          ],
+          "longpress_actions": {
+            "start": [],
+            "repeat": []
+          },
+          "variations": []
+        }
+      },
+      {
+        "specifier_type": "grid_fit",
+        "specifier": {
+          "x": 9,
+          "y": 3,
+          "width": 3,
           "height": 1
         },
         "key_type": "system",
@@ -2049,9 +3112,9 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 4,
-          "y": 4,
-          "width": 4,
+          "x": 12,
+          "y": 3,
+          "width": 3,
           "height": 1
         },
         "key_type": "system",
@@ -2062,9 +3125,9 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 8,
-          "y": 4,
-          "width": 4,
+          "x": 15,
+          "y": 3,
+          "width": 3,
           "height": 1
         },
         "key_type": "system",
@@ -2075,9 +3138,9 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 12,
-          "y": 4,
-          "width": 4,
+          "x": 18,
+          "y": 3,
+          "width": 3,
           "height": 1
         },
         "key_type": "system",
@@ -2088,9 +3151,9 @@
       {
         "specifier_type": "grid_fit",
         "specifier": {
-          "x": 26,
+          "x": 12,
           "y": 4,
-          "width": 4,
+          "width": 6,
           "height": 1
         },
         "key_type": "system",

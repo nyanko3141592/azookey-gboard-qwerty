@@ -923,12 +923,12 @@ def jf_geometry(t, cols, rows):
     return True, "%d keys no overlap, within %dx%d" % (len(rects), cols, rows)
 
 
-def jf_kana_check(t):
+def jf_kana_check(t, count=1):
     keys = t["interface"]["keys"]
     ok, det = True, ""
     for ch, want in JF_FLICKS.items():
         ks = [k for k in keys if press(k) == ch]
-        if len(ks) != 1:
+        if len(ks) != count:
             ok = False; det += " %s count=%d" % (ch, len(ks)); continue
         k = ks[0]
         if flicks(k) != want:
@@ -948,7 +948,7 @@ def jf_system_map(t):
 for ident, cols, rows in (("japanese_flick_phone", 5, 4), ("japanese_flick_ipad", 30, 5)):
     ok, det = jf_geometry(jf_tabs[ident], cols, rows)
     check("jf_geometry_" + ident, ok, det)
-    ok, det = jf_kana_check(jf_tabs[ident])
+    ok, det = jf_kana_check(jf_tabs[ident], 2 if ident == "japanese_flick_ipad" else 1)
     check("jf_kana_flicks_" + ident, ok, det or "10 kana rows match the built-in flick map")
 
 # phone: system keys exactly where the built-in tab puts them
@@ -970,36 +970,37 @@ want_pos = {"あ": (1, 0), "た": (1, 1), "ま": (1, 2), "か": (2, 0), "な": (
             "や": (2, 2), "わ": (2, 3), "さ": (3, 0), "は": (3, 1), "ら": (3, 2)}
 check("jf_phone_kana_positions", kana_pos == want_pos, "got=%s" % kana_pos)
 
-# iPad: split clusters + reach ranges + per-cluster function keys
+# iPad: two complete tenkey blocks (one per hand) + reach ranges +
+# per-cluster function keys (user correction 2026-12-20 14:22: NOT one
+# tenkey split in two -- a full tenkey inside each thumb's reach)
 q = jf_ipad
-check("jf_ipad_key_count", len(q["interface"]["keys"]) == 33, "keys=%d" % len(q["interface"]["keys"]))
-kana_pos = {press(k): (k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if press(k) in JF_FLICKS}
-want_pos = {"あ": (0, 0), "か": (3, 0), "さ": (6, 0), "た": (0, 1), "な": (3, 1),
-            "は": (21, 0), "ま": (24, 0), "や": (27, 0), "ら": (21, 1), "わ": (24, 1)}
+check("jf_ipad_key_count", len(q["interface"]["keys"]) == 41, "keys=%d" % len(q["interface"]["keys"]))
+kana_pos = sorted((press(k), k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if press(k) in JF_FLICKS)
+want_pos = sorted([(ch, x0 + dx, y) for x0 in (0, 21) for dx, col in ((0, ("\u3042", "\u305f", "\u307e")), (3, ("\u304b", "\u306a", "\u3084")), (6, ("\u3055", "\u306f", "\u3089"))) for y, ch in enumerate(col)] + [("\u308f", 3, 3), ("\u308f", 24, 3)])
 check("jf_ipad_kana_positions", kana_pos == want_pos, "got=%s" % kana_pos)
-check("jf_ipad_no_kana_in_center", all(x + 3 <= 9 or x >= 21 for x, y in kana_pos.values()), "all kana keys inside the two clusters")
-want_sys = {(6, 1): "flick_kogaki", (27, 1): "flick_kogaki",
-            (3, 2): "flick_kutoten", (24, 2): "flick_kutoten",
-            (0, 4): "flick_star123_tab", (4, 4): "flick_abc_tab",
-            (8, 4): "flick_hira_tab", (12, 4): "change_keyboard",
-            (26, 4): "enter"}
+check("jf_ipad_no_kana_in_center", all(x + 3 <= 9 or x >= 21 for ch, x, y in kana_pos), "all kana keys inside the two tenkey blocks")
+want_sys = {(0, 3): "flick_kogaki", (6, 3): "flick_kutoten",
+            (21, 3): "flick_kogaki", (27, 3): "flick_kutoten",
+            (9, 3): "flick_star123_tab", (12, 3): "flick_abc_tab",
+            (15, 3): "flick_hira_tab", (18, 3): "change_keyboard",
+            (12, 4): "enter"}
 got_sys = jf_system_map(q)
 check("jf_ipad_system_keys", got_sys == want_sys, "got=%s" % got_sys)
 q_del = [k["key"] for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type") == "delete"]
 q_sp = [k["key"] for k in q["interface"]["keys"] if press(k) == " "]
 check("jf_ipad_delete_replicas", len(q_del) == 2 and all(d == JF_DELETE for d in q_del), "count=%d" % len(q_del))
 check("jf_ipad_space_replicas", len(q_sp) == 2 and all(s == JF_SPACE for s in q_sp), "count=%d" % len(q_sp))
-cur = [k for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] == [{"type": "toggle_cursor_bar"}]]
-ok = len(cur) == 2 and all({v["direction"]: v["key"]["press_actions"] for v in k["key"]["variations"]} == {"left": [{"type": "move_cursor", "count": -1}], "right": [{"type": "move_cursor", "count": 1}]} for k in cur)
-check("jf_ipad_cursor_keys", ok, "count=%d" % len(cur))
+del_pos = sorted((k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["key"]["press_actions"] and k["key"]["press_actions"][0].get("type") == "delete")
+sp_pos = sorted((k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if press(k) == " ")
+check("jf_ipad_function_positions", del_pos == [(6, 4), (21, 4)] and sp_pos == [(0, 4), (24, 4)], "delete=%s space=%s" % (del_pos, sp_pos))
 center = {press(k): (k["specifier"]["x"], k["specifier"]["y"]) for k in q["interface"]["keys"] if k["key_type"] == "custom" and k["specifier"]["x"] >= 9 and k["specifier"]["x"] + k["specifier"]["width"] <= 21}
-want_center = {"（": (9, 1), "）": (12, 1), "【": (15, 1), "】": (18, 1),
-               "・": (9, 2), "〜": (12, 2), "…": (15, 2), "々": (18, 2)}
+want_center = {"\uff08": (9, 1), "\uff09": (12, 1), "\u3010": (15, 1), "\u3011": (18, 1),
+               "\u30fb": (9, 2), "\u301c": (12, 2), "\u2026": (15, 2), "\u3005": (18, 2)}
 check("jf_ipad_center_symbols", center == want_center and all(not k["key"].get("variations") for k in q["interface"]["keys"] if press(k) in want_center), "got=%s" % center)
 # Reach: cluster-side keys (x+w<=9 or x>=21) must have their centre inside
 # the RAW measured reach for their row; inside the 1.5-unit margined range
-# too, except the two documented boundary kana (sa at y=0 centre 7.5,
-# ha at y=0 centre 22.5).
+# too, except the two documented boundary kana (left sa at y=0 centre 7.5,
+# right a at y=0 centre 22.5 -- the centre-side top-row kana of each block).
 JF_RAW = {0: (7.6, 21.3), 1: (9.6, 18.9), 2: (10.8, 17.8), 3: (10.9, 17.6), 4: (9.7, 17.6)}
 JF_SAFE = {0: (6.1, 22.8), 1: (8.1, 20.4), 2: (9.3, 19.3), 3: (9.4, 19.1), 4: (8.2, 19.1)}
 ok, det = True, ""
@@ -1013,14 +1014,14 @@ for k in q["interface"]["keys"]:
     if s["x"] + s["width"] <= 9:
         if cx > raw_l:
             ok = False; det += " %s centre %s > raw %s" % ((s["x"], s["y"]), cx, raw_l)
-        if cx > safe_l and not (press(k) == "さ" and s["y"] == 0):
+        if cx > safe_l and not (press(k) == "\u3055" and s["y"] == 0):
             ok = False; det += " %s centre %s > safe %s" % ((s["x"], s["y"]), cx, safe_l)
     else:
         if cx < raw_r:
             ok = False; det += " %s centre %s < raw %s" % ((s["x"], s["y"]), cx, raw_r)
-        if cx < safe_r and not (press(k) == "は" and s["y"] == 0):
+        if cx < safe_r and not (press(k) == "\u3042" and s["y"] == 0):
             ok = False; det += " %s centre %s < safe %s" % ((s["x"], s["y"]), cx, safe_r)
-check("jf_ipad_reach", ok, det or "cluster key centres inside measured reach (sa/ha top-row = documented boundary keys)")
+check("jf_ipad_reach", ok, det or "cluster key centres inside measured reach (sa/a top-row centre-side = documented boundary keys)")
 print("japanese_flick_phone keys=", len(p["interface"]["keys"]), " japanese_flick_ipad keys=", len(q["interface"]["keys"]))
 
 # ---- direction labels (2026-12-19, user request 12:21): every custom key
