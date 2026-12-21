@@ -37,7 +37,7 @@
   #app { position:relative; flex:1; min-height:0; }
   #stage { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:#fff; }
   #stage-hint { padding:10px 16px; color:var(--sub); font-size:14px; line-height:1.6; }
-  #guide { position:relative; flex:none; height:56%; background:#f9fafb; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;
+  #guide { position:relative; flex:1 1 auto; min-height:170px; background:#f9fafb; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;
     background-image:
       linear-gradient(to right, rgba(31,41,55,.06) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(31,41,55,.06) 1px, transparent 1px);
@@ -126,6 +126,26 @@
   #ba-panel { margin-top:10px; text-align:center; }
   #ba-panel img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
   #ba-panel .gif-actions { margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  /* 計測中のライブプロット（上部に常時表示） */
+  #plot-wrap { position:relative; height:112px; flex:none; background:#fff; border-bottom:1px solid var(--line); }
+  #plot-wrap canvas { position:absolute; display:block; }
+  /* ガイド直上のアクションバー（親指の届く範囲に操作を集める） */
+  #action-bar { display:flex; gap:8px; align-items:center; padding:8px 10px; background:#fff; border-top:1px solid var(--line); flex:none; flex-wrap:wrap; }
+  #action-bar button { font-size:14px; padding:8px 12px; }
+  #action-bar .spacer { flex:1; }
+  /* ローマ字文の表示：日本語文の上に想定ローマ字をルビのように添える */
+  #passage .sent.romaji { font-family:-apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif; letter-spacing:0; }
+  .seg { display:inline-block; text-align:center; margin:0 3px 2px; vertical-align:top; }
+  .seg .r { display:block; font:600 12px/1.3 ui-monospace, "SF Mono", Menlo, monospace; color:var(--sub); min-height:16px; letter-spacing:.03em; white-space:nowrap; }
+  .seg .j { display:block; font-size:22px; line-height:1.3; color:#9ca3af; }
+  .sent.active .seg .j { color:var(--ink); }
+  .seg .j.done { color:#0f766e; }
+  .seg.now .j { font-weight:700; }
+  .rl.done { color:#0f766e; }
+  .rl.current { background:#fde68a; border-radius:3px; box-shadow:0 0 0 2px #f59e0b inset; color:#111827; }
+  /* 中断した計測の再開ボックス */
+  #resume-box { background:#f0fdfa; border:1px solid #5eead4; border-radius:10px; padding:12px 14px; margin:14px 0; }
+  #resume-box p { margin:0 0 10px; }
 </style>
 </head>
 <body>
@@ -143,21 +163,15 @@
 <section id="scr-intro" class="screen active">
   <div class="panel">
     <h1>親指タップ計測（プロトタイプ）</h1>
-    <p>端末の<strong>持ち方や向きは自由</strong>です。いつもの持ち方・向きのまま打ってください（縦持ちでも横持ちでも計測できます）。</p>
-    <ul>
-      <li>まず下で<strong>ベース配列</strong>（作りたいレイアウト）を選びます。画面の下半分に、その配列の<strong>ガイドキーボード</strong>が表示されます。最初は標準形（キーは均等分割、スペースは最下段）です。</li>
-      <li>計測中、ガイドのレイアウトは<strong>固定</strong>です。ガイドは<strong>見ずに（無視して）</strong>、上部の文章をタイピングゲームのように打ち続けてください。タップは下半分のキーボードのあたりで受けます（表示キーに当たっている必要はありません）。上部に参照用の QWERTY 配列図も出るので、配列を覚えていなくても大丈夫です。</li>
-      <li>タップした位置には、その文字の<strong>ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
-      <li>上部に<strong>文章が全文表示</strong>されます。ハイライトされた文字から順に<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
-      <li>文章を<strong>ワンセット打ち終えた時点</strong>で、それまでのタップ群を覆うように、キーの幅・高さ・位置が<strong>まとめて一括で更新</strong>されます。更新された形が次のセットのガイドになり、セットを重ねるほど形が育ちます（計測の途中でキーが動くことはありません）。</li>
-      <li>文章セットは下で選べます。<strong>英語</strong>は全26文字をカバーするパングラム3本、<strong>ローマ字日本語</strong>は日本語をローマ字で打つときの実表記（し＝si、ち＝ti、つ＝tu、助詞の「は」＝ha、ん＝n／nn、長音＝ou／uu など）の日常文8本で、タイピングゲームと同じく分かち書きせずスペースなしで打ちます。計測中はタップごとに短いタイプ音が鳴ります（計測画面の「音：オン／オフ」で切り替え）。スペースは英語の文章で単語の間に自然に打ち、画面の左側か右側かはタップ位置から判定します。</li>
-      <li>計測が終わると、キーごとのタップの重心とばらつき、左右の到達範囲から、あなた専用のキー配置を提案します。</li>
-      <li>セット数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
-      <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
-      <li>書き出しは3種あります：計測データJSON（重心・統計入り）、<strong>タップ点のみJSON</strong>（キー別に分けた生のタップ座標だけ。AI にそのまま読み込ませられます）、Custard JSON。Custard JSON はこのサイトの別ページ「Custardエディタ」でも開いて調整できます。</li>
-      <li>分析画面では、レイアウトがセットごとにどう最適化されていったかを<strong>アニメーションGIF</strong>で見られます（初期レイアウト→1セット目→…→最終形へ滑らかに遷移します）。GIF はダウンロードもできます。結果は投稿文つきでシェアしたり、初期と最終形を並べたビフォーアフター画像（PNG）でも書き出せます。</li>
-    </ul>
-    <p>いつもの持ち方のまま、はじめてください。</p>
+    <p>ガイドは見ずに、いつもの持ち方で文章を打つだけ。タップの癖から、あなた専用のキー配置を作ります。</p>
+    <p>打つたびに上のプロットへ点が溜まり、1文終わるごとにキーの形が育ちます。途中で閉じても、続きから再開できます。</p>
+    <div id="resume-box" class="hidden">
+      <p id="resume-note"></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="btn-resume" class="primary">続きから再開する</button>
+        <button id="btn-discard-save">前回の計測を消す</button>
+      </div>
+    </div>
     <div class="set-select" role="radiogroup" aria-label="ベース配列">
       <span class="options-title">ベース配列</span>
       <span id="base-layout-options"></span>
@@ -181,14 +195,19 @@
 <!-- 計測画面 -->
 <section id="scr-measure" class="screen">
   <header>
-    <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を打つ（文章のハイライト位置）</small></div>
-    <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-undo">1つ戻す</button> <button id="btn-sound" aria-pressed="true">音：オン</button> <button id="btn-reset-set">このセットを打ち直す</button></div>
+    <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を打つ</small></div>
+    <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-sound" aria-pressed="true">音：オン</button></div>
   </header>
+  <div id="plot-wrap"><canvas id="cv-live"></canvas></div>
   <div id="passage" aria-label="タイピング文章"></div>
-  <div id="ref" aria-hidden="true"></div>
   <main>
     <div id="stage">
-      <div id="stage-hint">下のキーボードは<strong>見ずに</strong>、文章を打ち続けてください。タップはキーボードのあたりで受けます（キーに当たらなくて大丈夫です）。キーの形はセットが終わるごとにまとめて更新されます。</div>
+      <div id="action-bar">
+        <button id="btn-undo">1つ戻す</button>
+        <button id="btn-reset-sentence">この文を打ち直す</button>
+        <span class="spacer"></span>
+        <button id="btn-analyze-now" class="primary">ここまでで分析する</button>
+      </div>
       <div id="guide" aria-label="ガイドキーボード"></div>
     </div>
   </main>
@@ -198,7 +217,7 @@
 <section id="scr-adapt" class="screen">
   <div class="panel" style="max-width:720px; width:calc(100% - 32px);">
     <h1 id="adapt-title">セット1が終わりました</h1>
-    <p>それまでのタップ群を覆うように、キーの幅・高さ・位置をまとめて更新しました。次のセットはこの形をガイドに打ちます。セットを重ねるほど形が育ちます。</p>
+    <p>タップに合わせてキーの形を更新しました。次のセットはこの形で打ちます。</p>
     <div id="adapt-preview" aria-label="更新後のガイドキーボード"></div>
     <p id="adapt-note" style="font-size:13px; color:var(--sub);"></p>
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
@@ -211,7 +230,7 @@
 <!-- 分析画面 -->
 <section id="scr-analysis" class="screen">
   <header>
-    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝到達境界。座標は計測時のガイドキーボード領域基準（0〜1）</small></div>
+    <div class="prompt">分析結果<small>点＝タップ、◎＝重心、楕円＝ばらつき、破線＝到達境界</small></div>
   </header>
   <main><div id="grid-analysis" style="position:absolute;inset:0;background:#fff;"><canvas id="cv-analysis"></canvas></div></main>
   <div id="summary"></div>
@@ -242,6 +261,7 @@
   <div class="toolbar">
     <button id="btn-to-proposal" class="primary">配置提案を見る</button>
     <button id="btn-gif">最適化GIFを作る</button>
+    <button id="btn-resume-measure" class="hidden">計測に戻る</button>
     <button id="btn-more-round">もう一周する（タップ累積）</button>
     <button id="btn-dl-measure">計測データJSONをダウンロード</button>
     <button id="btn-dl-points">タップ点のみJSONをダウンロード</button>
@@ -252,7 +272,7 @@
 <!-- 提案画面 -->
 <section id="scr-proposal" class="screen">
   <header>
-    <div class="prompt">配置提案・試し打ち<small>上半分が入力欄、下半分が提案キーボードです。そのままタップして試せます</small></div>
+    <div class="prompt">配置提案・試し打ち<small>上が入力欄、下がキーボード。そのまま打てます</small></div>
   </header>
   <div class="options" aria-label="追加キー選択">
     <span class="options-title">追加キー</span>
@@ -283,7 +303,7 @@
     <button id="btn-back-analysis">分析に戻る</button>
     <button id="btn-gif-view">最適化GIFを見る</button>
     <button id="btn-restart2">はじめからやり直す</button>
-    <span class="note">改行・Delete は常時含まれます。カンマ・ピリオドの選択とキー除外も反映されます。フリック割り当てのない最小構成です。azooKey のカスタムタブとして読み込めます。</span>
+    <span class="note">Enter・Delete は常時入り。フリックなしの最小構成です。</span>
   </div>
 </section>
 </div><!-- /#app -->
@@ -328,32 +348,44 @@ const TapMeasure = (() => {
   const ONISHI_LEFT = new Set(["q","l","u","、","。","e","i","a","o","ー","z","x","c","v","・","space_left"]);
   /* タイピング文章セット
      english：全26文字をカバーするパングラム3本（英小文字＋スペース）
-     romaji ：日本語をローマ字で打つときの実表記の日常文8本。タイピングゲーム
-              （寿司打・e-typing 等）と同じく、打つキーの並びそのままを提示する：
-              分かち書きせずスペースなしの連続文字列で、訓令式寄りの実表記
-              （し＝si、ち＝ti、つ＝tu、じ＝zi、ふ＝hu、助詞の「は」＝ha、
-              ん＝n／nn、長音＝ou／uu、促音＝子音の重ね kk／tt／ss など）。
-              c・f・j・l・q・v・x はこの表記では使わないためローマ字文には含まれない
-     both   ：両方の合算（全26文字をカバーする） */
+     romaji ：漢字混じりの日本語文8本。表示は日本語文で、その上に「想定ローマ字」を
+              ルビのように添えてガイドにする。入力はタイピングゲーム式に、かな読みから
+              生成したローマ字経路で受け付け、表記ゆれ（し＝si/shi/ci、ち＝ti/chi、
+              つ＝tu/tsu、ふ＝hu/fu、じ＝zi/ji、しゃ＝sya/sha、ん＝n/nn、促音＝子音の
+              重ね／xtu／ltu など）をすべて吸収する。記録されるキーは、実際に進んだ
+              経路の次の1文字。ローマ字日本語は分かち書きしないためスペースは打たない
+     both   ：両方の合算 */
   const ENGLISH_SENTENCES = [
     "the quick brown fox jumps over the lazy dog",
     "pack my box with five dozen liquor jugs",
     "sphinx of black quartz judge my vow",
   ];
+  /* ローマ字文：jp＝表示する日本語文、kana＝かな読み、segments＝表示単位。
+     segments の jp／kana を連結すると全文（jp／kana）と一致する */
   const ROMAJI_SENTENCES = [
-    "minasankonnitiha",
-    "kyouhaiitenkidesune",
-    "asitanokaigihazyuuzikaradesu",
-    "kinoukattahonhaomosirokattadesu",
-    "huyuhayukigahuttesamuidesu",
-    "tikaiekideotyaonomimasu",
-    "kabannipantokoohiiwoiremasu",
-    "gakkounomaedezassiwoyomimasu",
+    { jp: "みなさんこんにちは", kana: "みなさんこんにちは",
+      segments: [ { jp: "みなさん", kana: "みなさん" }, { jp: "こんにちは", kana: "こんにちは" } ] },
+    { jp: "今日はいい天気ですね", kana: "きょうはいいてんきですね",
+      segments: [ { jp: "今日", kana: "きょう" }, { jp: "は", kana: "は" }, { jp: "いい", kana: "いい" }, { jp: "天気", kana: "てんき" }, { jp: "です", kana: "です" }, { jp: "ね", kana: "ね" } ] },
+    { jp: "明日の会議は10時からです", kana: "あしたのかいぎはじゅうじからです",
+      segments: [ { jp: "明日", kana: "あした" }, { jp: "の", kana: "の" }, { jp: "会議", kana: "かいぎ" }, { jp: "は", kana: "は" }, { jp: "10時", kana: "じゅうじ" }, { jp: "から", kana: "から" }, { jp: "です", kana: "です" } ] },
+    { jp: "昨日買った本は面白かったです", kana: "きのうかったほんはおもしろかったです",
+      segments: [ { jp: "昨日", kana: "きのう" }, { jp: "買った", kana: "かった" }, { jp: "本", kana: "ほん" }, { jp: "は", kana: "は" }, { jp: "面白かった", kana: "おもしろかった" }, { jp: "です", kana: "です" } ] },
+    { jp: "冬は雪が降って寒いです", kana: "ふゆはゆきがふってさむいです",
+      segments: [ { jp: "冬", kana: "ふゆ" }, { jp: "は", kana: "は" }, { jp: "雪", kana: "ゆき" }, { jp: "が", kana: "が" }, { jp: "降って", kana: "ふって" }, { jp: "寒い", kana: "さむい" }, { jp: "です", kana: "です" } ] },
+    { jp: "近い駅でお茶を飲みます", kana: "ちかいえきでおちゃをのみます",
+      segments: [ { jp: "近い", kana: "ちかい" }, { jp: "駅", kana: "えき" }, { jp: "で", kana: "で" }, { jp: "お茶", kana: "おちゃ" }, { jp: "を", kana: "を" }, { jp: "飲みます", kana: "のみます" } ] },
+    { jp: "かばんにパンと水を入れます", kana: "かばんにぱんとみずをいれます",
+      segments: [ { jp: "かばん", kana: "かばん" }, { jp: "に", kana: "に" }, { jp: "パン", kana: "ぱん" }, { jp: "と", kana: "と" }, { jp: "水", kana: "みず" }, { jp: "を", kana: "を" }, { jp: "入れます", kana: "いれます" } ] },
+    { jp: "学校の前で雑誌を読みます", kana: "がっこうのまえでざっしをよみます",
+      segments: [ { jp: "学校", kana: "がっこう" }, { jp: "の", kana: "の" }, { jp: "前", kana: "まえ" }, { jp: "で", kana: "で" }, { jp: "雑誌", kana: "ざっし" }, { jp: "を", kana: "を" }, { jp: "読みます", kana: "よみます" } ] },
   ];
+  function enUnit(text) { return { type: "en", text }; }
+  function romajiUnit(s) { return { type: "romaji", jp: s.jp, kana: s.kana, segments: s.segments }; }
   const SENTENCE_SETS = {
-    english: { id: "english", label: "英語", sentences: ENGLISH_SENTENCES },
-    romaji: { id: "romaji", label: "ローマ字日本語", sentences: ROMAJI_SENTENCES },
-    both: { id: "both", label: "両方", sentences: ENGLISH_SENTENCES.concat(ROMAJI_SENTENCES) },
+    english: { id: "english", label: "英語", sentences: ENGLISH_SENTENCES.map(enUnit) },
+    romaji: { id: "romaji", label: "ローマ字日本語", sentences: ROMAJI_SENTENCES.map(romajiUnit) },
+    both: { id: "both", label: "両方", sentences: ENGLISH_SENTENCES.map(enUnit).concat(ROMAJI_SENTENCES.map(romajiUnit)) },
   };
   let activeSetId = "both";
   let SENTENCES = SENTENCE_SETS[activeSetId].sentences;
@@ -363,11 +395,157 @@ const TapMeasure = (() => {
   }
   function activeSentenceSet() { return SENTENCE_SETS[activeSetId]; }
   function sentenceSetNote() {
-    if (activeSetId === "romaji") return "sample counts per key depend on letter frequency in romaji-typed Japanese sentences; romaji Japanese is typed without spaces between words, so space has almost no samples; c/f/j/l/q/v/x are not used in this romaji style and have no samples";
+    if (activeSetId === "romaji") return "romaji sentences are shown as Japanese text with a romaji guide above; multiple spellings are accepted (si/shi/ci, ti/chi, tu/tsu, hu/fu, zi/ji, sya/sha, n/nn, sokuon doubling or xtu/ltu) and the recorded key is the letter of the path actually taken; romaji Japanese is typed without spaces, so space has almost no samples";
     if (activeSetId === "both") return "sample counts per key depend on letter frequency across the English pangrams and the romaji-typed Japanese sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
     return "sample counts per key depend on letter frequency in the sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
   }
-  function stream() { return SENTENCES.join("").split(""); }
+  /* ===== ローマ字エンジン（かな読み → 表記ゆれを吸収する入力状態機械） =====
+     かなをモーラ（拍）に分解し、各モーラに「実際に打たれる表記」の候補を持たせる。
+     入力はモーラ単位の NFA で受け付け、どの表記で打っても成立する。
+     っ（促音）は次のモーラと合体させて候補を作る（例：っし → ssi／sshi／cci／xtusi…）。
+     ガイド表示は、実際に打った文字列を表示用に割り当て直して作る（displayParse）。 */
+  const ROMAJI_VARIANTS = {
+    "あ": ["a"], "い": ["i"], "う": ["u"], "え": ["e"], "お": ["o"],
+    "か": ["ka"], "き": ["ki"], "く": ["ku"], "け": ["ke"], "こ": ["ko"],
+    "さ": ["sa"], "し": ["si", "shi", "ci"], "す": ["su"], "せ": ["se"], "そ": ["so"],
+    "た": ["ta"], "ち": ["ti", "chi"], "つ": ["tu", "tsu"], "て": ["te"], "と": ["to"],
+    "な": ["na"], "に": ["ni"], "ぬ": ["nu"], "ね": ["ne"], "の": ["no"],
+    "は": ["ha"], "ひ": ["hi"], "ふ": ["hu", "fu"], "へ": ["he"], "ほ": ["ho"],
+    "ま": ["ma"], "み": ["mi"], "む": ["mu"], "め": ["me"], "も": ["mo"],
+    "や": ["ya"], "ゆ": ["yu"], "よ": ["yo"],
+    "ら": ["ra"], "り": ["ri"], "る": ["ru"], "れ": ["re"], "ろ": ["ro"],
+    "わ": ["wa"], "ゐ": ["wi"], "ゑ": ["we"], "を": ["wo", "o"], "ん": ["n", "nn"],
+    "が": ["ga"], "ぎ": ["gi"], "ぐ": ["gu"], "げ": ["ge"], "ご": ["go"],
+    "ざ": ["za"], "じ": ["zi", "ji"], "ず": ["zu"], "ぜ": ["ze"], "ぞ": ["zo"],
+    "だ": ["da"], "ぢ": ["di", "ji", "zi"], "づ": ["du", "zu"], "で": ["de"], "ど": ["do"],
+    "ば": ["ba"], "び": ["bi"], "ぶ": ["bu"], "べ": ["be"], "ぼ": ["bo"],
+    "ぱ": ["pa"], "ぴ": ["pi"], "ぷ": ["pu"], "ぺ": ["pe"], "ぽ": ["po"],
+    "きゃ": ["kya"], "きゅ": ["kyu"], "きょ": ["kyo"],
+    "しゃ": ["sya", "sha"], "しゅ": ["syu", "shu"], "しょ": ["syo", "sho"],
+    "ちゃ": ["tya", "cha", "cya"], "ちゅ": ["tyu", "chu", "cyu"], "ちょ": ["tyo", "cho", "cyo"],
+    "にゃ": ["nya"], "にゅ": ["nyu"], "にょ": ["nyo"],
+    "ひゃ": ["hya"], "ひゅ": ["hyu"], "ひょ": ["hyo"],
+    "みゃ": ["mya"], "みゅ": ["myu"], "みょ": ["myo"],
+    "りゃ": ["rya"], "りゅ": ["ryu"], "りょ": ["ryo"],
+    "ぎゃ": ["gya"], "ぎゅ": ["gyu"], "ぎょ": ["gyo"],
+    "じゃ": ["zya", "ja", "jya"], "じゅ": ["zyu", "ju", "jyu"], "じょ": ["zyo", "jo", "jyo"],
+    "ぢゃ": ["dya", "ja", "zya"], "ぢゅ": ["dyu", "ju", "zyu"], "ぢょ": ["dyo", "jo", "zyo"],
+    "びゃ": ["bya"], "びゅ": ["byu"], "びょ": ["byo"],
+    "ぴゃ": ["pya"], "ぴゅ": ["pyu"], "ぴょ": ["pyo"],
+    "ぁ": ["xa", "la"], "ぃ": ["xi", "li"], "ぅ": ["xu", "lu"], "ぇ": ["xe", "le"], "ぉ": ["xo", "lo"],
+    "ゃ": ["xya", "lya"], "ゅ": ["xyu", "lyu"], "ょ": ["xyo", "lyo"],
+    "ー": ["-"],
+  };
+  const SMALL_KANA = new Set(["ゃ", "ゅ", "ょ", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ"]);
+  function parseKanaMorae(kana) {
+    const raw = [];
+    for (const ch of kana) {
+      if (SMALL_KANA.has(ch) && raw.length) raw[raw.length - 1] += ch;
+      else raw.push(ch);
+    }
+    const morae = [];
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] === "っ" && i + 1 < raw.length) {
+        const nextVars = ROMAJI_VARIANTS[raw[i + 1]] || [raw[i + 1]];
+        const vars = [];
+        for (const v of nextVars) vars.push(v[0] + v, "xtu" + v, "ltu" + v);
+        morae.push({ kana: "っ" + raw[i + 1], variants: [...new Set(vars)] });
+        i++;
+      } else if (raw[i] === "っ") {
+        morae.push({ kana: "っ", variants: ["xtu", "ltu"] });
+      } else {
+        morae.push({ kana: raw[i], variants: (ROMAJI_VARIANTS[raw[i]] || [raw[i]]).slice() });
+      }
+    }
+    return morae;
+  }
+  /* 表示単位（segments）からモーラ列を作る。各モーラに segment 番号を付ける */
+  function romajiMoraeForUnit(unit) {
+    const out = [];
+    unit.segments.forEach((seg, si) => {
+      for (const m of parseKanaMorae(seg.kana)) out.push({ kana: m.kana, variants: m.variants, seg: si });
+    });
+    return out;
+  }
+  function createRomajiEngineFromMorae(morae) {
+    const ms = morae.map(m => ({ kana: m.kana, variants: m.variants, seg: m.seg || 0 }));
+    let states = new Set(["0|"]);   /* 状態は "モーラ番号|打ちかけの接頭辞" */
+    let typed = "";
+    function step(from, letter) {
+      const out = new Set();
+      for (const s of from) {
+        const cut = s.indexOf("|");
+        const mi = +s.slice(0, cut), pre = s.slice(cut + 1);
+        if (mi >= ms.length) continue;
+        for (const v of ms[mi].variants) {
+          if (!v.startsWith(pre + letter)) continue;
+          const np = pre + letter;
+          if (np === v) out.add((mi + 1) + "|");
+          if (np.length < v.length) out.add(mi + "|" + np);
+        }
+      }
+      return out;
+    }
+    function advance(letter) {
+      const ns = step(states, letter);
+      if (!ns.size) return false;
+      states = ns; typed += letter;
+      return true;
+    }
+    function isComplete() { return states.has(ms.length + "|"); }
+    function snapshot() { return { states: [...states], typed }; }
+    function restore(snap) { states = new Set(snap.states); typed = snap.typed; }
+    /* 打った文字列をモーラ列へ割り当てる表示用パース。
+       戻り値：モーラごとの {kana, seg, text, status, typedPart}。
+       status は done（確定）／current（打ちかけ・次に打つモーラ）／todo（未入力） */
+    function displayParse() {
+      const T = typed;
+      const res = new Array(ms.length).fill(null);
+      function fillRest(from, currentIdx) {
+        for (let j = from; j < ms.length; j++) {
+          res[j] = { kana: ms[j].kana, seg: ms[j].seg, text: ms[j].variants[0], status: j === currentIdx ? "current" : "todo", typedPart: "" };
+        }
+      }
+      function dfs(mi, p) {
+        if (p === T.length) { fillRest(mi, mi); return true; }
+        if (mi >= ms.length) return false;
+        const rest = T.slice(p);
+        for (const v of ms[mi].variants) {
+          if (v.length > rest.length && v.startsWith(rest)) {
+            res[mi] = { kana: ms[mi].kana, seg: ms[mi].seg, text: v, status: "current", typedPart: rest };
+            fillRest(mi + 1, -1);
+            return true;
+          }
+        }
+        for (const v of ms[mi].variants) {
+          if (rest.startsWith(v)) {
+            res[mi] = { kana: ms[mi].kana, seg: ms[mi].seg, text: v, status: "done", typedPart: v };
+            if (dfs(mi + 1, p + v.length)) return true;
+            res[mi] = null;
+          }
+        }
+        return false;
+      }
+      if (!dfs(0, 0)) {
+        return ms.map((m, i) => ({ kana: m.kana, seg: m.seg, text: m.variants[0], status: i === 0 ? "current" : "todo", typedPart: "" }));
+      }
+      return res;
+    }
+    function primaryNext() {
+      for (const e of displayParse()) {
+        if (e.status === "current") {
+          const ch = e.text[e.typedPart.length];
+          return ch === undefined ? null : ch;
+        }
+      }
+      return null;
+    }
+    return { morae: ms, advance, isComplete, snapshot, restore, displayParse, primaryNext, typedString: () => typed };
+  }
+  function createRomajiEngine(unit) {
+    if (unit && unit.segments) return createRomajiEngineFromMorae(romajiMoraeForUnit(unit));
+    return createRomajiEngineFromMorae(parseKanaMorae(unit.kana));
+  }
   /* スペースはタップ位置の左右（画面左側／右側）で判定する */
   function spaceHand(x) { return x < 0.5 ? "space_left" : "space_right"; }
   function keyForChar(ch, x) { return ch === " " ? spaceHand(x) : ch; }
@@ -568,8 +746,9 @@ const TapMeasure = (() => {
       type: "azookey-tap-measure", version: 1,
       created_at: createdAt || new Date().toISOString(),
       coordinate: "normalized 0..1 within guide keyboard area",
-      measurement_mode: "typing_sentences", sentence_set: activeSetId, sentences: SENTENCES,
-      rounds_completed: SENTENCES.join("").length ? Math.round(taps.length / SENTENCES.join("").length * 1000) / 1000 : 0,
+      measurement_mode: "typing_sentences", sentence_set: activeSetId,
+      sentences: SENTENCES.map(u => u.type === "en" ? { type: "en", text: u.text } : { type: "romaji", jp: u.jp, kana: u.kana }),
+      rounds_completed: 0, /* ローマ字は経路でタップ数が変わるため、UI が実績（完了セット数＋文の進捗）で上書きする */
       note: sentenceSetNote(),
       keys, reach: reach(taps, lleft),
     };
@@ -625,7 +804,8 @@ const TapMeasure = (() => {
   }
   return { COLS, ROWS, ENGLISH_SENTENCES, ROMAJI_SENTENCES, SENTENCE_SETS, useSentenceSet, activeSentenceSet,
     get SENTENCES() { return SENTENCES; },
-    stream, spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard,
+    spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard,
+    parseKanaMorae, romajiMoraeForUnit, createRomajiEngine,
     BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
@@ -639,14 +819,25 @@ const $ = id => document.getElementById(id);
 const screens = { intro: $("scr-intro"), measure: $("scr-measure"), adapt: $("scr-adapt"), analysis: $("scr-analysis"), proposal: $("scr-proposal") };
 function show(name) { for (const k of Object.keys(screens)) screens[k].classList.toggle("active", k === name); }
 
-let chars = [], pos = 0, taps = [], pins = [], charEls = [];
+let taps = [], pins = [];
 let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
 let baseLayoutId = "qwerty-standard";
 function activeLayout() { return TM.baseLayoutById(baseLayoutId); }
 function isLeftKey(k) { return TM.isLeft(k, activeLayout().leftSet); }
-let setStartTaps = 0, setStartPins = 0; /* 現在のセット開始時点の累積タップ数／ピン数（このセットを打ち直す用） */
 let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
 let setsCompleted = 0;      /* 打ち終えたセット数 */
+let units = [];             /* 現在のセットの文章ユニット列 */
+let sentIdx = 0;            /* 現在の文のインデックス */
+let sentEls = [];           /* 文章表示の要素（文ごと） */
+let sentRanges = [];        /* 完了した文のタップ範囲 {start, end}（文ごと） */
+let sentTapsStart = 0;      /* 現在の文の開始時点の taps 件数（ピンはタップと1対1で対応） */
+let enPos = 0;              /* 英語文の現在位置 */
+let engine = null;          /* ローマ字文の入力エンジン */
+let engineSnaps = [];       /* ローマ字文の「1つ戻す」用スナップショット */
+let sentencesDone = 0;      /* 累計で打ち終えた文の数 */
+let setCompletePending = false; /* セットを打ち切り、適応画面を経た状態か（分析からの戻り先の判定） */
+let phase = "intro";        /* intro | measure | adapt | analysis | proposal */
+let lastAdaptFrom = null;   /* 直近の適応の直前の矩形（適応画面プレビューのアニメーション用） */
 let guideRects = TM.standardGuideRects();  /* 現在のガイド形状（セット完了ごとに一括更新。計測中は固定） */
 let guideSize = null;       /* 計測開始時に記録したガイド領域のピクセル寸法 {w, h}。分析描画のアスペクト保持に使う */
 let layoutHistory = [];     /* セットごとのレイアウト履歴（初期＋セット完了ごとに積む）。最適化GIFの素材 */
@@ -667,42 +858,104 @@ function snapshotRects(rects) { return rects.map(r => ({ key: r.key, x: r.x, y: 
   });
 }
 
-/* 選択中のベース配列のリファレンス（参照専用。ガイドキーボードの位置とは対応させない） */
-const refEl = $("ref");
-function buildRef() {
-  refEl.innerHTML = "";
-  for (const row of activeLayout().rows.slice(0, 3)) {
-    const r = document.createElement("div"); r.className = "ref-row";
-    for (const k of row) {
-      const c = document.createElement("div");
-      c.className = "ref-key"; c.dataset.key = k; c.textContent = k.toUpperCase();
-      r.appendChild(c);
-    }
-    refEl.appendChild(r);
-  }
-  const r = document.createElement("div"); r.className = "ref-row";
-  const c = document.createElement("div");
-  c.className = "ref-key space"; c.dataset.key = "space"; c.textContent = "Space";
-  r.appendChild(c); refEl.appendChild(r);
-}
-buildRef();
-
-function appendPassageRound() {
+/* 文章表示を組み立てる。英語文は文字スパン、ローマ字文は「日本語セグメント＋
+   上に想定ローマ字（ルビ位置）」で描く。完了済みの文は done 表示で描き直す */
+function buildPassage() {
   const wrap = $("passage");
-  TM.SENTENCES.forEach(sent => {
-    const div = document.createElement("div"); div.className = "sent";
-    for (const ch of sent) {
-      const sp = document.createElement("span");
-      sp.className = "ch" + (ch === " " ? " space" : "");
-      sp.textContent = ch === " " ? "\u00a0" : ch;
-      div.appendChild(sp); charEls.push(sp);
+  wrap.innerHTML = ""; sentEls = [];
+  units.forEach((unit, idx) => {
+    const div = document.createElement("div");
+    div.className = "sent" + (unit.type === "romaji" ? " romaji" : "");
+    if (unit.type === "en") {
+      const spans = [];
+      for (const ch of unit.text) {
+        const sp = document.createElement("span");
+        sp.className = "ch" + (ch === " " ? " space" : "");
+        sp.textContent = ch === " " ? "\u00a0" : ch;
+        div.appendChild(sp); spans.push(sp);
+      }
+      sentEls.push({ div, spans });
+    } else {
+      const segEls = unit.segments.map(seg => {
+        const segEl = document.createElement("span"); segEl.className = "seg";
+        const r = document.createElement("span"); r.className = "r";
+        const j = document.createElement("span"); j.className = "j"; j.textContent = seg.jp;
+        segEl.appendChild(r); segEl.appendChild(j);
+        div.appendChild(segEl);
+        return { segEl, r, j };
+      });
+      sentEls.push({ div, segEls, moraSeg: TM.romajiMoraeForUnit(unit).map(m => m.seg) });
     }
     wrap.appendChild(div);
   });
+  for (let i = 0; i < sentIdx && i < units.length; i++) renderSentenceDone(i);
 }
-function buildPassage() {
-  $("passage").innerHTML = ""; charEls = [];
-  appendPassageRound();
+/* 完了した文を、実際に打った経路のまま done 表示にする */
+function renderSentenceDone(idx) {
+  const unit = units[idx]; const el = sentEls[idx];
+  if (!unit || !el) return;
+  if (unit.type === "en") {
+    el.spans.forEach(sp => { sp.classList.add("done"); sp.classList.remove("current"); });
+    return;
+  }
+  const range = sentRanges[idx];
+  const tmp = TM.createRomajiEngine(unit);
+  if (range) for (let i = range.start; i < range.end && i < taps.length; i++) tmp.advance(taps[i].key);
+  paintRomaji(idx, tmp.displayParse());
+}
+/* ローマ字文のガイド表示を displayParse の結果で描き直す（経路に追随する） */
+function paintRomaji(idx, dp) {
+  const el = sentEls[idx];
+  if (!el || !el.segEls) return;
+  const bySeg = new Map();
+  dp.forEach((entry, mi) => {
+    const seg = el.moraSeg[mi];
+    if (!bySeg.has(seg)) bySeg.set(seg, []);
+    bySeg.get(seg).push(entry);
+  });
+  el.segEls.forEach((se, seg) => {
+    const entries = bySeg.get(seg) || [];
+    se.r.innerHTML = "";
+    let segDone = entries.length > 0, segNow = false;
+    for (const entry of entries) {
+      if (entry.status !== "done") segDone = false;
+      if (entry.status === "current") segNow = true;
+      for (let i = 0; i < entry.text.length; i++) {
+        const sp = document.createElement("span");
+        sp.textContent = entry.text[i];
+        if (entry.status === "done" || i < entry.typedPart.length) sp.className = "rl done";
+        else if (entry.status === "current" && i === entry.typedPart.length) sp.className = "rl current";
+        else sp.className = "rl";
+        se.r.appendChild(sp);
+      }
+    }
+    se.j.classList.toggle("done", segDone);
+    se.segEl.classList.toggle("now", segNow);
+  });
+}
+function renderProgress() {
+  const unit = units[sentIdx];
+  if (!unit) return;
+  sentEls.forEach((e, i) => e.div.classList.toggle("active", i === sentIdx));
+  const act = sentEls[sentIdx];
+  if (act) act.div.scrollIntoView({ block: "nearest" });
+  if (unit.type === "en") {
+    act.spans.forEach((sp, i) => {
+      sp.classList.toggle("done", i < enPos);
+      sp.classList.toggle("current", i === enPos);
+    });
+    const ch = unit.text[enPos];
+    $("prompt-key").textContent = ch === undefined ? "✓" : (ch === " " ? "スペース" : ch.toUpperCase());
+    $("prompt-sub").textContent = "を打つ";
+  } else if (engine) {
+    const dp = engine.displayParse();
+    paintRomaji(sentIdx, dp);
+    const cur = dp.find(e => e.status === "current");
+    const nextCh = engine.primaryNext();
+    $("prompt-key").textContent = nextCh ? nextCh.toUpperCase() : "✓";
+    $("prompt-sub").textContent = cur ? "「" + cur.kana + "」を打つ" : "";
+  }
+  $("progress").textContent = (sentIdx + 1) + " / " + units.length + " 文目（セット" + (setsCompleted + 1) + "）";
 }
 function selectedSentenceSet() {
   const el = document.querySelector('input[name="sentence-set"]:checked');
@@ -717,83 +970,104 @@ function selectedBaseLayout() {
   const el = document.querySelector('input[name="base-layout"]:checked');
   return el ? el.value : TM.BASE_LAYOUTS[0].id;
 }
+function initSentenceState() {
+  const unit = units[sentIdx];
+  engineSnaps = [];
+  if (unit && unit.type === "en") { enPos = 0; engine = null; }
+  else if (unit) { engine = TM.createRomajiEngine(unit); }
+}
+function startSentence(idx) {
+  sentIdx = idx;
+  sentTapsStart = taps.length;
+  initSentenceState();
+  renderProgress();
+}
 function startMeasure() {
   TM.useSentenceSet(selectedSentenceSet());
   plannedSets = selectedRounds();
   baseLayoutId = selectedBaseLayout();
-  chars = TM.stream();
-  pos = 0; taps = [];
+  taps = [];
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
-  setsCompleted = 0;
-  setStartTaps = 0; setStartPins = 0;
-  guideRects = TM.standardGuideRects(TM.baseLayoutById(baseLayoutId).rows);
+  setsCompleted = 0; sentencesDone = 0;
+  setCompletePending = false;
+  guideRects = TM.standardGuideRects(activeLayout().rows);
   layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects) }];
   resetGifCache();
-  buildRef();
-  buildPassage();
-  paintRects(guide, guideRects);
-  show("measure"); updateCursor();
-  requestAnimationFrame(recordGuideSize);
+  clearSave();
+  beginSet();
 }
-/* 次のセット：文章を組み直し、現在のガイド形状（更新済み）で計測を続ける。タップとピンは累積したまま */
+/* 次のセット：文章を組み直し、現在のガイド形状で計測を続ける。タップとピンは累積したまま */
 function beginSet() {
-  chars = TM.stream();
-  pos = 0;
-  setStartTaps = taps.length; setStartPins = pins.length;
+  units = TM.SENTENCES;
+  setCompletePending = false;
+  sentIdx = 0;
+  sentRanges = units.map(() => null);
   buildPassage();
   paintRects(guide, guideRects);
-  show("measure"); updateCursor();
-  requestAnimationFrame(recordGuideSize);
+  phase = "measure";
+  show("measure");
+  startSentence(0);
+  requestAnimationFrame(() => { recordGuideSize(); drawLivePlot(); });
+  saveState();
 }
-/* セット完了：累積タップの重心を覆うようにガイドを一括更新し、更新画面を出す（計測の途中では形を変えない） */
-function onSetComplete() {
-  setsCompleted++;
+/* 1文の完了：累積タップの重心を覆うようにガイドを一括更新する（文の途中では形を変えない）。
+   セットの最後の文なら、従来どおり適応画面を出す */
+function completeSentence() {
+  renderProgress();
+  sentencesDone++;
+  sentRanges[sentIdx] = { start: sentTapsStart, end: taps.length };
   const prevRects = guideRects;
-  guideRects = TM.adaptGuideRects(TM.stats(taps), guideRects, TM.baseLayoutById(baseLayoutId).rows);
-  layoutHistory.push({ label: setsCompleted + "セット目", rects: snapshotRects(guideRects) });
-  $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
-  $("adapt-note").textContent = "予定" + plannedSets + "セット中 " + setsCompleted + "セット完了。タップ累計 " + taps.length + " 件。この形が次のセットのガイドになります。";
-  show("adapt");
-  const preview = $("adapt-preview");
-  /* プレビューも計測ガイドと同じアスペクト比で描く（固定比だとキー矩形が歪むため） */
-  preview.style.aspectRatio = String(guideAspect());
-  paintRects(preview, prevRects);
-  requestAnimationFrame(() => paintRects(preview, guideRects));
-}
-function updateCursor() {
-  if (pos >= chars.length) { onSetComplete(); return; }
-  const ch = chars[pos];
-  $("prompt-key").textContent = ch === " " ? "スペース" : ch.toUpperCase();
-  $("prompt-sub").textContent = "を打つ（文章のハイライト位置）";
-  $("progress").textContent = pos + " / " + chars.length + "（セット" + (setsCompleted + 1) + "）";
-  charEls.forEach((el, i) => {
-    el.classList.toggle("done", i < pos);
-    el.classList.toggle("current", i === pos);
-  });
-  /* ハイライト中の文だけ濃く表示する */
-  let acc = 0;
-  document.querySelectorAll("#passage .sent").forEach((div, si) => {
-    const len = TM.SENTENCES[si % TM.SENTENCES.length].length;
-    div.classList.toggle("active", pos >= acc && pos < acc + len);
-    acc += len;
-  });
-  /* 文章が縦に長くなっても（複数周回など）現在の文が常に見えるよう、表示エリア内をスクロールする */
-  const activeDiv = document.querySelector("#passage .sent.active");
-  if (activeDiv) activeDiv.scrollIntoView({ block: "nearest" });
-  document.querySelectorAll(".ref-key").forEach(el => {
-    el.classList.toggle("current", el.dataset.key === ch || (el.dataset.key === "space" && ch === " "));
-  });
+  guideRects = TM.adaptGuideRects(TM.stats(taps), guideRects, activeLayout().rows);
+  layoutHistory.push({ label: sentencesDone + "文目", rects: snapshotRects(guideRects) });
+  lastAdaptFrom = prevRects;
+  if (sentIdx >= units.length - 1) {
+    setsCompleted++;
+    setCompletePending = true;
+    phase = "adapt";
+    $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
+    $("adapt-note").textContent = "タップ累計 " + taps.length + " 件・" + sentencesDone + " 文完了。この形が次のセットのガイドになります。";
+    show("adapt");
+    const preview = $("adapt-preview");
+    /* プレビューも計測ガイドと同じアスペクト比で描く（固定比だとキー矩形が歪むため） */
+    preview.style.aspectRatio = String(guideAspect());
+    paintRects(preview, lastAdaptFrom);
+    requestAnimationFrame(() => paintRects(preview, guideRects));
+    saveState();
+    return;
+  }
+  paintRects(guide, guideRects);
+  startSentence(sentIdx + 1);
+  drawLivePlot();
+  saveState();
 }
 $("btn-start").addEventListener("click", startMeasure);
-$("btn-undo").addEventListener("click", () => { if (pos > 0) { pos--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updateCursor(); } });
-$("btn-reset-set").addEventListener("click", () => {
-  /* 現在のセットのタップとピンだけを破棄して、そのセットを最初から打ち直す。
-     累積済みの過去セット分は保持する（全リセットは分析／提案画面の「はじめからやり直す」に任せる） */
-  taps.length = setStartTaps;
-  while (pins.length > setStartPins) { const p = pins.pop(); if (p) p.remove(); }
-  chars = TM.stream(); pos = 0;
-  buildPassage(); updateCursor();
+$("btn-undo").addEventListener("click", () => {
+  if (phase !== "measure" || taps.length <= sentTapsStart) return;
+  const unit = units[sentIdx];
+  taps.pop();
+  const p = pins.pop(); if (p) p.remove();
+  if (unit.type === "en") enPos--;
+  else { const snap = engineSnaps.pop(); if (snap) engine.restore(snap); }
+  saveState(); drawLivePlot(); renderProgress();
+});
+$("btn-reset-sentence").addEventListener("click", () => {
+  /* 現在の文のタップとピンだけを破棄して、その文を最初から打ち直す。
+     同じセットの完了済みの文と、累積済みの過去セットは保持する */
+  if (phase !== "measure") return;
+  taps.length = sentTapsStart;
+  while (pins.length > sentTapsStart) { const p = pins.pop(); if (p) p.remove(); }
+  initSentenceState();
+  saveState(); drawLivePlot(); renderProgress();
+});
+$("btn-analyze-now").addEventListener("click", () => { if (phase === "measure") finishMeasure(); });
+$("btn-resume-measure").addEventListener("click", () => {
+  phase = "measure";
+  show("measure");
+  paintRects(guide, guideRects);
+  renderProgress();
+  requestAnimationFrame(() => { recordGuideSize(); drawLivePlot(); });
+  saveState();
 });
 
 /* ガイド／プレビューへキー矩形を描く。要素はキーごとに再利用し、CSS transition で一括更新の変化を見せる */
@@ -842,23 +1116,66 @@ $("btn-sound").addEventListener("click", () => {
   $("btn-sound").setAttribute("aria-pressed", String(soundOn));
   if (soundOn) playTapSound();
 });
+/* タップ位置から「打ったつもりのキー」を推定する（ガイド矩形に含まれるキー、なければ最も近いキー）。
+   ローマ字モードで、実際に進んでいる表記経路を判定するために使う */
+function inferLetter(x, y) {
+  let best = null, bestD = Infinity;
+  for (const rc of guideRects) {
+    if (x >= rc.x && x < rc.x + rc.width && y >= rc.y && y < rc.y + rc.height) return rc.key;
+    const cx = rc.x + rc.width / 2, cy = rc.y + rc.height / 2;
+    const d = (cx - x) ** 2 + (cy - y) ** 2;
+    if (d < bestD) { bestD = d; best = rc.key; }
+  }
+  return best;
+}
+function addPin(key, label, x, y) {
+  const pin = document.createElement("div");
+  pin.className = "tappin " + (isLeftKey(key) ? "left" : "right");
+  pin.textContent = label;
+  pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
+  guide.appendChild(pin); pins.push(pin);
+}
 const guide = $("guide");
 guide.addEventListener("pointerdown", ev => {
   ev.preventDefault();
-  if (pos >= chars.length) return;
+  if (phase !== "measure") return;
+  const unit = units[sentIdx];
+  if (!unit) return;
   const r = guide.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
-  const ch = chars[pos];
-  const key = TM.keyForChar(ch, x);
-  taps.push({ key, x, y, t: Date.now() });
+  let recKey = null, pinLabel = "";
+  if (unit.type === "en") {
+    if (enPos >= unit.text.length) return;
+    const ch = unit.text[enPos];
+    recKey = TM.keyForChar(ch, x);
+    pinLabel = ch === " " ? "\u2423" : ch.toUpperCase();
+    enPos++;
+  } else {
+    /* ローマ字：タップ位置から推定した文字で経路を進める。成立しない場合は、
+       ガイド表示中の経路の次の1文字に寄せて必ず進める（打ち直しは文単位リセットで） */
+    if (!engine || engine.isComplete()) return;
+    const snap = engine.snapshot();
+    const L = inferLetter(x, y);
+    if (L && /^[a-z]$/.test(L) && engine.advance(L)) {
+      recKey = L; engineSnaps.push(snap);
+    } else {
+      engine.restore(snap);
+      const C = engine.primaryNext();
+      if (!C) return;
+      const snap2 = engine.snapshot();
+      if (!engine.advance(C)) return;
+      recKey = C; engineSnaps.push(snap2);
+    }
+    pinLabel = recKey.toUpperCase();
+  }
+  taps.push({ key: recKey, x, y, t: Date.now() });
   playTapSound();
-  const pin = document.createElement("div");
-  pin.className = "tappin " + (isLeftKey(key) ? "left" : "right");
-  pin.textContent = ch === " " ? "\u2423" : ch.toUpperCase();
-  pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
-  guide.appendChild(pin); pins.push(pin);
-  pos++; updateCursor();
+  addPin(recKey, pinLabel, x, y);
+  saveState();
+  drawLivePlot();
+  const done = unit.type === "en" ? enPos >= unit.text.length : engine.isComplete();
+  if (done) completeSentence(); else renderProgress();
 });
 
 /* 計測時のガイド領域の実寸を記録する。分析キャンバスはこのアスペクト比を保持して描く。
@@ -897,30 +1214,31 @@ function drawGridLines(ctx, w, h) {
 }
 function summaryNote() {
   const id = TM.activeSentenceSet().id;
-  const space = "スペースの左右はタップ位置 x<0.5／x≥0.5 で判定しています。";
-  if (id === "romaji") return " ※ローマ字日本語セットで計測しました。各キーのサンプル数は、日本語をローマ字で打つときの文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。ローマ字入力では分かち書きしないため、スペースのサンプルはほぼありません。c・f・j・l・q・v・x はこのローマ字表記では使わないためサンプルがありません。";
-  if (id === "both") return " ※英語＋ローマ字日本語の両セットで計測しました。各キーのサンプル数は、両方の文章を通した文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。" + space;
-  return " ※各キーのサンプル数は、文章中の文字の出現頻度に依存します（頻度の低い文字はサンプルが少なめです）。" + space;
+  if (id === "romaji") return " ※ローマ字は分かち書きしないため、スペースはほぼ測れません。";
+  return " ※サンプル数は文字の頻度で変わります。";
 }
 function finishMeasure() {
+  phase = "analysis";
   show("analysis");
   requestAnimationFrame(drawAnalysis);
   const st = TM.stats(taps); const rc = TM.reach(taps, activeLayout().leftSet);
-  const counts = TM.allKeys().filter(k => st[k])
+  const counts = TM.allKeys(activeLayout().rows).filter(k => st[k])
     .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
   $("summary").textContent =
-    "タップ総数 " + taps.length + " 件（" + setsCompleted + "セット分）。左側キー群の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
-    "、右側キー群の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
-    "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。" +
-    "キー別サンプル数：" + counts + "。" +
-    " サンプルを増やしたい場合は「もう一周する」でタップを累積できます。" +
-    summaryNote();
+    "タップ " + taps.length + " 件（" + setsCompleted + "セット・" + sentencesDone + "文）。" +
+    "到達境界：左 x=" + (rc.left_max_x?.toFixed(3) ?? "-") + "／右 x=" + (rc.right_min_x?.toFixed(3) ?? "-") + "。" +
+    "キー別：" + counts + "。" + summaryNote();
+  /* セットの途中なら「計測に戻る」、打ち切った後なら「もう一周する」を出す */
+  $("btn-resume-measure").classList.toggle("hidden", setCompletePending);
+  $("btn-more-round").classList.toggle("hidden", !setCompletePending);
   initShareText();
+  saveState();
 }
-function drawAnalysis() {
-  /* ズーム・引き伸ばしなし：計測ガイドと同じアスペクト比のキャンバスに、正規化座標 0〜1 を
-     等倍スケールで写す（タップ範囲への自動フィットや、x/y 別々の伸縮はしない） */
-  const { ctx, w, h } = fitCanvas($("cv-analysis"), guideAspect());
+/* プロット描画（分析画面と計測中のライブ表示で共用）。
+   ズーム・引き伸ばしなし：計測ガイドと同じアスペクト比のキャンバスに、正規化座標 0〜1 を
+   等倍スケールで写す（タップ範囲への自動フィットや、x/y 別々の伸縮はしない） */
+function drawPlot(cv, small) {
+  const { ctx, w, h } = fitCanvas(cv, guideAspect());
   ctx.clearRect(0, 0, w, h); drawGridLines(ctx, w, h);
   ctx.strokeStyle = "rgba(31,41,55,.25)"; ctx.lineWidth = 1;
   ctx.strokeRect(0.5, 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
@@ -931,19 +1249,22 @@ function drawAnalysis() {
   ctx.setLineDash([]);
   for (const t of taps) {
     ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.45)" : "rgba(234,88,12,.45)";
-    ctx.beginPath(); ctx.arc(w * t.x, h * t.y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w * t.x, h * t.y, small ? 3 : 4, 0, Math.PI * 2); ctx.fill();
   }
   const st = TM.stats(taps);
-  ctx.font = "600 13px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "600 " + (small ? 11 : 13) + "px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const k of Object.keys(st)) {
     const s = st[k];
     ctx.strokeStyle = isLeftKey(k) ? "rgba(37,99,235,.8)" : "rgba(234,88,12,.8)"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(w * s.cx, h * s.cy, Math.max(3, w * s.sx), Math.max(3, h * s.sy), 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#111827";
     ctx.beginPath(); ctx.arc(w * s.cx, h * s.cy, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText(k.startsWith("space") ? "Space" : k.toUpperCase(), w * s.cx, h * s.cy - 14);
+    ctx.fillText(k.startsWith("space") ? "Space" : k.toUpperCase(), w * s.cx, h * s.cy - (small ? 11 : 14));
   }
 }
+function drawAnalysis() { drawPlot($("cv-analysis"), false); }
+/* 計測中のライブプロット：打つたびに点と重心が育つところを上部に常時表示する */
+function drawLivePlot() { if (screens.measure.classList.contains("active")) drawPlot($("cv-live"), true); }
 function proposalOptions() {
   return { functions: true, punctuation: $("opt-punct").checked };
 }
@@ -1021,11 +1342,15 @@ function download(name, obj) {
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(buildProposalKeyboard); });
+$("btn-to-proposal").addEventListener("click", () => { phase = "proposal"; show("proposal"); requestAnimationFrame(buildProposalKeyboard); saveState(); });
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
 $("btn-dl-measure").addEventListener("click", () => {
   const mj = TM.buildMeasurementJSON(taps, undefined, activeLayout());
   mj.base_layout = baseLayoutId; mj.base_layout_label = activeLayout().label; mj.sets_completed = setsCompleted;
+  mj.sentences_completed = sentencesDone;
+  /* セット完了直後は進捗分を足さない（完了したセットの文数まで二重に数えない） */
+  const frac = setCompletePending || !units.length ? 0 : sentRanges.filter(Boolean).length / units.length;
+  mj.rounds_completed = Math.round((setsCompleted + frac) * 1000) / 1000;
   download("tap-measure-data.json", mj);
 });
 $("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps, activeLayout().rows)));
@@ -1040,13 +1365,104 @@ $("opt-punct").addEventListener("change", buildProposalKeyboard);
 $("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
 $("btn-more-round").addEventListener("click", beginSet);
 $("btn-clear-trial").addEventListener("click", () => { $("trial-text").value = ""; });
-const restart = () => { excluded.clear(); resetGifCache(); show("intro"); };
+const restart = () => { excluded.clear(); resetGifCache(); clearSave(); phase = "intro"; show("intro"); refreshResumeBox(); };
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
-  if (screens.measure.classList.contains("active")) recordGuideSize();
+  if (screens.measure.classList.contains("active")) { recordGuideSize(); drawLivePlot(); }
   if (screens.analysis.classList.contains("active")) drawAnalysis();
 });
+
+/* ========= 中断と再開（localStorage へ自動保存） =========
+   タップのたびに進行状態を保存する。次に開いたとき、説明画面から
+   「続きから再開する」「前回の計測を消す」を選べる。再開時は現在の文の
+   入力状態（ローマ字エンジン／英語の位置）を、その文のタップから作り直す */
+const SAVE_KEY = "acf:tap-measure-save-v1";
+function saveState() {
+  if (phase === "intro") return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: 1, phase, baseLayoutId, setId: TM.activeSentenceSet().id, plannedSets,
+      setsCompleted, sentencesDone, sentIdx, sentRanges, sentTapsStart,
+      taps, guideRects, layoutHistory, excluded: [...excluded],
+      setCompletePending, soundOn,
+    }));
+  } catch (e) { /* 保存できなくても計測は続ける */ }
+}
+function loadSave() {
+  try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { return null; }
+}
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function initSentenceFromTaps() {
+  const unit = units[sentIdx];
+  engineSnaps = [];
+  if (!unit) return;
+  if (unit.type === "en") {
+    enPos = Math.max(0, taps.length - sentTapsStart);
+    engine = null;
+  } else {
+    engine = TM.createRomajiEngine(unit);
+    for (let i = sentTapsStart; i < taps.length; i++) {
+      const snap = engine.snapshot();
+      if (engine.advance(taps[i].key)) engineSnaps.push(snap);
+      else break;
+    }
+  }
+}
+function resumeFromSave(s) {
+  baseLayoutId = s.baseLayoutId || "qwerty-standard";
+  TM.useSentenceSet(s.setId || "both");
+  plannedSets = s.plannedSets || 1;
+  setsCompleted = s.setsCompleted || 0;
+  sentencesDone = s.sentencesDone || 0;
+  taps = Array.isArray(s.taps) ? s.taps : [];
+  guideRects = s.guideRects || TM.standardGuideRects(activeLayout().rows);
+  layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  excluded = new Set(s.excluded || []);
+  setCompletePending = !!s.setCompletePending;
+  soundOn = s.soundOn !== false;
+  $("btn-sound").textContent = soundOn ? "音：オン" : "音：オフ";
+  $("btn-sound").setAttribute("aria-pressed", String(soundOn));
+  units = TM.SENTENCES;
+  sentRanges = (Array.isArray(s.sentRanges) && s.sentRanges.length === units.length) ? s.sentRanges : units.map(() => null);
+  sentIdx = Math.min(Math.max(0, s.sentIdx || 0), units.length - 1);
+  sentTapsStart = s.sentTapsStart || 0;
+  pins.forEach(p => p.remove()); pins = [];
+  for (const t of taps) addPin(t.key, t.key.startsWith("space") ? "\u2423" : t.key.toUpperCase(), t.x, t.y);
+  buildPassage();
+  paintRects(guide, guideRects);
+  if (s.phase === "adapt") {
+    phase = "adapt";
+    $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
+    $("adapt-note").textContent = "タップ累計 " + taps.length + " 件・" + sentencesDone + " 文完了。この形が次のセットのガイドになります。";
+    show("adapt");
+    const preview = $("adapt-preview");
+    preview.style.aspectRatio = String(guideAspect());
+    paintRects(preview, guideRects);
+    return;
+  }
+  if (s.phase === "analysis" || s.phase === "proposal") { finishMeasure(); return; }
+  initSentenceFromTaps();
+  phase = "measure";
+  show("measure");
+  renderProgress();
+  requestAnimationFrame(() => { recordGuideSize(); drawLivePlot(); });
+}
+function refreshResumeBox() {
+  const s = loadSave();
+  const box = $("resume-box");
+  if (!box) return;
+  if (s && Array.isArray(s.taps) && (s.taps.length > 0 || (s.setsCompleted || 0) > 0)) {
+    $("resume-note").textContent = "前回の計測が残っています（タップ " + s.taps.length + " 件・" + (s.setsCompleted || 0) + " セット完了）。";
+    box.classList.remove("hidden");
+  } else {
+    box.classList.add("hidden");
+  }
+}
+$("btn-resume").addEventListener("click", () => { const s = loadSave(); if (s) resumeFromSave(s); });
+$("btn-discard-save").addEventListener("click", () => { clearSave(); refreshResumeBox(); });
+refreshResumeBox();
 
 /* ========= 最適化GIF（セットごとのレイアウト変化をアニメーション化） =========
    GIF89a エンコーダ（LZW＋パレット化）をこのページ内に実装し、外部ライブラリや
@@ -1208,7 +1624,13 @@ function gifLerpRects(a, b, t) {
 function generateOptGif() {
   const stamp = layoutHistory.length + ":" + taps.length;
   if (gifUrl && gifStamp === stamp) return gifUrl;
-  const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  let stages = layoutHistory.length ? layoutHistory.slice() : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  /* 文単位の適応で履歴が増えるため、GIF の段階は最大13に間引く（最初と最後は必ず含める） */
+  if (stages.length > 13) {
+    const picked = new Set([0, stages.length - 1]);
+    for (let i = 1; i < 13; i++) picked.add(Math.round(i * (stages.length - 1) / 12));
+    stages = [...picked].sort((a, b) => a - b).map(i => stages[i]);
+  }
   const STEPS = 8; /* 段階間の補間フレーム数 */
   const raw = [];
   stages.forEach((st, i) => {
