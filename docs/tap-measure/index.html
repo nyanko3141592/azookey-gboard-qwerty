@@ -46,7 +46,13 @@
   .guide-key { position:absolute; display:flex; align-items:center; justify-content:center;
     background:#fff; border:1px solid #9ca3af; border-radius:8px; font-size:16px; font-weight:600; color:var(--ink);
     pointer-events:none; box-shadow:0 1px 2px rgba(0,0,0,.08);
-    transition: left .7s ease, top .7s ease, width .7s ease, height .7s ease; }
+    transition: left .85s cubic-bezier(.22,.9,.26,1), top .85s cubic-bezier(.22,.9,.26,1), width .85s cubic-bezier(.22,.9,.26,1), height .85s cubic-bezier(.22,.9,.26,1); }
+  /* 適応で動いたキーは一度だけ光って「打ったから育った」ことを見せる */
+  .guide-key.moved { animation: keygrown 1s ease-out; z-index:1; }
+  @keyframes keygrown {
+    0% { box-shadow:0 0 0 0 rgba(15,118,110,.55), 0 1px 2px rgba(0,0,0,.08); border-color:var(--accent); }
+    100% { box-shadow:0 0 0 14px rgba(15,118,110,0), 0 1px 2px rgba(0,0,0,.08); }
+  }
   .guide-key.space { font-size:12px; color:var(--sub); }
   #base-layout-options { display:contents; }
   #adapt-preview { position:relative; width:100%; aspect-ratio:2.1; background:#f9fafb; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:8px; }
@@ -78,9 +84,11 @@
     font-size:12px; font-weight:600; color:var(--sub); background:#f3f4f6; border:1px solid var(--line); border-radius:5px; }
   .ref-key.space { min-width:200px; }
   .ref-key.current { background:var(--accent); border-color:var(--accent); color:#fff; }
-  #passage { background:#fff; border-bottom:1px solid var(--line); padding:10px 16px 12px;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em;
-    max-height:36vh; overflow-y:auto; }
+  /* 計測画面は固定レイアウト：スクロールさせず、今打っている文章を常に一番上に置く */
+  #scr-measure { overflow:hidden; }
+  #passage { position:relative; flex:none; height:126px; overflow:hidden; background:#fff; border-bottom:1px solid var(--line); padding:10px 16px 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em; }
+  #passage-inner { transition: transform .35s ease; will-change: transform; }
   #passage .sent { margin:2px 0; color:#9ca3af; }
   #passage .sent.active { color:var(--ink); }
   #passage .ch.done { color:#0f766e; }
@@ -194,12 +202,12 @@
 
 <!-- 計測画面 -->
 <section id="scr-measure" class="screen">
+  <div id="passage" aria-label="タイピング文章"></div>
   <header>
     <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を打つ</small></div>
     <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-sound" aria-pressed="true">音：オン</button></div>
   </header>
   <div id="plot-wrap"><canvas id="cv-live"></canvas></div>
-  <div id="passage" aria-label="タイピング文章"></div>
   <main>
     <div id="stage">
       <div id="action-bar">
@@ -582,12 +590,57 @@ const TapMeasure = (() => {
     return out;
   }
   function reach(taps, leftSet) {
-    let leftMax = null, rightMin = null;
-    for (const t of taps) {
-      if (isLeft(t.key, leftSet)) leftMax = leftMax === null ? t.x : Math.max(leftMax, t.x);
-      else rightMin = rightMin === null ? t.x : Math.min(rightMin, t.x);
+    /* 到達境界は最大・最小だと1回のミスタップで大きく動くため、タップが5件以上ある
+       側はパーセンタイル（左=95%、右=5%）で見る。少ないときは従来どおり最大・最小 */
+    const pct = (arr, p, fallback) => {
+      if (!arr.length) return null;
+      if (arr.length < 5) return fallback(arr);
+      const s = arr.slice().sort((a, b) => a - b);
+      return s[Math.min(s.length - 1, Math.max(0, Math.floor(p * s.length)))];
+    };
+    const lx = taps.filter(t => isLeft(t.key, leftSet)).map(t => t.x);
+    const rx = taps.filter(t => !isLeft(t.key, leftSet)).map(t => t.x);
+    return {
+      left_max_x: pct(lx, 0.95, a => Math.max(...a)),
+      right_min_x: pct(rx, 0.05, a => Math.min(...a)),
+    };
+  }
+  function medianOf(arr) {
+    const s = arr.slice().sort((a, b) => a - b);
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  /* ミスタップに引っ張られない中心推定：キーごとに中央値中心から距離の MAD で
+     外れ点を切り捨て、残った点の平均を中心にする。サンプルが4件未満のキーは
+     切り捨てず通常の平均（stats と同じ）を使う。
+     戻り値は stats と同形＋ kept（採用点数）／ dropped（外れとして捨てた点数） */
+  function robustStats(taps) {
+    const by = {};
+    for (const t of taps) { (by[t.key] = by[t.key] || []).push(t); }
+    const out = {};
+    for (const k of Object.keys(by)) {
+      const pts = by[k]; const n = pts.length;
+      let kept = pts;
+      if (n >= 4) {
+        const mx = medianOf(pts.map(p => p.x)), my = medianOf(pts.map(p => p.y));
+        const ds = pts.map(p => Math.hypot(p.x - mx, p.y - my));
+        const md = medianOf(ds);
+        const mad = medianOf(ds.map(d => Math.abs(d - md)));
+        /* 床 0.03：通常のばらつき（数タップ分のブレ）は外れ扱いしない */
+        const thresh = Math.max(md + 3 * 1.4826 * mad, md * 1.5, 0.03);
+        kept = pts.filter((p, i) => ds[i] <= thresh);
+        if (kept.length < Math.ceil(n / 2)) {
+          kept = pts.map((p, i) => [ds[i], p]).sort((a, b) => a[0] - b[0]).slice(0, Math.ceil(n / 2)).map(e => e[1]);
+        }
+      }
+      const m = kept.length;
+      const cx = kept.reduce((s, p) => s + p.x, 0) / m;
+      const cy = kept.reduce((s, p) => s + p.y, 0) / m;
+      const varx = m > 1 ? kept.reduce((s, p) => s + (p.x - cx) ** 2, 0) / (m - 1) : 0;
+      const vary = m > 1 ? kept.reduce((s, p) => s + (p.y - cy) ** 2, 0) / (m - 1) : 0;
+      out[k] = { n, cx, cy, sx: Math.sqrt(varx), sy: Math.sqrt(vary), kept: m, dropped: n - m };
     }
-    return { left_max_x: leftMax, right_min_x: rightMin };
+    return out;
   }
   /* ベース配列（作りたいレイアウト）のプリセット。計測はこの配列に沿って最適化していく。
      leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。 */
@@ -612,20 +665,30 @@ const TapMeasure = (() => {
     });
     return rects;
   }
-  /* セット完了時のガイド一括更新：累積タップの重心を覆うようにキー矩形を組み直す。
-     行内は重心の x 順に並べ、隣接キーとの中点を境界にする（最小幅つき）。
-     行の高さは行ごとの重心 y の中点を境界にする（最小高さつき）。
-     サンプルのないキーは前回矩形の中心を仮の重心として位置を保つ。 */
+  /* ガイド一括更新：累積タップの中心を覆うようにキー矩形を組み直す。
+     守る制約は3つ：
+     1. キーの順序は絶対に変えない（段の中の並びも段の上下も、元の配列のまま。
+        中心が隣を追い越しそうになったら隣と同じ位置で止め、境界は最小幅で確保する）
+     2. 1回の更新でキーは大きく動かない（中心の移動は x ±0.10 / 行 y ±0.08 まで）
+     3. 中心は robustStats 前提（外れ点を捨てた中心）で、ミスタップに引っ張られない
+     行内は隣接キーとの中点を境界にする（最小幅つき）。
+     行の高さは行ごとの中心 y の中点を境界にする（最小高さつき）。
+     サンプルのないキーは前回矩形の中心を仮の中心として位置を保つ。 */
   function adaptGuideRects(st, prev, rows) {
     const rs = rows || ROWS;
     const prevC = {};
     for (const rc of prev) prevC[rc.key] = { cx: rc.x + rc.width / 2, cy: rc.y + rc.height / 2 };
-    const cxOf = k => (st[k] ? st[k].cx : (prevC[k] ? prevC[k].cx : 0.5));
-    const rowCy = rs.map(row => {
-      const ys = row.filter(k => st[k]).map(k => st[k].cy);
-      if (ys.length) return ys.reduce((a, b) => a + b, 0) / ys.length;
+    const clampMove = (v, pc, cap) => pc == null ? v : Math.min(pc + cap, Math.max(pc - cap, v));
+    const cxOf = k => clampMove(st[k] ? st[k].cx : (prevC[k] ? prevC[k].cx : 0.5), prevC[k] ? prevC[k].cx : null, 0.10);
+    const prevRowCy = rs.map(row => {
       const pcs = row.map(k => prevC[k]).filter(Boolean);
-      return pcs.length ? pcs.reduce((a, p) => a + p.cy, 0) / pcs.length : 0.5;
+      return pcs.length ? pcs.reduce((a, p) => a + p.cy, 0) / pcs.length : null;
+    });
+    const rowCy = rs.map((row, r) => {
+      const ys = row.filter(k => st[k]).map(k => st[k].cy);
+      const raw = ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length
+        : (prevRowCy[r] != null ? prevRowCy[r] : 0.5);
+      return clampMove(raw, prevRowCy[r], 0.08);
     });
     const minH = 0.10;
     const yb = [0];
@@ -635,7 +698,10 @@ const TapMeasure = (() => {
     for (let r = yb.length - 2; r >= 1; r--) if (yb[r + 1] - yb[r] < minH) yb[r] = yb[r + 1] - minH;
     const rects = [];
     rs.forEach((row, r) => {
-      const items = row.map(k => ({ key: k, cx: cxOf(k) })).sort((a, b) => a.cx - b.cx);
+      /* 元の並びのまま、中心だけ単調化する（隣を追い越さない） */
+      const items = row.map(k => ({ key: k, cx: cxOf(k) }));
+      let prevCx = -Infinity;
+      for (const it of items) { it.cx = Math.max(it.cx, prevCx); prevCx = it.cx; }
       const minW = 0.055;
       let prevEdge = 0;
       items.forEach((it, i) => {
@@ -667,13 +733,15 @@ const TapMeasure = (() => {
       punctuation: !opts || opts.punctuation !== false,
     };
   }
-  /* 重心を30ユニットグリッドへスナップし、行ごとに隣接キーとの中点を境界にする */
+  /* 中心を30ユニットグリッドへスナップし、行ごとに隣接キーとの中点を境界にする。
+     提案でもキーの順序は変えない（中心は単調化して隣を追い越させない） */
   function allocateRow(rects, rowKeys, r, start, end, st) {
     const items = rowKeys
       .filter(k => st[k])
-      .map(k => ({ key: k, cx: st[k].cx }))
-      .sort((a, b) => a.cx - b.cx);
+      .map(k => ({ key: k, cx: st[k].cx }));
     if (!items.length) return;
+    let prevCx = -Infinity;
+    for (const it of items) { it.cx = Math.max(it.cx, prevCx); prevCx = it.cx; }
     const minW = 2;
     let prev = start;
     items.forEach((it, i) => {
@@ -729,7 +797,7 @@ const TapMeasure = (() => {
     return rects;
   }
   function buildMeasurementJSON(taps, createdAt, layout) {
-    const st = stats(taps);
+    const st = robustStats(taps);
     const lrows = layout && layout.rows ? layout.rows : ROWS;
     const lleft = layout && layout.leftSet ? layout.leftSet : LEFT;
     const keys = {};
@@ -804,7 +872,7 @@ const TapMeasure = (() => {
   }
   return { COLS, ROWS, ENGLISH_SENTENCES, ROMAJI_SENTENCES, SENTENCE_SETS, useSentenceSet, activeSentenceSet,
     get SENTENCES() { return SENTENCES; },
-    spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, reach, proposal, buildMeasurementJSON, buildCustard,
+    spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, robustStats, reach, proposal, buildMeasurementJSON, buildCustard,
     parseKanaMorae, romajiMoraeForUnit, createRomajiEngine,
     BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON };
 })();
@@ -863,6 +931,9 @@ function snapshotRects(rects) { return rects.map(r => ({ key: r.key, x: r.x, y: 
 function buildPassage() {
   const wrap = $("passage");
   wrap.innerHTML = ""; sentEls = [];
+  const inner = document.createElement("div");
+  inner.id = "passage-inner";
+  wrap.appendChild(inner);
   units.forEach((unit, idx) => {
     const div = document.createElement("div");
     div.className = "sent" + (unit.type === "romaji" ? " romaji" : "");
@@ -886,7 +957,7 @@ function buildPassage() {
       });
       sentEls.push({ div, segEls, moraSeg: TM.romajiMoraeForUnit(unit).map(m => m.seg) });
     }
-    wrap.appendChild(div);
+    inner.appendChild(div);
   });
   for (let i = 0; i < sentIdx && i < units.length; i++) renderSentenceDone(i);
 }
@@ -938,7 +1009,15 @@ function renderProgress() {
   if (!unit) return;
   sentEls.forEach((e, i) => e.div.classList.toggle("active", i === sentIdx));
   const act = sentEls[sentIdx];
-  if (act) act.div.scrollIntoView({ block: "nearest" });
+  /* ページ自体はスクロールさせない。今の文が常に文章欄の一番上に来るよう、
+     内側のリストだけをずらす（レイアウトは固定されたまま） */
+  const inner = $("passage-inner");
+  if (act && inner) {
+    /* .sent の offsetParent は transform を持つ #passage-inner になるため、
+       1文目の自然な位置を基準に、今の文がその位置へ来る transform を計算する */
+    const base = sentEls[0] ? sentEls[0].div.offsetTop : 0;
+    inner.style.transform = "translateY(" + (base - act.div.offsetTop) + "px)";
+  }
   if (unit.type === "en") {
     act.spans.forEach((sp, i) => {
       sp.classList.toggle("done", i < enPos);
@@ -992,7 +1071,7 @@ function startMeasure() {
   setsCompleted = 0; sentencesDone = 0;
   setCompletePending = false;
   guideRects = TM.standardGuideRects(activeLayout().rows);
-  layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects) }];
+  layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   resetGifCache();
   clearSave();
   beginSet();
@@ -1018,8 +1097,8 @@ function completeSentence() {
   sentencesDone++;
   sentRanges[sentIdx] = { start: sentTapsStart, end: taps.length };
   const prevRects = guideRects;
-  guideRects = TM.adaptGuideRects(TM.stats(taps), guideRects, activeLayout().rows);
-  layoutHistory.push({ label: sentencesDone + "文目", rects: snapshotRects(guideRects) });
+  guideRects = TM.adaptGuideRects(TM.robustStats(taps), guideRects, activeLayout().rows);
+  layoutHistory.push({ label: sentencesDone + "文目", rects: snapshotRects(guideRects), taps: taps.length });
   lastAdaptFrom = prevRects;
   if (sentIdx >= units.length - 1) {
     setsCompleted++;
@@ -1032,11 +1111,11 @@ function completeSentence() {
     /* プレビューも計測ガイドと同じアスペクト比で描く（固定比だとキー矩形が歪むため） */
     preview.style.aspectRatio = String(guideAspect());
     paintRects(preview, lastAdaptFrom);
-    requestAnimationFrame(() => paintRects(preview, guideRects));
+    requestAnimationFrame(() => paintRects(preview, guideRects, lastAdaptFrom));
     saveState();
     return;
   }
-  paintRects(guide, guideRects);
+  paintRects(guide, guideRects, prevRects);
   startSentence(sentIdx + 1);
   drawLivePlot();
   saveState();
@@ -1070,8 +1149,12 @@ $("btn-resume-measure").addEventListener("click", () => {
   saveState();
 });
 
-/* ガイド／プレビューへキー矩形を描く。要素はキーごとに再利用し、CSS transition で一括更新の変化を見せる */
-function paintRects(container, rects) {
+/* ガイド／プレビューへキー矩形を描く。要素はキーごとに再利用し、CSS transition で
+   キーが打点側へ滑って寄る変化を見せる。prevRects を渡すと、実際に動いたキーに
+   一度だけ光るパルス（.moved）を付けて「打ったから育った」ことを見せる */
+function paintRects(container, rects, prevRects) {
+  const prevC = {};
+  if (prevRects) for (const rc of prevRects) prevC[rc.key] = { cx: rc.x + rc.width / 2, cy: rc.y + rc.height / 2 };
   const seen = new Set();
   for (const rc of rects) {
     seen.add(rc.key);
@@ -1085,6 +1168,14 @@ function paintRects(container, rects) {
     }
     el.style.left = (rc.x * 100) + "%"; el.style.top = (rc.y * 100) + "%";
     el.style.width = (rc.width * 100) + "%"; el.style.height = (rc.height * 100) + "%";
+    const pc = prevC[rc.key];
+    if (pc && Math.hypot(rc.x + rc.width / 2 - pc.cx, rc.y + rc.height / 2 - pc.cy) > 0.004) {
+      el.classList.remove("moved");
+      void el.offsetWidth; /* アニメーションを再発火させる */
+      el.classList.add("moved");
+      clearTimeout(el._mvT);
+      el._mvT = setTimeout(() => el.classList.remove("moved"), 1050);
+    }
   }
   container.querySelectorAll(".guide-key").forEach(el => { if (!seen.has(el.dataset.gkey)) el.remove(); });
 }
@@ -1242,6 +1333,9 @@ function drawPlot(cv, small) {
   ctx.clearRect(0, 0, w, h); drawGridLines(ctx, w, h);
   ctx.strokeStyle = "rgba(31,41,55,.25)"; ctx.lineWidth = 1;
   ctx.strokeRect(0.5, 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
+  /* 現在のガイドのキー枠を薄く重ね、点とキーが同じ軸の上で結びついて見えるようにする */
+  ctx.strokeStyle = "rgba(15,118,110,.30)"; ctx.lineWidth = 1;
+  for (const rc of guideRects) ctx.strokeRect(w * rc.x + .5, h * rc.y + .5, Math.max(0, w * rc.width - 1), Math.max(0, h * rc.height - 1));
   const rc = TM.reach(taps, activeLayout().leftSet);
   ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
   if (rc.left_max_x != null) { ctx.strokeStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(w * rc.left_max_x, 0); ctx.lineTo(w * rc.left_max_x, h); ctx.stroke(); }
@@ -1251,7 +1345,7 @@ function drawPlot(cv, small) {
     ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.45)" : "rgba(234,88,12,.45)";
     ctx.beginPath(); ctx.arc(w * t.x, h * t.y, small ? 3 : 4, 0, Math.PI * 2); ctx.fill();
   }
-  const st = TM.stats(taps);
+  const st = TM.robustStats(taps);
   ctx.font = "600 " + (small ? 11 : 13) + "px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const k of Object.keys(st)) {
     const s = st[k];
@@ -1270,7 +1364,7 @@ function proposalOptions() {
 }
 /* 除外中の文字キーを除いた統計で提案を計算する（計測データ自体は変更しない） */
 function proposalStats() {
-  const st = TM.stats(taps);
+  const st = TM.robustStats(taps);
   const out = {};
   for (const k of Object.keys(st)) if (!excluded.has(k)) out[k] = st[k];
   return out;
@@ -1418,7 +1512,7 @@ function resumeFromSave(s) {
   sentencesDone = s.sentencesDone || 0;
   taps = Array.isArray(s.taps) ? s.taps : [];
   guideRects = s.guideRects || TM.standardGuideRects(activeLayout().rows);
-  layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   excluded = new Set(s.excluded || []);
   setCompletePending = !!s.setCompletePending;
   soundOn = s.soundOn !== false;
@@ -1575,8 +1669,10 @@ function gifRoundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-/* 1段階分のフレームを描く。見た目は計測ガイド／適応プレビュー（.guide-key）に合わせる */
-function gifStageCanvas(rects, label, sub) {
+/* 1段階分のフレームを描く。見た目は計測ガイド／適応プレビュー（.guide-key）に合わせる。
+   dots を渡すと、その時点までの本人のタップ点をキーに重ねて描く。シェア画像の核は
+   「自分の点々に、キーが寄って育った」ことが一目で分かること */
+function gifStageCanvas(rects, label, sub, dots) {
   const W = 960, band = 60;
   const kh = Math.max(120, Math.round(W / guideAspect()));
   const cv = document.createElement("canvas");
@@ -1609,6 +1705,19 @@ function gifStageCanvas(rects, label, sub) {
     ctx.textAlign = "center";
     ctx.fillText(isSpace ? "Space" : rc.key.toUpperCase(), x + w / 2, y + h / 2 + 1);
   }
+  if (dots && dots.length) {
+    for (const t of dots) {
+      ctx.beginPath();
+      ctx.arc(t.x * W, t.y * kh, 6, 0, Math.PI * 2);
+      ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.55)" : "rgba(234,88,12,.55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(31,41,55,.75)";
+    ctx.font = "600 19px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("● わたしのタップ " + dots.length + " 件", 16, kh - 16);
+  }
   ctx.restore();
   return cv;
 }
@@ -1632,21 +1741,26 @@ function generateOptGif() {
     stages = [...picked].sort((a, b) => a - b).map(i => stages[i]);
   }
   const STEPS = 8; /* 段階間の補間フレーム数 */
+  /* 各段階の「その時点までの自分のタップ点」。点が溜まる→キーが寄る、の過程を見せる */
+  const stageDots = i => {
+    const n = stages[i].taps != null ? stages[i].taps : (i === stages.length - 1 ? taps.length : 0);
+    return taps.slice(0, Math.min(n, taps.length));
+  };
   const raw = [];
   stages.forEach((st, i) => {
     const isLast = i === stages.length - 1;
     const sub = (i + 1) + " / " + stages.length;
     const label = st.label === "初期" ? "初期レイアウト" : st.label + (isLast && stages.length > 1 ? "（最終形）" : "");
-    raw.push({ rects: st.rects, label, sub, delay: 90 });
+    raw.push({ rects: st.rects, label, sub, delay: 90, dots: stageDots(i) });
     if (!isLast) {
       const nl = stages[i + 1].label === "初期" ? "初期レイアウト" : stages[i + 1].label;
       for (let s = 1; s <= STEPS; s++) {
         const t = s / (STEPS + 1), e = t * t * (3 - 2 * t); /* smoothstep で滑らかに */
-        raw.push({ rects: gifLerpRects(st.rects, stages[i + 1].rects, e), label: nl + "へ最適化中", sub, delay: 6 });
+        raw.push({ rects: gifLerpRects(st.rects, stages[i + 1].rects, e), label: nl + "へ最適化中", sub, delay: 6, dots: stageDots(i + 1) });
       }
     }
   });
-  const canvases = raw.map(f => gifStageCanvas(f.rects, f.label, f.sub));
+  const canvases = raw.map(f => gifStageCanvas(f.rects, f.label, f.sub, f.dots));
   const pal = gifBuildPalette(canvases);
   const frames = canvases.map((cv, i) => {
     const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
@@ -1691,8 +1805,8 @@ const SHARE_SITE_URL = "https://nyanko3141592.github.io/azookey-gboard-qwerty/ta
 let shareTextDirty = false;
 let baUrl = null, baBlob = null;
 function defaultShareText() {
-  return "親指の届く範囲を測ったら、キーボードがこう育った。\n" +
-    "自分のタップを計測して最適化していくキーボード作り「Azuki Custard Factory」で作りました。\n" +
+  return "自分のタップの癖で、キーボードがここまで育った。点がわたしの打点、キーが寄ってきた形。\n" +
+    "タップを計測して最適化していくキーボード作り「Azuki Custard Factory」で作りました。\n" +
     SHARE_SITE_URL + "\n#AzukiCustardFactory #azooKey";
 }
 function shareText() { return $("share-text").value.trim(); }
@@ -1738,12 +1852,14 @@ $("btn-share-x").addEventListener("click", () => {
   window.open(url, "_blank", "noopener");
   setShareNote("Xの投稿画面を開きました。内容を確認して投稿してください（自動では投稿されません）。");
 });
-/* ビフォーアフター：初期レイアウトと最終形を左右に並べた静止画（PNG） */
+/* ビフォーアフター：初期レイアウトと最終形を左右に並べた静止画（PNG）。
+   両側に同じ自分のタップ点を重ねる。Before では点がキーの外に散らばり、
+   After ではキーが点々に寄って覆っている——その差が「自分の形に育った」証拠になる */
 function buildBeforeAfter() {
-  const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   const first = stages[0], last = stages[stages.length - 1];
-  const c1 = gifStageCanvas(first.rects, "初期レイアウト", "Before");
-  const c2 = gifStageCanvas(last.rects, last.label === "初期" ? "最終形" : last.label + "（最終形）", "After");
+  const c1 = gifStageCanvas(first.rects, "初期レイアウト", "Before", taps);
+  const c2 = gifStageCanvas(last.rects, last.label === "初期" ? "最終形" : last.label + "（最終形）", "After", taps);
   const W = 1200, gap = 56, half = (W - gap) / 2;
   const sh = Math.round(c1.height * (half / c1.width));
   const cv = document.createElement("canvas");
