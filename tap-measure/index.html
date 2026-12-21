@@ -104,6 +104,14 @@
   #gif-panel { padding:12px 16px; background:#fff; border-top:1px solid var(--line); text-align:center; }
   #gif-panel img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
   #gif-panel .gif-actions { margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  #share-panel { padding:12px 16px; background:#fff; border-top:1px solid var(--line); }
+  #share-panel .share-title { font-weight:700; font-size:14px; margin-bottom:6px; }
+  #share-text { width:100%; box-sizing:border-box; min-height:84px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; resize:vertical; }
+  #share-panel .share-actions { margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; }
+  #share-note { margin-top:8px; font-size:13px; color:var(--sub); min-height:1em; }
+  #ba-panel { margin-top:10px; text-align:center; }
+  #ba-panel img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  #ba-panel .gif-actions { margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 </style>
 </head>
 <body>
@@ -133,7 +141,7 @@
       <li>セット数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
       <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
       <li>書き出しは3種あります：計測データJSON（重心・統計入り）、<strong>タップ点のみJSON</strong>（キー別に分けた生のタップ座標だけ。AI にそのまま読み込ませられます）、Custard JSON。Custard JSON はこのサイトの別ページ「Custardエディタ」でも開いて調整できます。</li>
-      <li>分析画面では、レイアウトがセットごとにどう最適化されていったかを<strong>アニメーションGIF</strong>で見られます（初期レイアウト→1セット目→…→最終形へ滑らかに遷移します）。GIF はダウンロードもできます。</li>
+      <li>分析画面では、レイアウトがセットごとにどう最適化されていったかを<strong>アニメーションGIF</strong>で見られます（初期レイアウト→1セット目→…→最終形へ滑らかに遷移します）。GIF はダウンロードもできます。結果は投稿文つきでシェアしたり、初期と最終形を並べたビフォーアフター画像（PNG）でも書き出せます。</li>
     </ul>
     <p>端末を両手で持ち直してから、はじめてください。</p>
     <div class="set-select" role="radiogroup" aria-label="ベース配列">
@@ -198,6 +206,23 @@
     <div class="gif-actions">
       <button id="btn-dl-gif">GIFをダウンロード</button>
     </div>
+  </div>
+  <div id="share-panel">
+    <div class="share-title">結果をシェア</div>
+    <textarea id="share-text" aria-label="投稿文（編集できます）"></textarea>
+    <div class="share-actions">
+      <button id="btn-share-gif">GIFを共有</button>
+      <button id="btn-share-x">Xでポスト</button>
+      <button id="btn-ba">ビフォーアフター画像を作る</button>
+    </div>
+    <div id="ba-panel" class="hidden">
+      <img id="ba-img" alt="初期レイアウトと最終形を並べたビフォーアフター画像">
+      <div class="gif-actions">
+        <button id="btn-dl-ba">PNGをダウンロード</button>
+        <button id="btn-share-ba">PNGを共有</button>
+      </div>
+    </div>
+    <div id="share-note"></div>
   </div>
   <div class="toolbar">
     <button id="btn-to-proposal" class="primary">配置提案を見る</button>
@@ -823,6 +848,7 @@ function finishMeasure() {
     "キー別サンプル数：" + counts + "。" +
     " サンプルを増やしたい場合は「もう一周する」でタップを累積できます。" +
     summaryNote();
+  initShareText();
 }
 function drawAnalysis() {
   /* ズーム・引き伸ばしなし：計測ガイドと同じアスペクト比のキャンバスに、正規化座標 0〜1 を
@@ -964,6 +990,8 @@ function resetGifCache() {
   gifStamp = "";
   const p = $("gif-panel"); if (p) p.classList.add("hidden");
   const img = $("gif-img"); if (img) img.removeAttribute("src");
+  const bp = $("ba-panel"); if (bp) bp.classList.add("hidden");
+  const bi = $("ba-img"); if (bi) bi.removeAttribute("src");
 }
 function gifLzwEncode(indices, minCodeSize) {
   const out = [];
@@ -1166,6 +1194,93 @@ $("btn-dl-gif").addEventListener("click", () => {
   a.download = "azuki-optimization.gif";
   a.click();
 });
+
+/* ========= シェア導線（GIF共有／Xポスト／ビフォーアフターPNG） =========
+   自動投稿はしない。共有は端末の共有シートを開き、X は投稿インテントを
+   開くところまで。実際の投稿は本人が投稿画面で確定する。 */
+const SHARE_SITE_URL = "https://nyanko3141592.github.io/azookey-gboard-qwerty/tap-measure/";
+let shareTextDirty = false;
+let baUrl = null, baBlob = null;
+function defaultShareText() {
+  return "親指の届く範囲を測ったら、キーボードがこう育った。\n" +
+    "自分のタップを計測して最適化していくキーボード作り「Azuki Custard Factory」で作りました。\n" +
+    SHARE_SITE_URL + "\n#AzukiCustardFactory #azooKey";
+}
+function shareText() { return $("share-text").value.trim(); }
+function setShareNote(msg) { $("share-note").textContent = msg; }
+function initShareText() { if (!shareTextDirty) $("share-text").value = defaultShareText(); }
+$("share-text").addEventListener("input", () => { shareTextDirty = true; });
+function downloadUrl(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
+async function copyShareText() {
+  const t = shareText();
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = $("share-text"); ta.focus(); ta.select();
+    try { return document.execCommand("copy"); } catch (e2) { return false; }
+  }
+}
+async function shareImage(blob, filename, mime) {
+  const file = new File([blob], filename, { type: mime });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text: shareText() });
+      setShareNote("共有シートを開きました。");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") { setShareNote("共有をキャンセルしました。"); return; }
+    }
+  }
+  /* フォールバック：画像をダウンロードし、投稿文をコピーする */
+  downloadUrl(URL.createObjectURL(blob), filename);
+  const copied = await copyShareText();
+  setShareNote("この環境ではファイル共有ができないため、画像をダウンロードしました。" +
+    (copied ? "投稿文もコピーしたので、そのまま貼って投稿できます。" : "投稿文は上の欄からコピーして使ってください。"));
+}
+async function blobFromUrl(url) { const r = await fetch(url); return r.blob(); }
+$("btn-share-gif").addEventListener("click", async () => {
+  const url = generateOptGif();
+  $("gif-img").src = url;
+  $("gif-panel").classList.remove("hidden");
+  const blob = await blobFromUrl(url);
+  await shareImage(blob, "azuki-optimization.gif", "image/gif");
+});
+$("btn-share-x").addEventListener("click", () => {
+  const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText());
+  window.open(url, "_blank", "noopener");
+  setShareNote("Xの投稿画面を開きました。内容を確認して投稿してください（自動では投稿されません）。");
+});
+/* ビフォーアフター：初期レイアウトと最終形を左右に並べた静止画（PNG） */
+function buildBeforeAfter() {
+  const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects) }];
+  const first = stages[0], last = stages[stages.length - 1];
+  const c1 = gifStageCanvas(first.rects, "初期レイアウト", "Before");
+  const c2 = gifStageCanvas(last.rects, last.label === "初期" ? "最終形" : last.label + "（最終形）", "After");
+  const W = 1200, gap = 56, half = (W - gap) / 2;
+  const sh = Math.round(c1.height * (half / c1.width));
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = sh;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, sh);
+  ctx.drawImage(c1, 0, 0, half, sh);
+  ctx.drawImage(c2, half + gap, 0, half, sh);
+  ctx.fillStyle = "#374151"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "700 44px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+  ctx.fillText("→", W / 2, sh / 2);
+  return cv;
+}
+$("btn-ba").addEventListener("click", () => {
+  buildBeforeAfter().toBlob(b => {
+    if (!b) { setShareNote("ビフォーアフター画像の生成に失敗しました。"); return; }
+    baBlob = b;
+    if (baUrl) URL.revokeObjectURL(baUrl);
+    baUrl = URL.createObjectURL(b);
+    $("ba-img").src = baUrl;
+    $("ba-panel").classList.remove("hidden");
+    setShareNote("ビフォーアフター画像を作りました。");
+  }, "image/png");
+});
+$("btn-dl-ba").addEventListener("click", () => { if (baUrl) downloadUrl(baUrl, "azuki-before-after.png"); });
+$("btn-share-ba").addEventListener("click", async () => { if (baBlob) await shareImage(baBlob, "azuki-before-after.png", "image/png"); });
 </script>
 </body>
 </html>
