@@ -37,12 +37,24 @@
   #app { position:relative; flex:1; min-height:0; }
   #stage { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:#fff; }
   #stage-hint { padding:10px 16px; color:var(--sub); font-size:14px; line-height:1.6; }
-  #guide { position:relative; flex:1 1 auto; min-height:170px; background:#f9fafb; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;
+  /* キーボード領域は #guide-wrap の中で利用者が決める。#guide はその領域いっぱいに置く */
+  #guide-wrap { position:relative; flex:1 1 auto; min-height:170px; }
+  #guide { position:absolute; left:0; top:0; width:100%; height:100%; background:#f9fafb; touch-action:none; user-select:none; -webkit-user-select:none; overflow:hidden;
     background-image:
       linear-gradient(to right, rgba(31,41,55,.06) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(31,41,55,.06) 1px, transparent 1px);
     background-size: calc(100%/30) calc(100%/4);
     border-top:1px solid var(--line); }
+  /* 領域調整の枠：本体ドラッグで移動、角・辺のハンドル（タッチ範囲は広め）でリサイズ */
+  #region-frame { position:absolute; z-index:6; border:2px dashed var(--accent); background:rgba(15,118,110,.05); touch-action:none; }
+  .rhandle { position:absolute; width:28px; height:28px; border-radius:50%; background:#fff; border:3px solid var(--accent);
+    box-shadow:0 1px 4px rgba(0,0,0,.25); transform:translate(-50%,-50%); z-index:7; }
+  .rhandle::after { content:""; position:absolute; inset:-12px; border-radius:50%; }
+  .rhandle[data-dir="nw"] { left:0; top:0; } .rhandle[data-dir="n"] { left:50%; top:0; }
+  .rhandle[data-dir="ne"] { left:100%; top:0; } .rhandle[data-dir="e"] { left:100%; top:50%; }
+  .rhandle[data-dir="se"] { left:100%; top:100%; } .rhandle[data-dir="s"] { left:50%; top:100%; }
+  .rhandle[data-dir="sw"] { left:0; top:100%; } .rhandle[data-dir="w"] { left:0; top:50%; }
+  #region-size { font-size:13px; color:var(--sub); }
   .guide-key { position:absolute; display:flex; align-items:center; justify-content:center;
     background:#fff; border:1px solid #9ca3af; border-radius:8px; font-size:16px; font-weight:600; color:var(--ink);
     pointer-events:none; box-shadow:0 1px 2px rgba(0,0,0,.08);
@@ -184,6 +196,17 @@
       <span class="options-title">ベース配列</span>
       <span id="base-layout-options"></span>
     </div>
+    <div class="set-select" role="radiogroup" aria-label="数字段">
+      <span class="options-title">数字段</span>
+      <label><input type="radio" name="number-row" value="off" checked> なし</label>
+      <label><input type="radio" name="number-row" value="on"> あり（最上段）</label>
+    </div>
+    <div class="set-select" role="radiogroup" aria-label="行の高さ配分">
+      <span class="options-title">高さ配分</span>
+      <label><input type="radio" name="row-weights" value="equal" checked> 均等</label>
+      <label><input type="radio" name="row-weights" value="space-wide"> スペース段を広く</label>
+      <label><input type="radio" name="row-weights" value="letters-wide"> 文字段を広く</label>
+    </div>
     <div class="set-select" role="radiogroup" aria-label="文章セット">
       <span class="options-title">文章セット</span>
       <label><input type="radio" name="sentence-set" value="english"> 英語</label>
@@ -213,10 +236,26 @@
       <div id="action-bar">
         <button id="btn-undo">1つ戻す</button>
         <button id="btn-reset-sentence">この文を打ち直す</button>
+        <button id="btn-region">領域を調整</button>
+        <button id="btn-region-ok" class="primary hidden">この領域ではじめる</button>
+        <button id="btn-region-cancel" class="hidden">もどる</button>
+        <span id="region-size" class="hidden"></span>
         <span class="spacer"></span>
         <button id="btn-analyze-now" class="primary">ここまでで分析する</button>
       </div>
-      <div id="guide" aria-label="ガイドキーボード"></div>
+      <div id="guide-wrap">
+        <div id="guide" aria-label="ガイドキーボード"></div>
+        <div id="region-frame" class="hidden" aria-label="キーボード領域の調整枠">
+          <div class="rhandle" data-dir="nw"></div>
+          <div class="rhandle" data-dir="n"></div>
+          <div class="rhandle" data-dir="ne"></div>
+          <div class="rhandle" data-dir="e"></div>
+          <div class="rhandle" data-dir="se"></div>
+          <div class="rhandle" data-dir="s"></div>
+          <div class="rhandle" data-dir="sw"></div>
+          <div class="rhandle" data-dir="w"></div>
+        </div>
+      </div>
     </div>
   </main>
 </section>
@@ -354,6 +393,10 @@ const TapMeasure = (() => {
     ["space_left","space_right"],
   ];
   const ONISHI_LEFT = new Set(["q","l","u","、","。","e","i","a","o","ー","z","x","c","v","・","space_left"]);
+  /* 数字段（任意で最上段に追加する構造段）。数字は文章に出てこないためサンプルは
+     付かず、適応では初期位置を保ち、提案では均等割りで置く。左右は標準運指の分割 */
+  const DIGIT_ROW = ["1","2","3","4","5","6","7","8","9","0"];
+  const DIGIT_LEFT = new Set(["1","2","3","4","5"]);
   /* タイピング文章セット
      english：全26文字をカバーするパングラム3本（英小文字＋スペース）
      romaji ：漢字混じりの日本語文8本。表示は日本語文で、その上に「想定ローマ字」を
@@ -656,14 +699,28 @@ const TapMeasure = (() => {
   ];
   function baseLayoutById(id) { return BASE_LAYOUTS.find(b => b.id === id) || BASE_LAYOUTS[0]; }
   /* 標準形ガイド：行内は均等分割、行の高さも均等（スペースは最下段）。座標はガイド領域内の正規化値（0〜1） */
-  function standardGuideRects(rows) {
+  function standardGuideRects(rows, weights) {
     const rs = rows || ROWS;
+    const ws = (weights && weights.length === rs.length) ? weights : rs.map(() => 1);
+    const total = ws.reduce((a, b) => a + b, 0);
     const rects = [];
+    let yOff = 0;
     rs.forEach((row, r) => {
       const w = 1 / row.length;
-      row.forEach((k, i) => rects.push({ key: k, x: i * w, y: r / rs.length, width: w, height: 1 / rs.length }));
+      const h = ws[r] / total;
+      row.forEach((k, i) => rects.push({ key: k, x: i * w, y: yOff, width: w, height: h }));
+      yOff += h;
     });
     return rects;
+  }
+  /* 行の高さ配分プリセット。重みはそのまま Custard のグリッド単位になる
+     （合計が column_count）。space-wide＝スペース段だけ2倍、letters-wide＝文字段を2倍 */
+  function rowHeightWeights(preset, rowCount) {
+    const n = Math.max(1, rowCount | 0);
+    const w = new Array(n).fill(1);
+    if (preset === "space-wide") w[n - 1] = 2;
+    else if (preset === "letters-wide") for (let i = 0; i < n - 1; i++) w[i] = 2;
+    return w;
   }
   /* ガイド一括更新：累積タップの中心を覆うようにキー矩形を組み直す。
      守る制約は3つ：
@@ -735,7 +792,7 @@ const TapMeasure = (() => {
   }
   /* 中心を30ユニットグリッドへスナップし、行ごとに隣接キーとの中点を境界にする。
      提案でもキーの順序は変えない（中心は単調化して隣を追い越させない） */
-  function allocateRow(rects, rowKeys, r, start, end, st) {
+  function allocateRow(rects, rowKeys, y, height, start, end, st) {
     const items = rowKeys
       .filter(k => st[k])
       .map(k => ({ key: k, cx: st[k].cx }));
@@ -752,24 +809,46 @@ const TapMeasure = (() => {
         const rest = items.length - i - 1;
         next = Math.max(prev + minW, Math.min(next, end - minW * rest));
       }
-      rects.push({ key: it.key, x: prev, y: r, width: next - prev, height: 1 });
+      rects.push({ key: it.key, x: prev, y, width: next - prev, height });
       prev = next;
     });
   }
-  function proposal(st, opts, rows) {
+  /* サンプルが付かない段（数字段）は均等割りで置く。数字は文章に出てこないため
+     常にこの経路になる（適応でも初期位置を保つ） */
+  function allocateRowEven(rects, rowKeys, y, height) {
+    const n = rowKeys.length;
+    if (!n) return;
+    let prev = 0;
+    rowKeys.forEach((k, i) => {
+      const next = i === n - 1 ? COLS : Math.round(COLS * (i + 1) / n);
+      rects.push({ key: k, x: prev, y, width: next - prev, height });
+      prev = next;
+    });
+  }
+  function isDigitRow(row) { return row.length > 0 && row.every(k => /^[0-9]$/.test(k)); }
+  function proposal(st, opts, rows, weights) {
     const options = normalizeOptions(opts);
     const rs = rows || ROWS;
+    const ws = (weights && weights.length === rs.length) ? weights : rs.map(() => 1);
+    const yOff = [];
+    { let acc = 0; for (const w of ws) { yOff.push(acc); acc += w; } }
     const rects = [];
-    allocateRow(rects, rs[0], 0, 0, COLS, st);
-    allocateRow(rects, rs[1], 1, 0, COLS, st);
-
+    if (rs.length < 2) return rects;
+    const lastLetter = rs.length - 2;   /* 最終段はスペース段。それ以外は文字段 */
+    for (let r = 0; r < lastLetter; r++) {
+      if (isDigitRow(rs[r])) allocateRowEven(rects, rs[r], yOff[r], ws[r]);
+      else allocateRow(rects, rs[r], yOff[r], ws[r], 0, COLS, st);
+    }
     /* Delete は文字最下段の右端に置くため、その幅だけ文字キー列を左へ寄せる */
     const deleteW = options.functions ? 4 : 0;
-    allocateRow(rects, rs[2], 2, 0, COLS - deleteW, st);
-    if (options.functions) rects.push({ key: "delete", x: COLS - deleteW, y: 2, width: deleteW, height: 1 });
+    if (isDigitRow(rs[lastLetter])) allocateRowEven(rects, rs[lastLetter], yOff[lastLetter], ws[lastLetter]);
+    else allocateRow(rects, rs[lastLetter], yOff[lastLetter], ws[lastLetter], 0, COLS - deleteW, st);
+    if (options.functions) rects.push({ key: "delete", x: COLS - deleteW, y: yOff[lastLetter], width: deleteW, height: ws[lastLetter] });
 
     /* 最下段：左スペース／カンマ／右スペース／ピリオド／Enter の順。
-       カンマとピリオドはスペースの左右近傍、Enter は右下端に置く。 */
+       カンマとピリオドはスペースの左右近傍、Enter は右下端に置く。
+       y と高さは高さ配分の重み（グリッド単位）で決まる */
+    const sy = yOff[rs.length - 1], sh = ws[rs.length - 1];
     const enterW = options.functions ? 4 : 0;
     const periodW = options.punctuation ? 3 : 0;
     const commaW = options.punctuation ? 3 : 0;
@@ -781,19 +860,19 @@ const TapMeasure = (() => {
       const target = Math.round(((st.space_left.cx + st.space_right.cx) / 2) * COLS);
       if (commaW) {
         const commaX = Math.max(6, Math.min(target, spaceEnd - commaW - 6));
-        rects.push({ key: "space_left", x: 0, y: 3, width: commaX, height: 1 });
-        rects.push({ key: "comma", x: commaX, y: 3, width: commaW, height: 1 });
-        rects.push({ key: "space_right", x: commaX + commaW, y: 3, width: spaceEnd - commaX - commaW, height: 1 });
+        rects.push({ key: "space_left", x: 0, y: sy, width: commaX, height: sh });
+        rects.push({ key: "comma", x: commaX, y: sy, width: commaW, height: sh });
+        rects.push({ key: "space_right", x: commaX + commaW, y: sy, width: spaceEnd - commaX - commaW, height: sh });
       } else {
         const split = Math.max(6, Math.min(target, spaceEnd - 6));
-        rects.push({ key: "space_left", x: 0, y: 3, width: split, height: 1 });
-        rects.push({ key: "space_right", x: split, y: 3, width: spaceEnd - split, height: 1 });
+        rects.push({ key: "space_left", x: 0, y: sy, width: split, height: sh });
+        rects.push({ key: "space_right", x: split, y: sy, width: spaceEnd - split, height: sh });
       }
     } else if (hasLeftSpace || hasRightSpace) {
-      rects.push({ key: hasLeftSpace ? "space_left" : "space_right", x: 0, y: 3, width: spaceEnd, height: 1 });
+      rects.push({ key: hasLeftSpace ? "space_left" : "space_right", x: 0, y: sy, width: spaceEnd, height: sh });
     }
-    if (periodW) rects.push({ key: "period", x: periodX, y: 3, width: periodW, height: 1 });
-    if (enterW) rects.push({ key: "enter", x: COLS - enterW, y: 3, width: enterW, height: 1 });
+    if (periodW) rects.push({ key: "period", x: periodX, y: sy, width: periodW, height: sh });
+    if (enterW) rects.push({ key: "enter", x: COLS - enterW, y: sy, width: enterW, height: sh });
     return rects;
   }
   function buildMeasurementJSON(taps, createdAt, layout) {
@@ -839,7 +918,7 @@ const TapMeasure = (() => {
       input_style: "direct",
       metadata: { custard_version: "1.0", display_name: layout && layout.custard ? layout.custard.name : "Tap Measured QWERTY" },
       interface: {
-        key_layout: { type: "grid_fit", row_count: COLS, column_count: layout && layout.rows ? layout.rows.length : ROWS.length },
+        key_layout: { type: "grid_fit", row_count: COLS, column_count: Math.max(1, rects.reduce((m, rc) => Math.max(m, rc.y + rc.height), 0)) },
         key_style: "tenkey_style",
         keys: rects.map(rc => {
           const specifier = { x: rc.x, y: rc.y, width: rc.width, height: rc.height };
@@ -874,7 +953,8 @@ const TapMeasure = (() => {
     get SENTENCES() { return SENTENCES; },
     spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, robustStats, reach, proposal, buildMeasurementJSON, buildCustard,
     parseKanaMorae, romajiMoraeForUnit, createRomajiEngine,
-    BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON };
+    BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON,
+    DIGIT_ROW, DIGIT_LEFT, rowHeightWeights };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 </script>
@@ -890,8 +970,28 @@ function show(name) { for (const k of Object.keys(screens)) screens[k].classList
 let taps = [], pins = [];
 let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
 let baseLayoutId = "qwerty-standard";
+let numberRow = false;      /* 数字段（最上段）を付けるか */
+let weightPreset = "equal"; /* 行の高さ配分プリセット */
+let region = { x: 0, y: 0, w: 1, h: 1 };  /* キーボード領域（#guide-wrap 内の割合 0〜1）。利用者が決める */
+let regionReturn = null;    /* 領域調整の戻り先："start" | "measure" */
+let regionPrev = null;      /* 調整前の領域（キャンセルで復元／決定時のタップ座標変換に使う） */
 function activeLayout() { return TM.baseLayoutById(baseLayoutId); }
-function isLeftKey(k) { return TM.isLeft(k, activeLayout().leftSet); }
+/* 数字段を付けた実効レイアウト。rows／leftSet／custard を差し替えたものを返す */
+function effectiveLayout() {
+  const base = activeLayout();
+  if (!numberRow) return base;
+  return {
+    id: base.id + "+num", label: base.label + "＋数字段",
+    rows: [TM.DIGIT_ROW, ...base.rows],
+    leftSet: new Set([...TM.DIGIT_LEFT, ...base.leftSet]),
+    custard: { identifier: base.custard.identifier + "_num", name: base.custard.name + " +Num",
+      file: base.custard.file.replace(/\.json$/, "-num.json") },
+  };
+}
+function currentRows() { return effectiveLayout().rows; }
+function currentWeights() { return TM.rowHeightWeights(weightPreset, currentRows().length); }
+function totalUnits() { return currentWeights().reduce((a, b) => a + b, 0); }
+function isLeftKey(k) { return TM.isLeft(k, effectiveLayout().leftSet); }
 let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
 let setsCompleted = 0;      /* 打ち終えたセット数 */
 let units = [];             /* 現在のセットの文章ユニット列 */
@@ -1049,6 +1149,14 @@ function selectedBaseLayout() {
   const el = document.querySelector('input[name="base-layout"]:checked');
   return el ? el.value : TM.BASE_LAYOUTS[0].id;
 }
+function selectedNumberRow() {
+  const el = document.querySelector('input[name="number-row"]:checked');
+  return !!el && el.value === "on";
+}
+function selectedWeightPreset() {
+  const el = document.querySelector('input[name="row-weights"]:checked');
+  return el ? el.value : "equal";
+}
 function initSentenceState() {
   const unit = units[sentIdx];
   engineSnaps = [];
@@ -1065,16 +1173,26 @@ function startMeasure() {
   TM.useSentenceSet(selectedSentenceSet());
   plannedSets = selectedRounds();
   baseLayoutId = selectedBaseLayout();
+  numberRow = selectedNumberRow();
+  weightPreset = selectedWeightPreset();
   taps = [];
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
   setsCompleted = 0; sentencesDone = 0;
   setCompletePending = false;
-  guideRects = TM.standardGuideRects(activeLayout().rows);
+  guideRects = TM.standardGuideRects(currentRows(), currentWeights());
   layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   resetGifCache();
   clearSave();
-  beginSet();
+  /* いきなり打たせず、まずキーボード領域（場所と大きさ）を利用者に決めてもらう */
+  units = TM.SENTENCES;
+  sentRanges = units.map(() => null);
+  sentIdx = 0;
+  buildPassage();
+  paintRects(guide, guideRects);
+  show("measure");
+  startSentence(0);
+  enterRegionMode("start");
 }
 /* 次のセット：文章を組み直し、現在のガイド形状で計測を続ける。タップとピンは累積したまま */
 function beginSet() {
@@ -1084,6 +1202,8 @@ function beginSet() {
   sentRanges = units.map(() => null);
   buildPassage();
   paintRects(guide, guideRects);
+  guide.style.backgroundSize = "calc(100% / " + TM.COLS + ") calc(100% / " + totalUnits() + ")";
+  applyRegion();
   phase = "measure";
   show("measure");
   startSentence(0);
@@ -1097,7 +1217,7 @@ function completeSentence() {
   sentencesDone++;
   sentRanges[sentIdx] = { start: sentTapsStart, end: taps.length };
   const prevRects = guideRects;
-  guideRects = TM.adaptGuideRects(TM.robustStats(taps), guideRects, activeLayout().rows);
+  guideRects = TM.adaptGuideRects(TM.robustStats(taps), guideRects, currentRows());
   layoutHistory.push({ label: sentencesDone + "文目", rects: snapshotRects(guideRects), taps: taps.length });
   lastAdaptFrom = prevRects;
   if (sentIdx >= units.length - 1) {
@@ -1227,6 +1347,114 @@ function addPin(key, label, x, y) {
   guide.appendChild(pin); pins.push(pin);
 }
 const guide = $("guide");
+/* ========= キーボード領域（利用者が決める） =========
+   領域は #guide-wrap 内の割合（x, y, w, h）で保持し、#guide と調整枠へ
+   そのまま % で当てる。タップ・適応・提案はすべて領域内の正規化座標で
+   動くため、キーが領域をはみ出して育つことはない。計測の途中で領域を
+   変えた場合は、既存タップを旧領域→新領域へ座標変換して引き継ぐ */
+const regionFrame = $("region-frame");
+function applyRegion() {
+  const pct = v => (v * 100) + "%";
+  for (const el of [guide, regionFrame]) {
+    el.style.left = pct(region.x); el.style.top = pct(region.y);
+    el.style.width = pct(region.w); el.style.height = pct(region.h);
+  }
+  updateRegionSizeLabel();
+}
+function updateRegionSizeLabel() {
+  const el = $("region-size");
+  if (!el) return;
+  const r = guide.getBoundingClientRect();
+  if (r.width > 0) el.textContent = "領域：" + Math.round(r.width) + " × " + Math.round(r.height) + " px（枠をドラッグ／角と辺で調整）";
+  else if (guideSize) el.textContent = "領域：" + Math.round(guideSize.w) + " × " + Math.round(guideSize.h) + " px";
+}
+function setActionBarMode() {
+  const reg = phase === "region";
+  $("btn-undo").classList.toggle("hidden", reg);
+  $("btn-reset-sentence").classList.toggle("hidden", reg);
+  $("btn-region").classList.toggle("hidden", reg);
+  $("btn-analyze-now").classList.toggle("hidden", reg);
+  $("btn-region-ok").classList.toggle("hidden", !reg);
+  $("btn-region-cancel").classList.toggle("hidden", !reg);
+  $("region-size").classList.toggle("hidden", !reg);
+  if (reg) $("btn-region-ok").textContent = regionReturn === "start" ? "この領域ではじめる" : "この領域に決定する";
+}
+function enterRegionMode(ret) {
+  regionReturn = ret;
+  regionPrev = { ...region };
+  phase = "region";
+  show("measure");
+  regionFrame.classList.remove("hidden");
+  applyRegion();
+  setActionBarMode();
+}
+function remapTaps(oldR, newR) {
+  for (const t of taps) {
+    const sx = oldR.x + t.x * oldR.w, sy = oldR.y + t.y * oldR.h;
+    t.x = Math.min(1, Math.max(0, (sx - newR.x) / newR.w));
+    t.y = Math.min(1, Math.max(0, (sy - newR.y) / newR.h));
+  }
+  pins.forEach(p => p.remove()); pins = [];
+  for (const t of taps) addPin(t.key, t.key.startsWith("space") ? "\u2423" : t.key.toUpperCase(), t.x, t.y);
+}
+function exitRegionMode(commit) {
+  regionFrame.classList.add("hidden");
+  const ret = regionReturn;
+  regionReturn = null;
+  if (!commit && regionPrev) { region = regionPrev; applyRegion(); }
+  if (ret === "start") {
+    if (commit) beginSet();
+    else { phase = "intro"; show("intro"); refreshResumeBox(); }
+  } else {
+    phase = "measure";
+    if (commit) {
+      if (regionPrev && (regionPrev.x !== region.x || regionPrev.y !== region.y || regionPrev.w !== region.w || regionPrev.h !== region.h)) {
+        remapTaps(regionPrev, region);
+        recordGuideSize();
+      }
+      drawLivePlot();
+      saveState();
+    }
+  }
+  regionPrev = null;
+  setActionBarMode();
+}
+$("btn-region").addEventListener("click", () => { if (phase === "measure") enterRegionMode("measure"); });
+$("btn-region-ok").addEventListener("click", () => exitRegionMode(true));
+$("btn-region-cancel").addEventListener("click", () => exitRegionMode(false));
+let regionDrag = null;
+regionFrame.addEventListener("pointerdown", ev => {
+  if (phase !== "region") return;
+  ev.preventDefault();
+  const dir = ev.target && ev.target.dataset && ev.target.dataset.dir ? ev.target.dataset.dir : "move";
+  regionDrag = { dir, sx: ev.clientX, sy: ev.clientY, start: { ...region },
+    wrap: $("guide-wrap").getBoundingClientRect() };
+  try { regionFrame.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+regionFrame.addEventListener("pointermove", ev => {
+  if (!regionDrag) return;
+  const d = regionDrag, wrap = d.wrap;
+  const dx = (ev.clientX - d.sx) / wrap.width, dy = (ev.clientY - d.sy) / wrap.height;
+  const s = d.start;
+  const MINW = Math.min(0.98, 280 / wrap.width), MINH = Math.min(0.98, 150 / wrap.height);
+  let x = s.x, y = s.y, w = s.w, h = s.h;
+  if (d.dir === "move") {
+    x = Math.min(1 - w, Math.max(0, s.x + dx));
+    y = Math.min(1 - h, Math.max(0, s.y + dy));
+  } else {
+    let x2 = s.x + s.w, y2 = s.y + s.h;
+    if (d.dir.includes("e")) x2 = Math.min(1, Math.max(s.x + MINW, s.x + s.w + dx));
+    if (d.dir.includes("s")) y2 = Math.min(1, Math.max(s.y + MINH, s.y + s.h + dy));
+    if (d.dir.includes("w")) x = Math.max(0, Math.min(s.x + s.w - MINW, s.x + dx));
+    if (d.dir.includes("n")) y = Math.max(0, Math.min(s.y + s.h - MINH, s.y + dy));
+    w = x2 - x; h = y2 - y;
+  }
+  region = { x, y, w, h };
+  applyRegion();
+});
+const endRegionDrag = () => { regionDrag = null; };
+regionFrame.addEventListener("pointerup", endRegionDrag);
+regionFrame.addEventListener("pointercancel", endRegionDrag);
 guide.addEventListener("pointerdown", ev => {
   ev.preventDefault();
   if (phase !== "measure") return;
@@ -1312,8 +1540,8 @@ function finishMeasure() {
   phase = "analysis";
   show("analysis");
   requestAnimationFrame(drawAnalysis);
-  const st = TM.stats(taps); const rc = TM.reach(taps, activeLayout().leftSet);
-  const counts = TM.allKeys(activeLayout().rows).filter(k => st[k])
+  const st = TM.stats(taps); const rc = TM.reach(taps, effectiveLayout().leftSet);
+  const counts = TM.allKeys(currentRows()).filter(k => st[k])
     .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
   $("summary").textContent =
     "タップ " + taps.length + " 件（" + setsCompleted + "セット・" + sentencesDone + "文）。" +
@@ -1336,7 +1564,7 @@ function drawPlot(cv, small) {
   /* 現在のガイドのキー枠を薄く重ね、点とキーが同じ軸の上で結びついて見えるようにする */
   ctx.strokeStyle = "rgba(15,118,110,.30)"; ctx.lineWidth = 1;
   for (const rc of guideRects) ctx.strokeRect(w * rc.x + .5, h * rc.y + .5, Math.max(0, w * rc.width - 1), Math.max(0, h * rc.height - 1));
-  const rc = TM.reach(taps, activeLayout().leftSet);
+  const rc = TM.reach(taps, effectiveLayout().leftSet);
   ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
   if (rc.left_max_x != null) { ctx.strokeStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(w * rc.left_max_x, 0); ctx.lineTo(w * rc.left_max_x, h); ctx.stroke(); }
   if (rc.right_min_x != null) { ctx.strokeStyle = "#ea580c"; ctx.beginPath(); ctx.moveTo(w * rc.right_min_x, 0); ctx.lineTo(w * rc.right_min_x, h); ctx.stroke(); }
@@ -1370,7 +1598,7 @@ function proposalStats() {
   return out;
 }
 function currentProposalRects() {
-  return TM.proposal(proposalStats(), proposalOptions(), activeLayout().rows);
+  return TM.proposal(proposalStats(), proposalOptions(), currentRows(), currentWeights());
 }
 function excludeMode() { return $("opt-exclude-mode").checked; }
 function toggleExclude(key) {
@@ -1409,7 +1637,9 @@ function pressTryKey(key, el) {
 function buildProposalKeyboard() {
   const kb = $("try-keyboard");
   kb.innerHTML = "";
-  for (const rc of currentProposalRects()) {
+  const rects = currentProposalRects();
+  const unitsTotal = Math.max(1, rects.reduce((m, r) => Math.max(m, r.y + r.height), 0));
+  for (const rc of rects) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "try-key" + (rc.key === "delete" || rc.key === "enter" ? " function" : "");
@@ -1417,9 +1647,9 @@ function buildProposalKeyboard() {
     b.textContent = trialKeyLabel(rc.key);
     b.setAttribute("aria-label", trialKeyLabel(rc.key));
     b.style.left = "calc(" + (rc.x * 100 / TM.COLS) + "% + 2px)";
-    b.style.top = "calc(" + (rc.y * 100 / activeLayout().rows.length) + "% + 2px)";
+    b.style.top = "calc(" + (rc.y * 100 / unitsTotal) + "% + 2px)";
     b.style.width = "calc(" + (rc.width * 100 / TM.COLS) + "% - 4px)";
-    b.style.height = "calc(" + (100 / activeLayout().rows.length) + "% - 4px)";
+    b.style.height = "calc(" + (rc.height * 100 / unitsTotal) + "% - 4px)";
     if (excludeMode() && /^[a-z]$/.test(rc.key)) b.classList.add("armed");
     b.addEventListener("pointerdown", ev => {
       ev.preventDefault();
@@ -1439,22 +1669,31 @@ function download(name, obj) {
 $("btn-to-proposal").addEventListener("click", () => { phase = "proposal"; show("proposal"); requestAnimationFrame(buildProposalKeyboard); saveState(); });
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
 $("btn-dl-measure").addEventListener("click", () => {
-  const mj = TM.buildMeasurementJSON(taps, undefined, activeLayout());
+  const mj = TM.buildMeasurementJSON(taps, undefined, effectiveLayout());
   mj.base_layout = baseLayoutId; mj.base_layout_label = activeLayout().label; mj.sets_completed = setsCompleted;
+  mj.number_row = numberRow;
+  mj.row_height_weights = currentWeights();
+  /* 利用者が決めたキーボード領域の寸法（ピクセル実寸と、ステージ内の割合） */
+  mj.region = {
+    width_px: guideSize ? Math.round(guideSize.w) : null,
+    height_px: guideSize ? Math.round(guideSize.h) : null,
+    aspect: guideSize ? Math.round(guideSize.w / guideSize.h * 1000) / 1000 : null,
+    stage_fraction: { x: Math.round(region.x * 10000) / 10000, y: Math.round(region.y * 10000) / 10000, w: Math.round(region.w * 10000) / 10000, h: Math.round(region.h * 10000) / 10000 },
+  };
   mj.sentences_completed = sentencesDone;
   /* セット完了直後は進捗分を足さない（完了したセットの文数まで二重に数えない） */
   const frac = setCompletePending || !units.length ? 0 : sentRanges.filter(Boolean).length / units.length;
   mj.rounds_completed = Math.round((setsCompleted + frac) * 1000) / 1000;
   download("tap-measure-data.json", mj);
 });
-$("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps, activeLayout().rows)));
+$("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps, currentRows())));
 $("btn-open-editor").addEventListener("click", () => {
-  try { localStorage.setItem("acf:custard-handoff", JSON.stringify(TM.buildCustard(currentProposalRects(), activeLayout()))); } catch (e) {}
+  try { localStorage.setItem("acf:custard-handoff", JSON.stringify(TM.buildCustard(currentProposalRects(), effectiveLayout()))); } catch (e) {}
   location.href = "../editor/";
 });
 $("btn-next-set").addEventListener("click", beginSet);
 $("btn-finish-sets").addEventListener("click", finishMeasure);
-$("btn-dl-custard").addEventListener("click", () => download(activeLayout().custard.file, TM.buildCustard(currentProposalRects(), activeLayout())));
+$("btn-dl-custard").addEventListener("click", () => download(effectiveLayout().custard.file, TM.buildCustard(currentProposalRects(), effectiveLayout())));
 $("opt-punct").addEventListener("change", buildProposalKeyboard);
 $("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
 $("btn-more-round").addEventListener("click", beginSet);
@@ -1463,7 +1702,7 @@ const restart = () => { excluded.clear(); resetGifCache(); clearSave(); phase = 
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
-  if (screens.measure.classList.contains("active")) { recordGuideSize(); drawLivePlot(); }
+  if (screens.measure.classList.contains("active")) { recordGuideSize(); drawLivePlot(); if (phase === "region") updateRegionSizeLabel(); }
   if (screens.analysis.classList.contains("active")) drawAnalysis();
 });
 
@@ -1476,7 +1715,7 @@ function saveState() {
   if (phase === "intro") return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 1, phase, baseLayoutId, setId: TM.activeSentenceSet().id, plannedSets,
+      v: 1, phase, baseLayoutId, numberRow, weightPreset, region, setId: TM.activeSentenceSet().id, plannedSets,
       setsCompleted, sentencesDone, sentIdx, sentRanges, sentTapsStart,
       taps, guideRects, layoutHistory, excluded: [...excluded],
       setCompletePending, soundOn,
@@ -1506,12 +1745,18 @@ function initSentenceFromTaps() {
 }
 function resumeFromSave(s) {
   baseLayoutId = s.baseLayoutId || "qwerty-standard";
+  numberRow = !!s.numberRow;
+  weightPreset = s.weightPreset || "equal";
+  if (s.region && [s.region.x, s.region.y, s.region.w, s.region.h].every(v => typeof v === "number" && isFinite(v))) {
+    region = { x: Math.min(1, Math.max(0, s.region.x)), y: Math.min(1, Math.max(0, s.region.y)),
+      w: Math.min(1, Math.max(0.05, s.region.w)), h: Math.min(1, Math.max(0.05, s.region.h)) };
+  }
   TM.useSentenceSet(s.setId || "both");
   plannedSets = s.plannedSets || 1;
   setsCompleted = s.setsCompleted || 0;
   sentencesDone = s.sentencesDone || 0;
   taps = Array.isArray(s.taps) ? s.taps : [];
-  guideRects = s.guideRects || TM.standardGuideRects(activeLayout().rows);
+  guideRects = s.guideRects || TM.standardGuideRects(currentRows(), currentWeights());
   layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   excluded = new Set(s.excluded || []);
   setCompletePending = !!s.setCompletePending;
@@ -1526,6 +1771,7 @@ function resumeFromSave(s) {
   for (const t of taps) addPin(t.key, t.key.startsWith("space") ? "\u2423" : t.key.toUpperCase(), t.x, t.y);
   buildPassage();
   paintRects(guide, guideRects);
+  applyRegion();
   if (s.phase === "adapt") {
     phase = "adapt";
     $("adapt-title").textContent = "セット" + setsCompleted + "が終わりました";
