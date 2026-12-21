@@ -143,21 +143,21 @@
 <section id="scr-intro" class="screen active">
   <div class="panel">
     <h1>親指タップ計測（プロトタイプ）</h1>
-    <p>iPad を<strong>横持ち</strong>にして、<strong>両手の親指</strong>で操作する前提の計測です。</p>
+    <p>端末の<strong>持ち方や向きは自由</strong>です。いつもの持ち方・向きのまま打ってください（縦持ちでも横持ちでも計測できます）。</p>
     <ul>
       <li>まず下で<strong>ベース配列</strong>（作りたいレイアウト）を選びます。画面の下半分に、その配列の<strong>ガイドキーボード</strong>が表示されます。最初は標準形（キーは均等分割、スペースは最下段）です。</li>
       <li>計測中、ガイドのレイアウトは<strong>固定</strong>です。ガイドは<strong>見ずに（無視して）</strong>、上部の文章をタイピングゲームのように打ち続けてください。タップは下半分のキーボードのあたりで受けます（表示キーに当たっている必要はありません）。上部に参照用の QWERTY 配列図も出るので、配列を覚えていなくても大丈夫です。</li>
       <li>タップした位置には、その文字の<strong>ピン</strong>が残ります。自分の着地点が溜まっていくのが見えます。</li>
       <li>上部に<strong>文章が全文表示</strong>されます。ハイライトされた文字から順に<strong>「いつもの位置のつもり」</strong>でタップして打ち切ってください。先の文字まで全部見えているので、先読みしながら打てます。</li>
       <li>文章を<strong>ワンセット打ち終えた時点</strong>で、それまでのタップ群を覆うように、キーの幅・高さ・位置が<strong>まとめて一括で更新</strong>されます。更新された形が次のセットのガイドになり、セットを重ねるほど形が育ちます（計測の途中でキーが動くことはありません）。</li>
-      <li>文章セットは下で選べます。<strong>英語</strong>は全26文字をカバーするパングラム3本、<strong>ローマ字日本語</strong>は日本語をローマ字で打つときの実表記（し＝si、ち＝ti、つ＝tu、助詞の「は」＝ha、ん＝n／nn、長音＝ou／uu など）の日常文8本で、タイピングゲームと同じく分かち書きせずスペースなしで打ちます。計測中はタップごとに短いタイプ音が鳴ります（計測画面の「音：オン／オフ」で切り替え）。スペースは英語の文章で単語の間に自然に打ち、どちらの親指で押したかはタップ位置（左右）から判定します。</li>
-      <li>計測が終わると、キーごとのタップの重心とばらつき、親指の到達範囲から、あなた専用のキー配置を提案します。</li>
+      <li>文章セットは下で選べます。<strong>英語</strong>は全26文字をカバーするパングラム3本、<strong>ローマ字日本語</strong>は日本語をローマ字で打つときの実表記（し＝si、ち＝ti、つ＝tu、助詞の「は」＝ha、ん＝n／nn、長音＝ou／uu など）の日常文8本で、タイピングゲームと同じく分かち書きせずスペースなしで打ちます。計測中はタップごとに短いタイプ音が鳴ります（計測画面の「音：オン／オフ」で切り替え）。スペースは英語の文章で単語の間に自然に打ち、画面の左側か右側かはタップ位置から判定します。</li>
+      <li>計測が終わると、キーごとのタップの重心とばらつき、左右の到達範囲から、あなた専用のキー配置を提案します。</li>
       <li>セット数を増やすほどサンプルが増えて重心が安定します。計測後の分析画面で「もう一周する」を押しても、タップを累積して続けて計測できます。</li>
       <li>提案画面では、提案キーボードが画面下半分に表示され、そのまま試し打ちできます。改行（Enter）と Delete は常に入ります。カンマ＋ピリオドはチェックボックスで追加するかどうかを選べます。使わない文字キーは、提案画面の「キー除外モード」で提案から外せます（計測データ自体は消えません）。</li>
       <li>書き出しは3種あります：計測データJSON（重心・統計入り）、<strong>タップ点のみJSON</strong>（キー別に分けた生のタップ座標だけ。AI にそのまま読み込ませられます）、Custard JSON。Custard JSON はこのサイトの別ページ「Custardエディタ」でも開いて調整できます。</li>
       <li>分析画面では、レイアウトがセットごとにどう最適化されていったかを<strong>アニメーションGIF</strong>で見られます（初期レイアウト→1セット目→…→最終形へ滑らかに遷移します）。GIF はダウンロードもできます。結果は投稿文つきでシェアしたり、初期と最終形を並べたビフォーアフター画像（PNG）でも書き出せます。</li>
     </ul>
-    <p>端末を両手で持ち直してから、はじめてください。</p>
+    <p>いつもの持ち方のまま、はじめてください。</p>
     <div class="set-select" role="radiogroup" aria-label="ベース配列">
       <span class="options-title">ベース配列</span>
       <span id="base-layout-options"></span>
@@ -182,7 +182,7 @@
 <section id="scr-measure" class="screen">
   <header>
     <div class="prompt"><span id="prompt-key">Q</span><small id="prompt-sub">を打つ（文章のハイライト位置）</small></div>
-    <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-undo">1つ戻す</button> <button id="btn-sound" aria-pressed="true">音：オン</button></div>
+    <div class="meta"><span id="progress">0 / 0</span><br><button id="btn-undo">1つ戻す</button> <button id="btn-sound" aria-pressed="true">音：オン</button> <button id="btn-reset-set">このセットを打ち直す</button></div>
   </header>
   <div id="passage" aria-label="タイピング文章"></div>
   <div id="ref" aria-hidden="true"></div>
@@ -211,7 +211,7 @@
 <!-- 分析画面 -->
 <section id="scr-analysis" class="screen">
   <header>
-    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝親指の到達境界。座標は計測時のガイドキーボード領域基準（0〜1）</small></div>
+    <div class="prompt">分析結果<small>点＝タップ実績、◎＝キーごとの重心、楕円＝ばらつき（1σ）、破線＝到達境界。座標は計測時のガイドキーボード領域基準（0〜1）</small></div>
   </header>
   <main><div id="grid-analysis" style="position:absolute;inset:0;background:#fff;"><canvas id="cv-analysis"></canvas></div></main>
   <div id="summary"></div>
@@ -300,6 +300,32 @@ const TapMeasure = (() => {
     ["space_left","space_right"],
   ];
   const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
+  /* Dvorak（ANSI DSK）: 上段 ',.pyfgcrl / 中段 aoeuidhtns / 下段 ;qjkxbmwvz の英字のみを抜き出した並び */
+  const DVORAK_ROWS = [
+    ["p","y","f","g","c","r","l"],
+    ["a","o","e","u","i","d","h","t","n","s"],
+    ["q","j","k","x","b","m","w","v","z"],
+    ["space_left","space_right"],
+  ];
+  const DVORAK_LEFT = new Set(["p","y","a","o","e","u","i","q","j","k","x","space_left"]);
+  /* Colemak（公式 colemak.com）: 上段 qwfp gjluy; / 中段 arstd hneio / 下段 zxcvb km の英字のみ */
+  const COLEMAK_ROWS = [
+    ["q","w","f","p","g","j","l","u","y"],
+    ["a","r","s","t","d","h","n","e","i","o"],
+    ["z","x","c","v","b","k","m"],
+    ["space_left","space_right"],
+  ];
+  const COLEMAK_LEFT = new Set(["q","w","f","p","g","a","r","s","t","d","z","x","c","v","b","space_left"]);
+  /* 大西配列（公式サイト o24.works 配布の azooKey 用 JSON と Karabiner 設定で確認した並び）:
+     上段 q l u 、 。 f w r y p / 中段 e i a o ー k t n s h / 下段 z x c v ・ g d m j b
+     段内の句読点キーは公式配置での相対位置を保つために含める（文章には現れないのでタップは付かず、適応時は前回位置を保つ） */
+  const ONISHI_ROWS = [
+    ["q","l","u","、","。","f","w","r","y","p"],
+    ["e","i","a","o","ー","k","t","n","s","h"],
+    ["z","x","c","v","・","g","d","m","j","b"],
+    ["space_left","space_right"],
+  ];
+  const ONISHI_LEFT = new Set(["q","l","u","、","。","e","i","a","o","ー","z","x","c","v","・","space_left"]);
   /* タイピング文章セット
      english：全26文字をカバーするパングラム3本（英小文字＋スペース）
      romaji ：日本語をローマ字で打つときの実表記の日常文8本。タイピングゲーム
@@ -338,20 +364,20 @@ const TapMeasure = (() => {
   function activeSentenceSet() { return SENTENCE_SETS[activeSetId]; }
   function sentenceSetNote() {
     if (activeSetId === "romaji") return "sample counts per key depend on letter frequency in romaji-typed Japanese sentences; romaji Japanese is typed without spaces between words, so space has almost no samples; c/f/j/l/q/v/x are not used in this romaji style and have no samples";
-    if (activeSetId === "both") return "sample counts per key depend on letter frequency across the English pangrams and the romaji-typed Japanese sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)";
-    return "sample counts per key depend on letter frequency in the sentences; space hand is judged from tap x (<0.5 left, >=0.5 right)";
+    if (activeSetId === "both") return "sample counts per key depend on letter frequency across the English pangrams and the romaji-typed Japanese sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
+    return "sample counts per key depend on letter frequency in the sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
   }
   function stream() { return SENTENCES.join("").split(""); }
-  /* スペースはタップ位置の左右でどちらの親指かを判定する */
+  /* スペースはタップ位置の左右（画面左側／右側）で判定する */
   function spaceHand(x) { return x < 0.5 ? "space_left" : "space_right"; }
   function keyForChar(ch, x) { return ch === " " ? spaceHand(x) : ch; }
 
-  function allKeys() { return ROWS.flat(); }
-  function rowOf(key) { return ROWS.findIndex(r => r.includes(key)); }
-  function isLeft(key) { return LEFT.has(key); }
+  function allKeys(rows) { return (rows || ROWS).flat(); }
+  function rowOf(key, rows) { return (rows || ROWS).findIndex(r => r.includes(key)); }
+  function isLeft(key, leftSet) { return (leftSet || LEFT).has(key); }
   function displayOf(key) {
-    if (key === "space_left") return "スペース（左親指）";
-    if (key === "space_right") return "スペース（右親指）";
+    if (key === "space_left") return "スペース（画面左側）";
+    if (key === "space_right") return "スペース（画面右側）";
     if (key === "delete") return "⌫";
     if (key === "enter") return "Enter";
     if (key === "comma") return ",";
@@ -377,18 +403,25 @@ const TapMeasure = (() => {
     }
     return out;
   }
-  function reach(taps) {
+  function reach(taps, leftSet) {
     let leftMax = null, rightMin = null;
     for (const t of taps) {
-      if (isLeft(t.key)) leftMax = leftMax === null ? t.x : Math.max(leftMax, t.x);
+      if (isLeft(t.key, leftSet)) leftMax = leftMax === null ? t.x : Math.max(leftMax, t.x);
       else rightMin = rightMin === null ? t.x : Math.min(rightMin, t.x);
     }
     return { left_max_x: leftMax, right_min_x: rightMin };
   }
-  /* ベース配列（作りたいレイアウト）のプリセット。将来は rows を差し替えたプリセットを足せる構造。
-     計測はこの配列に沿って最適化していく。 */
+  /* ベース配列（作りたいレイアウト）のプリセット。計測はこの配列に沿って最適化していく。
+     leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。 */
   const BASE_LAYOUTS = [
-    { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS },
+    { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS, leftSet: LEFT,
+      custard: { identifier: "tap_measured_qwerty", name: "Tap Measured QWERTY", file: "tap-measured-qwerty.json" } },
+    { id: "dvorak", label: "Dvorak配列", rows: DVORAK_ROWS, leftSet: DVORAK_LEFT,
+      custard: { identifier: "tap_measured_dvorak", name: "Tap Measured Dvorak", file: "tap-measured-dvorak.json" } },
+    { id: "colemak", label: "Colemak配列", rows: COLEMAK_ROWS, leftSet: COLEMAK_LEFT,
+      custard: { identifier: "tap_measured_colemak", name: "Tap Measured Colemak", file: "tap-measured-colemak.json" } },
+    { id: "onishi", label: "大西配列", rows: ONISHI_ROWS, leftSet: ONISHI_LEFT,
+      custard: { identifier: "tap_measured_onishi", name: "Tap Measured Onishi", file: "tap-measured-onishi.json" } },
   ];
   function baseLayoutById(id) { return BASE_LAYOUTS.find(b => b.id === id) || BASE_LAYOUTS[0]; }
   /* 標準形ガイド：行内は均等分割、行の高さも均等（スペースは最下段）。座標はガイド領域内の正規化値（0〜1） */
@@ -442,9 +475,9 @@ const TapMeasure = (() => {
     return rects;
   }
   /* タップ点のみの素データ：キー別に分けた生タップ座標だけの JSON（AI 読み込み用） */
-  function buildTapPointsJSON(taps) {
+  function buildTapPointsJSON(taps, rows) {
     const out = {};
-    for (const k of allKeys()) {
+    for (const k of allKeys(rows)) {
       const kt = taps.filter(t => t.key === k);
       if (kt.length) out[k] = kt.map(t => ({ x: Math.round(t.x * 10000) / 10000, y: Math.round(t.y * 10000) / 10000 }));
     }
@@ -477,15 +510,16 @@ const TapMeasure = (() => {
       prev = next;
     });
   }
-  function proposal(st, opts) {
+  function proposal(st, opts, rows) {
     const options = normalizeOptions(opts);
+    const rs = rows || ROWS;
     const rects = [];
-    allocateRow(rects, ROWS[0], 0, 0, COLS, st);
-    allocateRow(rects, ROWS[1], 1, 0, COLS, st);
+    allocateRow(rects, rs[0], 0, 0, COLS, st);
+    allocateRow(rects, rs[1], 1, 0, COLS, st);
 
     /* Delete は文字最下段の右端に置くため、その幅だけ文字キー列を左へ寄せる */
     const deleteW = options.functions ? 4 : 0;
-    allocateRow(rects, ROWS[2], 2, 0, COLS - deleteW, st);
+    allocateRow(rects, rs[2], 2, 0, COLS - deleteW, st);
     if (options.functions) rects.push({ key: "delete", x: COLS - deleteW, y: 2, width: deleteW, height: 1 });
 
     /* 最下段：左スペース／カンマ／右スペース／ピリオド／Enter の順。
@@ -516,13 +550,15 @@ const TapMeasure = (() => {
     if (enterW) rects.push({ key: "enter", x: COLS - enterW, y: 3, width: enterW, height: 1 });
     return rects;
   }
-  function buildMeasurementJSON(taps, createdAt) {
+  function buildMeasurementJSON(taps, createdAt, layout) {
     const st = stats(taps);
+    const lrows = layout && layout.rows ? layout.rows : ROWS;
+    const lleft = layout && layout.leftSet ? layout.leftSet : LEFT;
     const keys = {};
-    for (const k of allKeys()) {
+    for (const k of allKeys(lrows)) {
       const kt = taps.filter(t => t.key === k);
       keys[k] = {
-        row: rowOf(k), hand: isLeft(k) ? "left" : "right",
+        row: rowOf(k, lrows), hand: isLeft(k, lleft) ? "left" : "right",
         taps: kt.map(t => ({ x: t.x, y: t.y, t: t.t })),
         centroid: st[k] ? { x: st[k].cx, y: st[k].cy } : null,
         std: st[k] ? { x: st[k].sx, y: st[k].sy } : null,
@@ -535,10 +571,10 @@ const TapMeasure = (() => {
       measurement_mode: "typing_sentences", sentence_set: activeSetId, sentences: SENTENCES,
       rounds_completed: SENTENCES.join("").length ? Math.round(taps.length / SENTENCES.join("").length * 1000) / 1000 : 0,
       note: sentenceSetNote(),
-      keys, reach: reach(taps),
+      keys, reach: reach(taps, lleft),
     };
   }
-  function buildCustard(rects) {
+  function buildCustard(rects, layout) {
     const inputText = k => {
       if (k.startsWith("space")) return " ";
       if (k === "comma") return ",";
@@ -551,12 +587,12 @@ const TapMeasure = (() => {
       return displayOf(k);
     };
     return {
-      identifier: "tap_measured_qwerty",
+      identifier: layout && layout.custard ? layout.custard.identifier : "tap_measured_qwerty",
       language: "en_US",
       input_style: "direct",
-      metadata: { custard_version: "1.0", display_name: "Tap Measured QWERTY" },
+      metadata: { custard_version: "1.0", display_name: layout && layout.custard ? layout.custard.name : "Tap Measured QWERTY" },
       interface: {
-        key_layout: { type: "grid_fit", row_count: COLS, column_count: ROWS.length },
+        key_layout: { type: "grid_fit", row_count: COLS, column_count: layout && layout.rows ? layout.rows.length : ROWS.length },
         key_style: "tenkey_style",
         keys: rects.map(rc => {
           const specifier = { x: rc.x, y: rc.y, width: rc.width, height: rc.height };
@@ -606,6 +642,9 @@ function show(name) { for (const k of Object.keys(screens)) screens[k].classList
 let chars = [], pos = 0, taps = [], pins = [], charEls = [];
 let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
 let baseLayoutId = "qwerty-standard";
+function activeLayout() { return TM.baseLayoutById(baseLayoutId); }
+function isLeftKey(k) { return TM.isLeft(k, activeLayout().leftSet); }
+let setStartTaps = 0, setStartPins = 0; /* 現在のセット開始時点の累積タップ数／ピン数（このセットを打ち直す用） */
 let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
 let setsCompleted = 0;      /* 打ち終えたセット数 */
 let guideRects = TM.standardGuideRects();  /* 現在のガイド形状（セット完了ごとに一括更新。計測中は固定） */
@@ -628,23 +667,25 @@ function snapshotRects(rects) { return rects.map(r => ({ key: r.key, x: r.x, y: 
   });
 }
 
-/* QWERTY リファレンス（参照専用。ガイドキーボードの位置とは対応させない） */
+/* 選択中のベース配列のリファレンス（参照専用。ガイドキーボードの位置とは対応させない） */
 const refEl = $("ref");
-for (const row of TM.ROWS.slice(0, 3)) {
-  const r = document.createElement("div"); r.className = "ref-row";
-  for (const k of row) {
-    const c = document.createElement("div");
-    c.className = "ref-key"; c.dataset.key = k; c.textContent = k.toUpperCase();
-    r.appendChild(c);
+function buildRef() {
+  refEl.innerHTML = "";
+  for (const row of activeLayout().rows.slice(0, 3)) {
+    const r = document.createElement("div"); r.className = "ref-row";
+    for (const k of row) {
+      const c = document.createElement("div");
+      c.className = "ref-key"; c.dataset.key = k; c.textContent = k.toUpperCase();
+      r.appendChild(c);
+    }
+    refEl.appendChild(r);
   }
-  refEl.appendChild(r);
-}
-{
   const r = document.createElement("div"); r.className = "ref-row";
   const c = document.createElement("div");
   c.className = "ref-key space"; c.dataset.key = "space"; c.textContent = "Space";
   r.appendChild(c); refEl.appendChild(r);
 }
+buildRef();
 
 function appendPassageRound() {
   const wrap = $("passage");
@@ -685,9 +726,11 @@ function startMeasure() {
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
   setsCompleted = 0;
+  setStartTaps = 0; setStartPins = 0;
   guideRects = TM.standardGuideRects(TM.baseLayoutById(baseLayoutId).rows);
   layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects) }];
   resetGifCache();
+  buildRef();
   buildPassage();
   paintRects(guide, guideRects);
   show("measure"); updateCursor();
@@ -697,6 +740,7 @@ function startMeasure() {
 function beginSet() {
   chars = TM.stream();
   pos = 0;
+  setStartTaps = taps.length; setStartPins = pins.length;
   buildPassage();
   paintRects(guide, guideRects);
   show("measure"); updateCursor();
@@ -743,6 +787,14 @@ function updateCursor() {
 }
 $("btn-start").addEventListener("click", startMeasure);
 $("btn-undo").addEventListener("click", () => { if (pos > 0) { pos--; taps.pop(); const p = pins.pop(); if (p) p.remove(); updateCursor(); } });
+$("btn-reset-set").addEventListener("click", () => {
+  /* 現在のセットのタップとピンだけを破棄して、そのセットを最初から打ち直す。
+     累積済みの過去セット分は保持する（全リセットは分析／提案画面の「はじめからやり直す」に任せる） */
+  taps.length = setStartTaps;
+  while (pins.length > setStartPins) { const p = pins.pop(); if (p) p.remove(); }
+  chars = TM.stream(); pos = 0;
+  buildPassage(); updateCursor();
+});
 
 /* ガイド／プレビューへキー矩形を描く。要素はキーごとに再利用し、CSS transition で一括更新の変化を見せる */
 function paintRects(container, rects) {
@@ -802,7 +854,7 @@ guide.addEventListener("pointerdown", ev => {
   taps.push({ key, x, y, t: Date.now() });
   playTapSound();
   const pin = document.createElement("div");
-  pin.className = "tappin " + (TM.isLeft(key) ? "left" : "right");
+  pin.className = "tappin " + (isLeftKey(key) ? "left" : "right");
   pin.textContent = ch === " " ? "\u2423" : ch.toUpperCase();
   pin.style.left = (x * 100) + "%"; pin.style.top = (y * 100) + "%";
   guide.appendChild(pin); pins.push(pin);
@@ -853,12 +905,12 @@ function summaryNote() {
 function finishMeasure() {
   show("analysis");
   requestAnimationFrame(drawAnalysis);
-  const st = TM.stats(taps); const rc = TM.reach(taps);
+  const st = TM.stats(taps); const rc = TM.reach(taps, activeLayout().leftSet);
   const counts = TM.allKeys().filter(k => st[k])
     .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
   $("summary").textContent =
-    "タップ総数 " + taps.length + " 件（" + setsCompleted + "セット分）。左親指の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
-    "、右親指の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
+    "タップ総数 " + taps.length + " 件（" + setsCompleted + "セット分）。左側キー群の到達境界 x=" + (rc.left_max_x?.toFixed(3) ?? "-") +
+    "、右側キー群の到達境界 x=" + (rc.right_min_x?.toFixed(3) ?? "-") +
     "（中央のデッドゾーン幅 " + (rc.left_max_x != null && rc.right_min_x != null ? Math.max(0, rc.right_min_x - rc.left_max_x).toFixed(3) : "-") + "）。" +
     "キー別サンプル数：" + counts + "。" +
     " サンプルを増やしたい場合は「もう一周する」でタップを累積できます。" +
@@ -872,20 +924,20 @@ function drawAnalysis() {
   ctx.clearRect(0, 0, w, h); drawGridLines(ctx, w, h);
   ctx.strokeStyle = "rgba(31,41,55,.25)"; ctx.lineWidth = 1;
   ctx.strokeRect(0.5, 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
-  const rc = TM.reach(taps);
+  const rc = TM.reach(taps, activeLayout().leftSet);
   ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5;
   if (rc.left_max_x != null) { ctx.strokeStyle = "#2563eb"; ctx.beginPath(); ctx.moveTo(w * rc.left_max_x, 0); ctx.lineTo(w * rc.left_max_x, h); ctx.stroke(); }
   if (rc.right_min_x != null) { ctx.strokeStyle = "#ea580c"; ctx.beginPath(); ctx.moveTo(w * rc.right_min_x, 0); ctx.lineTo(w * rc.right_min_x, h); ctx.stroke(); }
   ctx.setLineDash([]);
   for (const t of taps) {
-    ctx.fillStyle = TM.isLeft(t.key) ? "rgba(37,99,235,.45)" : "rgba(234,88,12,.45)";
+    ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.45)" : "rgba(234,88,12,.45)";
     ctx.beginPath(); ctx.arc(w * t.x, h * t.y, 4, 0, Math.PI * 2); ctx.fill();
   }
   const st = TM.stats(taps);
   ctx.font = "600 13px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const k of Object.keys(st)) {
     const s = st[k];
-    ctx.strokeStyle = TM.isLeft(k) ? "rgba(37,99,235,.8)" : "rgba(234,88,12,.8)"; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = isLeftKey(k) ? "rgba(37,99,235,.8)" : "rgba(234,88,12,.8)"; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(w * s.cx, h * s.cy, Math.max(3, w * s.sx), Math.max(3, h * s.sy), 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#111827";
     ctx.beginPath(); ctx.arc(w * s.cx, h * s.cy, 3, 0, Math.PI * 2); ctx.fill();
@@ -903,7 +955,7 @@ function proposalStats() {
   return out;
 }
 function currentProposalRects() {
-  return TM.proposal(proposalStats(), proposalOptions());
+  return TM.proposal(proposalStats(), proposalOptions(), activeLayout().rows);
 }
 function excludeMode() { return $("opt-exclude-mode").checked; }
 function toggleExclude(key) {
@@ -950,9 +1002,9 @@ function buildProposalKeyboard() {
     b.textContent = trialKeyLabel(rc.key);
     b.setAttribute("aria-label", trialKeyLabel(rc.key));
     b.style.left = "calc(" + (rc.x * 100 / TM.COLS) + "% + 2px)";
-    b.style.top = "calc(" + (rc.y * 100 / TM.ROWS.length) + "% + 2px)";
+    b.style.top = "calc(" + (rc.y * 100 / activeLayout().rows.length) + "% + 2px)";
     b.style.width = "calc(" + (rc.width * 100 / TM.COLS) + "% - 4px)";
-    b.style.height = "calc(" + (100 / TM.ROWS.length) + "% - 4px)";
+    b.style.height = "calc(" + (100 / activeLayout().rows.length) + "% - 4px)";
     if (excludeMode() && /^[a-z]$/.test(rc.key)) b.classList.add("armed");
     b.addEventListener("pointerdown", ev => {
       ev.preventDefault();
@@ -972,18 +1024,18 @@ function download(name, obj) {
 $("btn-to-proposal").addEventListener("click", () => { show("proposal"); requestAnimationFrame(buildProposalKeyboard); });
 $("btn-back-analysis").addEventListener("click", () => { show("analysis"); requestAnimationFrame(drawAnalysis); });
 $("btn-dl-measure").addEventListener("click", () => {
-  const mj = TM.buildMeasurementJSON(taps);
-  mj.base_layout = baseLayoutId; mj.sets_completed = setsCompleted;
+  const mj = TM.buildMeasurementJSON(taps, undefined, activeLayout());
+  mj.base_layout = baseLayoutId; mj.base_layout_label = activeLayout().label; mj.sets_completed = setsCompleted;
   download("tap-measure-data.json", mj);
 });
-$("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps)));
+$("btn-dl-points").addEventListener("click", () => download("tap-points.json", TM.buildTapPointsJSON(taps, activeLayout().rows)));
 $("btn-open-editor").addEventListener("click", () => {
-  try { localStorage.setItem("acf:custard-handoff", JSON.stringify(TM.buildCustard(currentProposalRects()))); } catch (e) {}
+  try { localStorage.setItem("acf:custard-handoff", JSON.stringify(TM.buildCustard(currentProposalRects(), activeLayout()))); } catch (e) {}
   location.href = "../editor/";
 });
 $("btn-next-set").addEventListener("click", beginSet);
 $("btn-finish-sets").addEventListener("click", finishMeasure);
-$("btn-dl-custard").addEventListener("click", () => download("tap-measured-qwerty.json", TM.buildCustard(currentProposalRects())));
+$("btn-dl-custard").addEventListener("click", () => download(activeLayout().custard.file, TM.buildCustard(currentProposalRects(), activeLayout())));
 $("opt-punct").addEventListener("change", buildProposalKeyboard);
 $("opt-exclude-mode").addEventListener("change", buildProposalKeyboard);
 $("btn-more-round").addEventListener("click", beginSet);
