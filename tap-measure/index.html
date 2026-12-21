@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>親指タップ計測 | Azuki Custard Factory</title>
+<meta name="description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Azuki Custard Factory">
+<meta property="og:title" content="親指タップ計測 | Azuki Custard Factory">
+<meta property="og:description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
+<meta property="og:url" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/tap-measure/">
+<meta property="og:image" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="親指タップ計測 | Azuki Custard Factory">
+<meta name="twitter:description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
+<meta name="twitter:image" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/ogp.png">
 <style>
   :root { --accent:#0f766e; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -109,6 +122,7 @@
   #share-text { width:100%; box-sizing:border-box; min-height:84px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; resize:vertical; }
   #share-panel .share-actions { margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; }
   #share-note { margin-top:8px; font-size:13px; color:var(--sub); min-height:1em; }
+  #share-panel .share-hint { margin-top:8px; font-size:13px; color:var(--sub); }
   #ba-panel { margin-top:10px; text-align:center; }
   #ba-panel img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px; background:#fff; }
   #ba-panel .gif-actions { margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
@@ -215,6 +229,7 @@
       <button id="btn-share-x">Xでポスト</button>
       <button id="btn-ba">ビフォーアフター画像を作る</button>
     </div>
+    <div class="share-hint">「Xでポスト」はテキストのみで、GIFは添付されません。GIFを添付して投稿する場合は「GIFを共有」からどうぞ。</div>
     <div id="ba-panel" class="hidden">
       <img id="ba-img" alt="初期レイアウトと最終形を並べたビフォーアフター画像">
       <div class="gif-actions">
