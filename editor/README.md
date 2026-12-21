@@ -1,6 +1,6 @@
-# Custard エディタ（editor）— Azuki Custard Factory
+# Custard エディタ（editor）— azookey kitchen
 
-azooKey のカスタムタブ（Custard JSON）をブラウザで編集する静的ページ。サイト「Azuki Custard Factory」の別ページで、親指タップ計測（`tap-measure/`）と同じ GitHub Pages サイト内に公開される。外部 CDN・フレームワーク不使用。
+azooKey のカスタムタブ（Custard JSON）をブラウザで編集する静的ページ。サイト「azookey kitchen」の別ページで、親指タップ計測（`tap-measure/`）と同じ GitHub Pages サイト内に公開される。外部 CDN・フレームワーク不使用。
 
 ## 使い方
 

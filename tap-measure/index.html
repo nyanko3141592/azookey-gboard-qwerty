@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>親指タップ計測 | Azuki Custard Factory</title>
+<title>親指タップ計測 | azookey kitchen</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <meta name="description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Azuki Custard Factory">
-<meta property="og:title" content="親指タップ計測 | Azuki Custard Factory">
+<meta property="og:site_name" content="azookey kitchen">
+<meta property="og:title" content="親指タップ計測 | azookey kitchen">
 <meta property="og:description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
 <meta property="og:url" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/tap-measure/">
 <meta property="og:image" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="親指タップ計測 | Azuki Custard Factory">
+<meta name="twitter:title" content="親指タップ計測 | azookey kitchen">
 <meta name="twitter:description" content="画面を見ずに打ったタップを計測して、自分の親指に合うよう azooKey 用キーボードのキー幅・高さ・位置を最適化します。">
 <meta name="twitter:image" content="https://nyanko3141592.github.io/azookey-gboard-qwerty/ogp.png">
 <style>
@@ -166,11 +168,16 @@
   /* 中断した計測の再開ボックス */
   #resume-box { background:#f0fdfa; border:1px solid #5eead4; border-radius:10px; padding:12px 14px; margin:14px 0; }
   #resume-box p { margin:0 0 10px; }
+  .rw-row { display:flex; align-items:center; gap:10px; margin:5px 0; }
+  .rw-row label { width:6em; font-size:13px; }
+  .rw-row input[type=range] { flex:1; }
+  .rw-val { width:1.6em; text-align:right; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
 <div id="brand">
-  <span class="name">Azuki Custard Factory</span>
+  <img src="../icon-b-192.png" alt="" style="width:24px;height:24px;border-radius:6px;">
+  <span class="name">azookey kitchen</span>
   <nav>
     <a href="../">トップ</a>
     <span class="here">親指タップ計測</span>
@@ -206,6 +213,12 @@
       <label><input type="radio" name="row-weights" value="equal" checked> 均等</label>
       <label><input type="radio" name="row-weights" value="space-wide"> スペース段を広く</label>
       <label><input type="radio" name="row-weights" value="letters-wide"> 文字段を広く</label>
+      <label><input type="radio" name="row-weights" value="custom"> カスタム</label>
+    </div>
+    <div class="set-select" id="custom-weights-box">
+      <span class="options-title">行ごとの高さ</span>
+      <span id="row-weight-sliders"></span>
+      <small>1〜4（グリッド単位）。スライダーを動かすとカスタムになります。</small>
     </div>
     <div class="set-select" role="radiogroup" aria-label="文章セット">
       <span class="options-title">文章セット</span>
@@ -971,7 +984,8 @@ let taps = [], pins = [];
 let excluded = new Set();   /* 提案から除外中の文字キー（計測データには影響しない） */
 let baseLayoutId = "qwerty-standard";
 let numberRow = false;      /* 数字段（最上段）を付けるか */
-let weightPreset = "equal"; /* 行の高さ配分プリセット */
+let weightPreset = "equal";
+let customWeights = null; /* カスタム高さ配分（整数グリッド単位）。null ならプリセット */ /* 行の高さ配分プリセット */
 let region = { x: 0, y: 0, w: 1, h: 1 };  /* キーボード領域（#guide-wrap 内の割合 0〜1）。利用者が決める */
 let regionReturn = null;    /* 領域調整の戻り先："start" | "measure" */
 let regionPrev = null;      /* 調整前の領域（キャンセルで復元／決定時のタップ座標変換に使う） */
@@ -989,7 +1003,11 @@ function effectiveLayout() {
   };
 }
 function currentRows() { return effectiveLayout().rows; }
-function currentWeights() { return TM.rowHeightWeights(weightPreset, currentRows().length); }
+function currentWeights() {
+  const n = currentRows().length;
+  if (customWeights && customWeights.length === n) return customWeights.slice();
+  return TM.rowHeightWeights(weightPreset === "custom" ? "equal" : weightPreset, n);
+}
 function totalUnits() { return currentWeights().reduce((a, b) => a + b, 0); }
 function isLeftKey(k) { return TM.isLeft(k, effectiveLayout().leftSet); }
 let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
@@ -1025,6 +1043,58 @@ function snapshotRects(rects) { return rects.map(r => ({ key: r.key, x: r.x, y: 
     wrap.appendChild(lab);
   });
 }
+
+/* 行ごとの高さ自由設定：スライダー（1〜4の整数＝Custard のグリッド単位）。
+   動かすと自動で「カスタム」になる。プリセットを選ぶとスライダーも同期する */
+function syncLayoutVarsFromUI() { baseLayoutId = selectedBaseLayout(); numberRow = selectedNumberRow(); }
+function weightRowLabels() {
+  const rows = currentRows();
+  return rows.map((row, i) => {
+    if (numberRow && i === 0) return "数字段";
+    if (i === rows.length - 1) return "スペース段";
+    const li = numberRow ? i - 1 : i;
+    return ["上段", "中段", "下段"][li] || (li + 1) + "段目";
+  });
+}
+function renderWeightSliders() {
+  const box = $("row-weight-sliders");
+  if (!box) return;
+  syncLayoutVarsFromUI();
+  const ws = currentWeights();
+  const labels = weightRowLabels();
+  box.innerHTML = "";
+  ws.forEach((w, i) => {
+    const div = document.createElement("div");
+    div.className = "rw-row";
+    const lab = document.createElement("label");
+    lab.textContent = labels[i];
+    const inp = document.createElement("input");
+    inp.type = "range"; inp.min = "1"; inp.max = "4"; inp.step = "1"; inp.value = w;
+    const val = document.createElement("span");
+    val.className = "rw-val"; val.textContent = w;
+    inp.addEventListener("input", () => {
+      val.textContent = inp.value;
+      const r = document.querySelector("input[name=\"row-weights\"][value=\"custom\"]");
+      if (r) r.checked = true;
+    });
+    div.appendChild(lab); div.appendChild(inp); div.appendChild(val);
+    box.appendChild(div);
+  });
+}
+function readWeightSliders() {
+  return Array.from(document.querySelectorAll("#row-weight-sliders input[type=range]"))
+    .map(i => Math.max(1, Math.min(4, parseInt(i.value, 10) || 1)));
+}
+document.querySelectorAll("input[name=\"number-row\"]").forEach(el =>
+  el.addEventListener("change", () => { customWeights = null; renderWeightSliders(); }));
+document.querySelectorAll("input[name=\"base-layout\"]").forEach(el =>
+  el.addEventListener("change", () => { customWeights = null; renderWeightSliders(); }));
+document.querySelectorAll("input[name=\"row-weights\"]").forEach(el =>
+  el.addEventListener("change", () => {
+    if (el.value !== "custom") { customWeights = null; weightPreset = el.value; }
+    renderWeightSliders();
+  }));
+renderWeightSliders();
 
 /* 文章表示を組み立てる。英語文は文字スパン、ローマ字文は「日本語セグメント＋
    上に想定ローマ字（ルビ位置）」で描く。完了済みの文は done 表示で描き直す */
@@ -1175,6 +1245,7 @@ function startMeasure() {
   baseLayoutId = selectedBaseLayout();
   numberRow = selectedNumberRow();
   weightPreset = selectedWeightPreset();
+  customWeights = weightPreset === "custom" ? readWeightSliders() : null;
   taps = [];
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
@@ -1673,6 +1744,7 @@ $("btn-dl-measure").addEventListener("click", () => {
   mj.base_layout = baseLayoutId; mj.base_layout_label = activeLayout().label; mj.sets_completed = setsCompleted;
   mj.number_row = numberRow;
   mj.row_height_weights = currentWeights();
+  mj.row_height_mode = customWeights ? "custom" : weightPreset;
   /* 利用者が決めたキーボード領域の寸法（ピクセル実寸と、ステージ内の割合） */
   mj.region = {
     width_px: guideSize ? Math.round(guideSize.w) : null,
@@ -1715,7 +1787,7 @@ function saveState() {
   if (phase === "intro") return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 1, phase, baseLayoutId, numberRow, weightPreset, region, setId: TM.activeSentenceSet().id, plannedSets,
+      v: 1, phase, baseLayoutId, numberRow, weightPreset, customWeights, region, setId: TM.activeSentenceSet().id, plannedSets,
       setsCompleted, sentencesDone, sentIdx, sentRanges, sentTapsStart,
       taps, guideRects, layoutHistory, excluded: [...excluded],
       setCompletePending, soundOn,
@@ -1747,6 +1819,7 @@ function resumeFromSave(s) {
   baseLayoutId = s.baseLayoutId || "qwerty-standard";
   numberRow = !!s.numberRow;
   weightPreset = s.weightPreset || "equal";
+  customWeights = Array.isArray(s.customWeights) ? s.customWeights : null;
   if (s.region && [s.region.x, s.region.y, s.region.w, s.region.h].every(v => typeof v === "number" && isFinite(v))) {
     region = { x: Math.min(1, Math.max(0, s.region.x)), y: Math.min(1, Math.max(0, s.region.y)),
       w: Math.min(1, Math.max(0.05, s.region.w)), h: Math.min(1, Math.max(0.05, s.region.h)) };
@@ -2070,7 +2143,7 @@ $("btn-dl-gif").addEventListener("click", () => {
   if (!gifUrl) return;
   const a = document.createElement("a");
   a.href = gifUrl;
-  a.download = "azuki-optimization.gif";
+  a.download = "azookey-kitchen-optimization.gif";
   a.click();
 });
 
@@ -2082,8 +2155,8 @@ let shareTextDirty = false;
 let baUrl = null, baBlob = null;
 function defaultShareText() {
   return "自分のタップの癖で、キーボードがここまで育った。点がわたしの打点、キーが寄ってきた形。\n" +
-    "タップを計測して最適化していくキーボード作り「Azuki Custard Factory」で作りました。\n" +
-    SHARE_SITE_URL + "\n#AzukiCustardFactory #azooKey";
+    "タップを計測して最適化していくキーボード作り「azookey kitchen」で作りました。\n" +
+    SHARE_SITE_URL + "\n#azookeykitchen #azooKey";
 }
 function shareText() { return $("share-text").value.trim(); }
 function setShareNote(msg) { $("share-note").textContent = msg; }
@@ -2121,7 +2194,7 @@ $("btn-share-gif").addEventListener("click", async () => {
   $("gif-img").src = url;
   $("gif-panel").classList.remove("hidden");
   const blob = await blobFromUrl(url);
-  await shareImage(blob, "azuki-optimization.gif", "image/gif");
+  await shareImage(blob, "azookey-kitchen-optimization.gif", "image/gif");
 });
 $("btn-share-x").addEventListener("click", () => {
   const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText());
@@ -2162,8 +2235,8 @@ $("btn-ba").addEventListener("click", () => {
     setShareNote("ビフォーアフター画像を作りました。");
   }, "image/png");
 });
-$("btn-dl-ba").addEventListener("click", () => { if (baUrl) downloadUrl(baUrl, "azuki-before-after.png"); });
-$("btn-share-ba").addEventListener("click", async () => { if (baBlob) await shareImage(baBlob, "azuki-before-after.png", "image/png"); });
+$("btn-dl-ba").addEventListener("click", () => { if (baUrl) downloadUrl(baUrl, "azookey-kitchen-before-after.png"); });
+$("btn-share-ba").addEventListener("click", async () => { if (baBlob) await shareImage(baBlob, "azookey-kitchen-before-after.png", "image/png"); });
 </script>
 </body>
 </html>
