@@ -397,14 +397,15 @@
 /* ========= コアロジック（DOM非依存・検証可能） ========= */
 const TapMeasure = (() => {
   const COLS = 30;
-  /* 「-」はローマ字の長音「ー」を打つための正規のキー（適応対象）。位置は各配列の
-     標準配置に従う：QWERTY／Colemak では標準で「-」のある上段の右端、Dvorak では
+  /* 「-」はローマ字の長音「ー」を打つための正規のキー（適応対象）。位置は
+     QWERTY／Colemak では本人の決定により標準（上段）ではなく Gboard 式の中段
+     （ホーム段）の右端（QWERTY は L の右、Colemak は O の右）に置く。Dvorak は
      ANSI DSK の標準どおり中段（ホーム段）の右端（aoeuidhtns-）。
      大西配列は公式並びの中段に「ー」キー自体があるため、そちらが長音キーになる
      （BASE_LAYOUTS の minusKey で対応付ける） */
   const ROWS = [
-    ["q","w","e","r","t","y","u","i","o","p","-"],
-    ["a","s","d","f","g","h","j","k","l"],
+    ["q","w","e","r","t","y","u","i","o","p"],
+    ["a","s","d","f","g","h","j","k","l","-"],
     ["z","x","c","v","b","n","m"],
     ["space_left","space_right"],
   ];
@@ -419,8 +420,8 @@ const TapMeasure = (() => {
   const DVORAK_LEFT = new Set(["p","y","a","o","e","u","i","q","j","k","x","space_left"]);
   /* Colemak（公式 colemak.com）: 上段 qwfp gjluy; / 中段 arstd hneio / 下段 zxcvb km の英字のみ */
   const COLEMAK_ROWS = [
-    ["q","w","f","p","g","j","l","u","y","-"],
-    ["a","r","s","t","d","h","n","e","i","o"],
+    ["q","w","f","p","g","j","l","u","y"],
+    ["a","r","s","t","d","h","n","e","i","o","-"],
     ["z","x","c","v","b","k","m"],
     ["space_left","space_right"],
   ];
@@ -775,7 +776,7 @@ const TapMeasure = (() => {
   /* ベース配列（作りたいレイアウト）のプリセット。計測はこの配列に沿って最適化していく。
      leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。
      minusKey はローマ字の長音「ー」（入力文字は "-"）に対応するガイド上のキー。
-     QWERTY／Colemak は標準どおり上段右端、Dvorak は ANSI DSK の標準どおり中段右端に足した "-" キー、大西配列は公式並びの中段にある
+     QWERTY／Colemak は本人の決定で Gboard 式の中段右端、Dvorak は ANSI DSK の標準どおり中段右端に足した "-" キー、大西配列は公式並びの中段にある
      "ー" キーそのものが長音キーになる */
   const BASE_LAYOUTS = [
     { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS, leftSet: LEFT, minusKey: "-",
