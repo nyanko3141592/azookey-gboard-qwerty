@@ -68,6 +68,18 @@
     100% { box-shadow:0 0 0 14px rgba(15,118,110,0), 0 1px 2px rgba(0,0,0,.08); }
   }
   .guide-key.space { font-size:12px; color:var(--sub); }
+  /* Delete／Enter は機能キー色にする */
+  .guide-key.fn { background:#dbeafe; border-color:#93c5fd; }
+  /* 次に押してほしいキー（Enter 確定・Delete 課題）の誘導 */
+  .guide-key.target { border-color:var(--accent); z-index:1; animation: targetpulse .7s ease-in-out infinite alternate; }
+  @keyframes targetpulse {
+    from { box-shadow:0 0 0 2px rgba(15,118,110,.35), 0 1px 2px rgba(0,0,0,.08); }
+    to { box-shadow:0 0 0 7px rgba(15,118,110,.10), 0 1px 2px rgba(0,0,0,.08); }
+  }
+  /* 打ち直し課題：間違えた字は赤＋打ち消し線、正しく打ち直すと done 色になる */
+  #passage .ch.wrong { color:#dc2626; text-decoration:line-through; }
+  #passage .drill-jp { font-family:-apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif;
+    font-size:20px; margin-right:12px; color:var(--sub); }
   #base-layout-options { display:contents; }
   #adapt-preview { position:relative; width:100%; aspect-ratio:2.1; background:#f9fafb; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-top:8px; }
   /* 分析・提案キャンバスも計測グリッドと同一の表示スケールにする（DPR倍率で拡大表示しない） */
@@ -385,8 +397,11 @@
 /* ========= コアロジック（DOM非依存・検証可能） ========= */
 const TapMeasure = (() => {
   const COLS = 30;
+  /* 上段右端の「-」はローマ字の長音「ー」を打つための正規のキー（適応対象）。
+     大西配列だけは公式並びの中段に「ー」キー自体があるため、そちらが長音キーになる
+     （BASE_LAYOUTS の minusKey で対応付ける） */
   const ROWS = [
-    ["q","w","e","r","t","y","u","i","o","p"],
+    ["q","w","e","r","t","y","u","i","o","p","-"],
     ["a","s","d","f","g","h","j","k","l"],
     ["z","x","c","v","b","n","m"],
     ["space_left","space_right"],
@@ -394,7 +409,7 @@ const TapMeasure = (() => {
   const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
   /* Dvorak（ANSI DSK）: 上段 ',.pyfgcrl / 中段 aoeuidhtns / 下段 ;qjkxbmwvz の英字のみを抜き出した並び */
   const DVORAK_ROWS = [
-    ["p","y","f","g","c","r","l"],
+    ["p","y","f","g","c","r","l","-"],
     ["a","o","e","u","i","d","h","t","n","s"],
     ["q","j","k","x","b","m","w","v","z"],
     ["space_left","space_right"],
@@ -402,7 +417,7 @@ const TapMeasure = (() => {
   const DVORAK_LEFT = new Set(["p","y","a","o","e","u","i","q","j","k","x","space_left"]);
   /* Colemak（公式 colemak.com）: 上段 qwfp gjluy; / 中段 arstd hneio / 下段 zxcvb km の英字のみ */
   const COLEMAK_ROWS = [
-    ["q","w","f","p","g","j","l","u","y"],
+    ["q","w","f","p","g","j","l","u","y","-"],
     ["a","r","s","t","d","h","n","e","i","o"],
     ["z","x","c","v","b","k","m"],
     ["space_left","space_right"],
@@ -410,7 +425,9 @@ const TapMeasure = (() => {
   const COLEMAK_LEFT = new Set(["q","w","f","p","g","a","r","s","t","d","z","x","c","v","b","space_left"]);
   /* 大西配列（公式サイト o24.works 配布の azooKey 用 JSON と Karabiner 設定で確認した並び）:
      上段 q l u 、 。 f w r y p / 中段 e i a o ー k t n s h / 下段 z x c v ・ g d m j b
-     段内の句読点キーは公式配置での相対位置を保つために含める（文章には現れないのでタップは付かず、適応時は前回位置を保つ） */
+     段内の句読点キー（、。・）は公式配置での相対位置を保つために含める（文章には現れないので
+     タップは付かず、適応時は前回位置を保つ）。ただし中段の「ー」は長音キーそのものなので例外で、
+     ローマ字モードでは「-」の入力先としてタップ対象になる（minusKey="ー"） */
   const ONISHI_ROWS = [
     ["q","l","u","、","。","f","w","r","y","p"],
     ["e","i","a","o","ー","k","t","n","s","h"],
@@ -423,14 +440,21 @@ const TapMeasure = (() => {
   const DIGIT_ROW = ["1","2","3","4","5","6","7","8","9","0"];
   const DIGIT_LEFT = new Set(["1","2","3","4","5"]);
   /* タイピング文章セット
-     english：全26文字をカバーするパングラム3本（英小文字＋スペース）
-     romaji ：漢字混じりの日本語文8本。表示は日本語文で、その上に「想定ローマ字」を
-              ルビのように添えてガイドにする。入力はタイピングゲーム式に、かな読みから
-              生成したローマ字経路で受け付け、表記ゆれ（し＝si/shi/ci、ち＝ti/chi、
-              つ＝tu/tsu、ふ＝hu/fu、じ＝zi/ji、しゃ＝sya/sha、ん＝n/nn、促音＝子音の
-              重ね／xtu／ltu など）をすべて吸収する。記録されるキーは、実際に進んだ
-              経路の次の1文字。ローマ字日本語は分かち書きしないためスペースは打たない
-     both   ：両方の合算 */
+     english：全26文字をカバーするパングラム3本（英小文字＋スペース）＋打ち直し課題1本
+     romaji ：漢字混じりの日本語文12本＋打ち直し課題2本。表示は日本語文で、その上に
+              「想定ローマ字」をルビのように添えてガイドにする。入力はタイピングゲーム式に、
+              かな読みから生成したローマ字経路で受け付け、表記ゆれ（し＝shi/si/ci、
+              ち＝chi/ti、つ＝tsu/tu、ふ＝fu/hu、じ＝ji/zi、しゃ＝sha/sya、
+              ちゃ＝cha/tya/cya、じゃ＝ja/zya/jya、ん＝n/nn、促音＝子音の重ね／xtu／ltu、
+              を＝wo/o、長音＝- など）をすべて吸収する。記録されるキーは、実際に進んだ
+              経路の次の1文字。ローマ字日本語は分かち書きしないためスペースは打たない。
+              文章は「Q 以外の全英字＋長音（-）」に必ずサンプルが付くよう設計してある：
+              c は ち／ちゃ／ちょ（と し の ci）、f は ふ／ふぃ、j は じ／じゅ、v は ゔぁ、
+              x／l は促音の xtu／ltu 経路、p は ぱ／ぺ、長音は コーヒー／ノート／ケーキ等で担保する
+     both   ：両方の合算
+     全モード共通：1文（課題含む）を打ち終えるごとに Enter で確定する場面があり、
+     打ち直し課題（drill）では Delete で間違えた字を消して打ち直す。Enter／Delete の
+     タップも文字キーと同じく記録・分析・適応・提案の対象になる */
   const ENGLISH_SENTENCES = [
     "the quick brown fox jumps over the lazy dog",
     "pack my box with five dozen liquor jugs",
@@ -451,17 +475,51 @@ const TapMeasure = (() => {
       segments: [ { jp: "冬", kana: "ふゆ" }, { jp: "は", kana: "は" }, { jp: "雪", kana: "ゆき" }, { jp: "が", kana: "が" }, { jp: "降って", kana: "ふって" }, { jp: "寒い", kana: "さむい" }, { jp: "です", kana: "です" } ] },
     { jp: "近い駅でお茶を飲みます", kana: "ちかいえきでおちゃをのみます",
       segments: [ { jp: "近い", kana: "ちかい" }, { jp: "駅", kana: "えき" }, { jp: "で", kana: "で" }, { jp: "お茶", kana: "おちゃ" }, { jp: "を", kana: "を" }, { jp: "飲みます", kana: "のみます" } ] },
-    { jp: "かばんにパンと水を入れます", kana: "かばんにぱんとみずをいれます",
-      segments: [ { jp: "かばん", kana: "かばん" }, { jp: "に", kana: "に" }, { jp: "パン", kana: "ぱん" }, { jp: "と", kana: "と" }, { jp: "水", kana: "みず" }, { jp: "を", kana: "を" }, { jp: "入れます", kana: "いれます" } ] },
+    { jp: "かばんにパンとコーヒーを入れます", kana: "かばんにぱんとこーひーをいれます",
+      segments: [ { jp: "かばん", kana: "かばん" }, { jp: "に", kana: "に" }, { jp: "パン", kana: "ぱん" }, { jp: "と", kana: "と" }, { jp: "コーヒー", kana: "こーひー" }, { jp: "を", kana: "を" }, { jp: "入れます", kana: "いれます" } ] },
     { jp: "学校の前で雑誌を読みます", kana: "がっこうのまえでざっしをよみます",
       segments: [ { jp: "学校", kana: "がっこう" }, { jp: "の", kana: "の" }, { jp: "前", kana: "まえ" }, { jp: "で", kana: "で" }, { jp: "雑誌", kana: "ざっし" }, { jp: "を", kana: "を" }, { jp: "読みます", kana: "よみます" } ] },
+    { jp: "姉はヴァイオリンを弾きます", kana: "あねはゔぁいおりんをひきます",
+      segments: [ { jp: "姉", kana: "あね" }, { jp: "は", kana: "は" }, { jp: "ヴァイオリン", kana: "ゔぁいおりん" }, { jp: "を", kana: "を" }, { jp: "弾きます", kana: "ひきます" } ] },
+    { jp: "ノートにペンで予定を書きます", kana: "のーとにぺんでよていをかきます",
+      segments: [ { jp: "ノート", kana: "のーと" }, { jp: "に", kana: "に" }, { jp: "ペン", kana: "ぺん" }, { jp: "で", kana: "で" }, { jp: "予定", kana: "よてい" }, { jp: "を", kana: "を" }, { jp: "書きます", kana: "かきます" } ] },
+    { jp: "チョコレートケーキを作ります", kana: "ちょこれーとけーきをつくります",
+      segments: [ { jp: "チョコレート", kana: "ちょこれーと" }, { jp: "ケーキ", kana: "けーき" }, { jp: "を", kana: "を" }, { jp: "作ります", kana: "つくります" } ] },
+    { jp: "フィルムカメラで写真を撮ります", kana: "ふぃるむかめらでしゃしんをとります",
+      segments: [ { jp: "フィルム", kana: "ふぃるむ" }, { jp: "カメラ", kana: "かめら" }, { jp: "で", kana: "で" }, { jp: "写真", kana: "しゃしん" }, { jp: "を", kana: "を" }, { jp: "撮ります", kana: "とります" } ] },
   ];
   function enUnit(text) { return { type: "en", text }; }
   function romajiUnit(s) { return { type: "romaji", jp: s.jp, kana: s.kana, segments: s.segments }; }
+  /* 打ち直し課題（drill）：word が正しい綴り、prefilled が「間違えて打たれた」状態。
+     prefilled と word の共通接頭辞まで Delete で消し、残りを打ち直して Enter で確定する。
+     Delete／Enter を自然に押す場面を作り、そのタップも計測対象にするためのユニット */
+  function drillUnit(word, prefilled, jp) { return { type: "drill", word, prefilled, jp: jp || null }; }
+  const ENGLISH_UNITS = [
+    enUnit(ENGLISH_SENTENCES[0]),
+    drillUnit("dog", "doh"),
+    enUnit(ENGLISH_SENTENCES[1]),
+    enUnit(ENGLISH_SENTENCES[2]),
+  ];
+  const ROMAJI_UNITS = [
+    romajiUnit(ROMAJI_SENTENCES[0]),
+    romajiUnit(ROMAJI_SENTENCES[1]),
+    drillUnit("neko", "neku", "ねこ"),
+    romajiUnit(ROMAJI_SENTENCES[2]),
+    romajiUnit(ROMAJI_SENTENCES[3]),
+    romajiUnit(ROMAJI_SENTENCES[4]),
+    romajiUnit(ROMAJI_SENTENCES[5]),
+    romajiUnit(ROMAJI_SENTENCES[6]),
+    drillUnit("sakura", "sakupo", "さくら"),
+    romajiUnit(ROMAJI_SENTENCES[7]),
+    romajiUnit(ROMAJI_SENTENCES[8]),
+    romajiUnit(ROMAJI_SENTENCES[9]),
+    romajiUnit(ROMAJI_SENTENCES[10]),
+    romajiUnit(ROMAJI_SENTENCES[11]),
+  ];
   const SENTENCE_SETS = {
-    english: { id: "english", label: "英語", sentences: ENGLISH_SENTENCES.map(enUnit) },
-    romaji: { id: "romaji", label: "ローマ字日本語", sentences: ROMAJI_SENTENCES.map(romajiUnit) },
-    both: { id: "both", label: "両方", sentences: ENGLISH_SENTENCES.map(enUnit).concat(ROMAJI_SENTENCES.map(romajiUnit)) },
+    english: { id: "english", label: "英語", sentences: ENGLISH_UNITS },
+    romaji: { id: "romaji", label: "ローマ字日本語", sentences: ROMAJI_UNITS },
+    both: { id: "both", label: "両方", sentences: ENGLISH_UNITS.concat(ROMAJI_UNITS) },
   };
   let activeSetId = "both";
   let SENTENCES = SENTENCE_SETS[activeSetId].sentences;
@@ -471,7 +529,7 @@ const TapMeasure = (() => {
   }
   function activeSentenceSet() { return SENTENCE_SETS[activeSetId]; }
   function sentenceSetNote() {
-    if (activeSetId === "romaji") return "romaji sentences are shown as Japanese text with a romaji guide above; multiple spellings are accepted (si/shi/ci, ti/chi, tu/tsu, hu/fu, zi/ji, sya/sha, n/nn, sokuon doubling or xtu/ltu) and the recorded key is the letter of the path actually taken; romaji Japanese is typed without spaces, so space has almost no samples";
+    if (activeSetId === "romaji") return "romaji sentences are shown as Japanese text with a romaji guide above; multiple spellings are accepted (shi/si/ci, chi/ti, tsu/tu, fu/hu, ji/zi, sha/sya, cha/tya/cya, ja/zya/jya, n/nn, sokuon doubling or xtu/ltu, long vowel = - key) and the recorded key is the letter of the path actually taken; the sentence set is designed so every letter except q plus the - key receives samples; each unit ends with an Enter tap to confirm and correction drills record Delete taps; romaji Japanese is typed without spaces, so space has almost no samples";
     if (activeSetId === "both") return "sample counts per key depend on letter frequency across the English pangrams and the romaji-typed Japanese sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
     return "sample counts per key depend on letter frequency in the sentences; space side is judged from tap x (<0.5 left, >=0.5 right)";
   }
@@ -483,33 +541,35 @@ const TapMeasure = (() => {
   const ROMAJI_VARIANTS = {
     "あ": ["a"], "い": ["i"], "う": ["u"], "え": ["e"], "お": ["o"],
     "か": ["ka"], "き": ["ki"], "く": ["ku"], "け": ["ke"], "こ": ["ko"],
-    "さ": ["sa"], "し": ["si", "shi", "ci"], "す": ["su"], "せ": ["se"], "そ": ["so"],
-    "た": ["ta"], "ち": ["ti", "chi"], "つ": ["tu", "tsu"], "て": ["te"], "と": ["to"],
+    "さ": ["sa"], "し": ["shi", "si", "ci"], "す": ["su"], "せ": ["se"], "そ": ["so"],
+    "た": ["ta"], "ち": ["chi", "ti"], "つ": ["tsu", "tu"], "て": ["te"], "と": ["to"],
     "な": ["na"], "に": ["ni"], "ぬ": ["nu"], "ね": ["ne"], "の": ["no"],
-    "は": ["ha"], "ひ": ["hi"], "ふ": ["hu", "fu"], "へ": ["he"], "ほ": ["ho"],
+    "は": ["ha"], "ひ": ["hi"], "ふ": ["fu", "hu"], "へ": ["he"], "ほ": ["ho"],
     "ま": ["ma"], "み": ["mi"], "む": ["mu"], "め": ["me"], "も": ["mo"],
     "や": ["ya"], "ゆ": ["yu"], "よ": ["yo"],
     "ら": ["ra"], "り": ["ri"], "る": ["ru"], "れ": ["re"], "ろ": ["ro"],
     "わ": ["wa"], "ゐ": ["wi"], "ゑ": ["we"], "を": ["wo", "o"], "ん": ["n", "nn"],
     "が": ["ga"], "ぎ": ["gi"], "ぐ": ["gu"], "げ": ["ge"], "ご": ["go"],
-    "ざ": ["za"], "じ": ["zi", "ji"], "ず": ["zu"], "ぜ": ["ze"], "ぞ": ["zo"],
-    "だ": ["da"], "ぢ": ["di", "ji", "zi"], "づ": ["du", "zu"], "で": ["de"], "ど": ["do"],
+    "ざ": ["za"], "じ": ["ji", "zi"], "ず": ["zu"], "ぜ": ["ze"], "ぞ": ["zo"],
+    "だ": ["da"], "ぢ": ["ji", "di", "zi"], "づ": ["zu", "du"], "で": ["de"], "ど": ["do"],
     "ば": ["ba"], "び": ["bi"], "ぶ": ["bu"], "べ": ["be"], "ぼ": ["bo"],
     "ぱ": ["pa"], "ぴ": ["pi"], "ぷ": ["pu"], "ぺ": ["pe"], "ぽ": ["po"],
     "きゃ": ["kya"], "きゅ": ["kyu"], "きょ": ["kyo"],
-    "しゃ": ["sya", "sha"], "しゅ": ["syu", "shu"], "しょ": ["syo", "sho"],
-    "ちゃ": ["tya", "cha", "cya"], "ちゅ": ["tyu", "chu", "cyu"], "ちょ": ["tyo", "cho", "cyo"],
+    "しゃ": ["sha", "sya"], "しゅ": ["shu", "syu"], "しょ": ["sho", "syo"],
+    "ちゃ": ["cha", "tya", "cya"], "ちゅ": ["chu", "tyu", "cyu"], "ちょ": ["cho", "tyo", "cyo"],
     "にゃ": ["nya"], "にゅ": ["nyu"], "にょ": ["nyo"],
     "ひゃ": ["hya"], "ひゅ": ["hyu"], "ひょ": ["hyo"],
     "みゃ": ["mya"], "みゅ": ["myu"], "みょ": ["myo"],
     "りゃ": ["rya"], "りゅ": ["ryu"], "りょ": ["ryo"],
     "ぎゃ": ["gya"], "ぎゅ": ["gyu"], "ぎょ": ["gyo"],
-    "じゃ": ["zya", "ja", "jya"], "じゅ": ["zyu", "ju", "jyu"], "じょ": ["zyo", "jo", "jyo"],
-    "ぢゃ": ["dya", "ja", "zya"], "ぢゅ": ["dyu", "ju", "zyu"], "ぢょ": ["dyo", "jo", "zyo"],
+    "じゃ": ["ja", "zya", "jya"], "じゅ": ["ju", "zyu", "jyu"], "じょ": ["jo", "zyo", "jyo"],
+    "ぢゃ": ["ja", "dya", "zya"], "ぢゅ": ["ju", "dyu", "zyu"], "ぢょ": ["jo", "dyo", "zyo"],
     "びゃ": ["bya"], "びゅ": ["byu"], "びょ": ["byo"],
     "ぴゃ": ["pya"], "ぴゅ": ["pyu"], "ぴょ": ["pyo"],
     "ぁ": ["xa", "la"], "ぃ": ["xi", "li"], "ぅ": ["xu", "lu"], "ぇ": ["xe", "le"], "ぉ": ["xo", "lo"],
     "ゃ": ["xya", "lya"], "ゅ": ["xyu", "lyu"], "ょ": ["xyo", "lyo"],
+    "ふぁ": ["fa"], "ふぃ": ["fi"], "ふぇ": ["fe"], "ふぉ": ["fo"],
+    "ゔ": ["vu"], "ゔぁ": ["va"], "ゔぃ": ["vi"], "ゔぇ": ["ve"], "ゔぉ": ["vo"],
     "ー": ["-"],
   };
   const SMALL_KANA = new Set(["ゃ", "ゅ", "ょ", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゎ"]);
@@ -711,15 +771,18 @@ const TapMeasure = (() => {
     return out;
   }
   /* ベース配列（作りたいレイアウト）のプリセット。計測はこの配列に沿って最適化していく。
-     leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。 */
+     leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。
+     minusKey はローマ字の長音「ー」（入力文字は "-"）に対応するガイド上のキー。
+     QWERTY／Dvorak／Colemak は上段右端に足した "-" キー、大西配列は公式並びの中段にある
+     "ー" キーそのものが長音キーになる */
   const BASE_LAYOUTS = [
-    { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS, leftSet: LEFT,
+    { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS, leftSet: LEFT, minusKey: "-",
       custard: { identifier: "tap_measured_qwerty", name: "Tap Measured QWERTY", file: "tap-measured-qwerty.json" } },
-    { id: "dvorak", label: "Dvorak配列", rows: DVORAK_ROWS, leftSet: DVORAK_LEFT,
+    { id: "dvorak", label: "Dvorak配列", rows: DVORAK_ROWS, leftSet: DVORAK_LEFT, minusKey: "-",
       custard: { identifier: "tap_measured_dvorak", name: "Tap Measured Dvorak", file: "tap-measured-dvorak.json" } },
-    { id: "colemak", label: "Colemak配列", rows: COLEMAK_ROWS, leftSet: COLEMAK_LEFT,
+    { id: "colemak", label: "Colemak配列", rows: COLEMAK_ROWS, leftSet: COLEMAK_LEFT, minusKey: "-",
       custard: { identifier: "tap_measured_colemak", name: "Tap Measured Colemak", file: "tap-measured-colemak.json" } },
-    { id: "onishi", label: "大西配列", rows: ONISHI_ROWS, leftSet: ONISHI_LEFT,
+    { id: "onishi", label: "大西配列", rows: ONISHI_ROWS, leftSet: ONISHI_LEFT, minusKey: "ー",
       custard: { identifier: "tap_measured_onishi", name: "Tap Measured Onishi", file: "tap-measured-onishi.json" } },
   ];
   function baseLayoutById(id) { return BASE_LAYOUTS.find(b => b.id === id) || BASE_LAYOUTS[0]; }
@@ -737,6 +800,41 @@ const TapMeasure = (() => {
       yOff += h;
     });
     return rects;
+  }
+  /* 計測用 rows：ベース配列の rows に、文字最下段の右端へ "delete"、最下段
+     （スペース段）の右端へ "enter" を足したもの。ガイド表示・適応・分析・計測JSONは
+     この rows で動き、Delete／Enter のタップも文字キーと同じく記録・適応の対象になる。
+     配置提案（proposal）は従来どおりレイアウト rows から Delete／Enter を構造的に
+     置くが、その幅は計測した重心から決める */
+  function measureRows(rows) {
+    const rs = (rows || ROWS).map(r => r.slice());
+    if (rs.length >= 2) {
+      rs[rs.length - 2] = [...rs[rs.length - 2], "delete"];
+      rs[rs.length - 1] = [...rs[rs.length - 1], "enter"];
+    }
+    return rs;
+  }
+  /* ガイド初期形（計測用）：標準形のうえで、Delete／Enter に各 4/30 の幅を
+     それぞれの段の右端へ確保し、残りをその段のキーが比例で分け合う */
+  function standardMeasureRects(rows, weights) {
+    const rs = rows || ROWS;
+    const base = standardGuideRects(rs, weights);
+    const FW = 4 / COLS;
+    const out = [];
+    let i = 0;
+    rs.forEach((row, r) => {
+      const isFnRow = r === rs.length - 2 || r === rs.length - 1;
+      const scale = isFnRow ? 1 - FW : 1;
+      let y = 0, h = 0;
+      row.forEach(k => {
+        const rc = base[i++];
+        y = rc.y; h = rc.height;
+        out.push({ key: k, x: rc.x * scale, y: rc.y, width: rc.width * scale, height: rc.height });
+      });
+      if (r === rs.length - 2) out.push({ key: "delete", x: 1 - FW, y, width: FW, height: h });
+      if (r === rs.length - 1) out.push({ key: "enter", x: 1 - FW, y, width: FW, height: h });
+    });
+    return out;
   }
   /* 行の高さ配分プリセット。重みはそのまま Custard のグリッド単位になる
      （合計が column_count）。space-wide＝スペース段だけ2倍、letters-wide＝文字段を2倍 */
@@ -840,10 +938,11 @@ const TapMeasure = (() => {
     });
     return rects;
   }
-  /* タップ点のみの素データ：キー別に分けた生タップ座標だけの JSON（AI 読み込み用） */
+  /* タップ点のみの素データ：キー別に分けた生タップ座標だけの JSON（AI 読み込み用）。
+     Delete／Enter の点も含めるため、キーの走査は計測用 rows（measureRows）で行う */
   function buildTapPointsJSON(taps, rows) {
     const out = {};
-    for (const k of allKeys(rows)) {
+    for (const k of allKeys(measureRows(rows))) {
       const kt = taps.filter(t => t.key === k);
       if (kt.length) out[k] = kt.map(t => ({ x: Math.round(t.x * 10000) / 10000, y: Math.round(t.y * 10000) / 10000 }));
     }
@@ -904,8 +1003,12 @@ const TapMeasure = (() => {
       if (isDigitRow(rs[r])) allocateRowEven(rects, rs[r], yOff[r], ws[r]);
       else allocateRow(rects, rs[r], yOff[r], ws[r], 0, COLS, st);
     }
+    /* Delete／Enter の幅：計測サンプルがある場合は重心から決める（右端を固定し、
+       中心が右端からどれだけ内側にあるかで幅を 3〜6 ユニットに割り付ける）。
+       サンプルがなければ従来どおり 4 ユニット */
+    const fnW = s => s ? Math.max(3, Math.min(6, Math.round(2 * (1 - s.cx) * COLS))) : 4;
     /* Delete は文字最下段の右端に置くため、その幅だけ文字キー列を左へ寄せる */
-    const deleteW = options.functions ? 4 : 0;
+    const deleteW = options.functions ? fnW(st.delete) : 0;
     if (isDigitRow(rs[lastLetter])) allocateRowEven(rects, rs[lastLetter], yOff[lastLetter], ws[lastLetter]);
     else allocateRow(rects, rs[lastLetter], yOff[lastLetter], ws[lastLetter], 0, COLS - deleteW, st);
     if (options.functions) rects.push({ key: "delete", x: COLS - deleteW, y: yOff[lastLetter], width: deleteW, height: ws[lastLetter] });
@@ -914,7 +1017,7 @@ const TapMeasure = (() => {
        カンマとピリオドはスペースの左右近傍、Enter は右下端に置く。
        y と高さは高さ配分の重み（グリッド単位）で決まる */
     const sy = yOff[rs.length - 1], sh = ws[rs.length - 1];
-    const enterW = options.functions ? 4 : 0;
+    const enterW = options.functions ? fnW(st.enter) : 0;
     const periodW = options.punctuation ? 3 : 0;
     const commaW = options.punctuation ? 3 : 0;
     const periodX = COLS - enterW - periodW;
@@ -944,11 +1047,12 @@ const TapMeasure = (() => {
     const st = robustStats(taps);
     const lrows = layout && layout.rows ? layout.rows : ROWS;
     const lleft = layout && layout.leftSet ? layout.leftSet : LEFT;
+    const mrows = measureRows(lrows);   /* Delete／Enter もキー別集計に含める */
     const keys = {};
-    for (const k of allKeys(lrows)) {
+    for (const k of allKeys(mrows)) {
       const kt = taps.filter(t => t.key === k);
       keys[k] = {
-        row: rowOf(k, lrows), hand: isLeft(k, lleft) ? "left" : "right",
+        row: rowOf(k, mrows), hand: isLeft(k, lleft) ? "left" : "right",
         taps: kt.map(t => ({ x: t.x, y: t.y, t: t.t })),
         centroid: st[k] ? { x: st[k].cx, y: st[k].cy } : null,
         std: st[k] ? { x: st[k].sx, y: st[k].sy } : null,
@@ -959,7 +1063,9 @@ const TapMeasure = (() => {
       created_at: createdAt || new Date().toISOString(),
       coordinate: "normalized 0..1 within guide keyboard area",
       measurement_mode: "typing_sentences", sentence_set: activeSetId,
-      sentences: SENTENCES.map(u => u.type === "en" ? { type: "en", text: u.text } : { type: "romaji", jp: u.jp, kana: u.kana }),
+      sentences: SENTENCES.map(u => u.type === "en" ? { type: "en", text: u.text }
+        : u.type === "drill" ? { type: "drill", word: u.word, prefilled: u.prefilled, jp: u.jp }
+        : { type: "romaji", jp: u.jp, kana: u.kana }),
       rounds_completed: 0, /* ローマ字は経路でタップ数が変わるため、UI が実績（完了セット数＋文の進捗）で上書きする */
       note: sentenceSetNote(),
       keys, reach: reach(taps, lleft),
@@ -1018,7 +1124,7 @@ const TapMeasure = (() => {
     get SENTENCES() { return SENTENCES; },
     spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, robustStats, reach, proposal, buildMeasurementJSON, buildCustard,
     parseKanaMorae, romajiMoraeForUnit, createRomajiEngine,
-    BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON,
+    BASE_LAYOUTS, baseLayoutById, standardGuideRects, measureRows, standardMeasureRects, adaptGuideRects, buildTapPointsJSON,
     DIGIT_ROW, DIGIT_LEFT, rowHeightWeights, proposeRowHeights };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
@@ -1051,11 +1157,19 @@ function effectiveLayout() {
     id: base.id + "+num", label: base.label + "＋数字段",
     rows: [TM.DIGIT_ROW, ...base.rows],
     leftSet: new Set([...TM.DIGIT_LEFT, ...base.leftSet]),
+    minusKey: base.minusKey,
     custard: { identifier: base.custard.identifier + "_num", name: base.custard.name + " +Num",
       file: base.custard.file.replace(/\.json$/, "-num.json") },
   };
 }
 function currentRows() { return effectiveLayout().rows; }
+/* ローマ字の長音「ー」（入力文字 "-"）に対応するガイド上のキー。大西配列では "ー" */
+function minusKey() { return effectiveLayout().minusKey || "-"; }
+/* 記録キー → ローマ字エンジンへ渡す入力文字（長音キーの読み替えと、英字以外の除外） */
+function inputLetterForKey(k) {
+  if (k === minusKey()) return "-";
+  return /^[a-z]$/.test(k) ? k : null;
+}
 function currentWeights() {
   const n = currentRows().length;
   if (customWeights && customWeights.length === n) return customWeights.slice();
@@ -1095,7 +1209,7 @@ let sentencesDone = 0;      /* 累計で打ち終えた文の数 */
 let setCompletePending = false; /* セットを打ち切り、適応画面を経た状態か（分析からの戻り先の判定） */
 let phase = "intro";        /* intro | measure | adapt | analysis | proposal */
 let lastAdaptFrom = null;   /* 直近の適応の直前の矩形（適応画面プレビューのアニメーション用） */
-let guideRects = TM.standardGuideRects();  /* 現在のガイド形状（セット完了ごとに一括更新。計測中は固定） */
+let guideRects = TM.standardMeasureRects();  /* 現在のガイド形状（Delete／Enter 含む。文完了ごとに更新。計測中は固定） */
 let guideSize = null;       /* 計測開始時に記録したガイド領域のピクセル寸法 {w, h}。分析描画のアスペクト保持に使う */
 let layoutHistory = [];     /* セットごとのレイアウト履歴（初期＋セット完了ごとに積む）。最適化GIFの素材 */
 let gifUrl = null, gifStamp = "";  /* 生成済み最適化GIFのキャッシュ（履歴が変わったら作り直す） */
@@ -1190,6 +1304,23 @@ function buildPassage() {
         div.appendChild(sp); spans.push(sp);
       }
       sentEls.push({ div, spans });
+    } else if (unit.type === "drill") {
+      /* 打ち直し課題：日本語の見出し（ローマ字課題のみ）＋綴りのスパン。
+         最初は prefilled（間違えた状態）で描き、進行に合わせて描き直す */
+      div.classList.add("drill");
+      if (unit.jp) {
+        const j = document.createElement("span");
+        j.className = "drill-jp"; j.textContent = unit.jp;
+        div.appendChild(j);
+      }
+      const spans = [];
+      for (let i = 0; i < unit.word.length; i++) {
+        const sp = document.createElement("span");
+        sp.className = "ch";
+        sp.textContent = unit.prefilled[i] || unit.word[i];
+        div.appendChild(sp); spans.push(sp);
+      }
+      sentEls.push({ div, spans });
     } else {
       const segEls = unit.segments.map(seg => {
         const segEl = document.createElement("span"); segEl.className = "seg";
@@ -1209,13 +1340,17 @@ function buildPassage() {
 function renderSentenceDone(idx) {
   const unit = units[idx]; const el = sentEls[idx];
   if (!unit || !el) return;
-  if (unit.type === "en") {
-    el.spans.forEach(sp => { sp.classList.add("done"); sp.classList.remove("current"); });
+  if (unit.type === "en" || unit.type === "drill") {
+    el.spans.forEach(sp => { sp.classList.add("done"); sp.classList.remove("current", "wrong"); });
+    if (unit.type === "drill") el.spans.forEach((sp, i) => { sp.textContent = unit.word[i]; });
     return;
   }
   const range = sentRanges[idx];
   const tmp = TM.createRomajiEngine(unit);
-  if (range) for (let i = range.start; i < range.end && i < taps.length; i++) tmp.advance(taps[i].key);
+  if (range) for (let i = range.start; i < range.end && i < taps.length; i++) {
+    const letter = inputLetterForKey(taps[i].key);
+    if (letter) tmp.advance(letter);
+  }
   paintRomaji(idx, tmp.displayParse());
 }
 /* ローマ字文のガイド表示を displayParse の結果で描き直す（経路に追随する） */
@@ -1248,6 +1383,51 @@ function paintRomaji(idx, dp) {
     se.segEl.classList.toggle("now", segNow);
   });
 }
+/* ガイド上の「次に押してほしいキー」を光らせる（Enter 確定・Delete 課題用） */
+function setTargetKey(k) {
+  guide.querySelectorAll(".guide-key.target").forEach(el => el.classList.remove("target"));
+  if (!k) return;
+  const el = guide.querySelector('[data-gkey="' + k + '"]');
+  if (el) el.classList.add("target");
+}
+/* 打ち直し課題の進行状態を、その課題のタップ列から導出する（状態を持たないので
+   中断・再開や「1つ戻す」でも自動で整合する）。
+   stage: "delete"（間違えた字を消す）→ "type"（正しく打ち直す）→ "enter"（確定）→ "done" */
+function drillState(unit, unitTaps) {
+  const lcp = (() => { let i = 0; while (i < unit.word.length && unit.prefilled[i] === unit.word[i]) i++; return i; })();
+  let typed = unit.prefilled;
+  let i = 0;
+  while (i < unitTaps.length && unitTaps[i].key === "delete" && typed.length > lcp) { typed = typed.slice(0, -1); i++; }
+  /* stage は削除フェーズの終了で確定させる。最終的な typed の長さだけで判定すると、
+     打ち直して lcp を超えた字を「まだ削除中」と誤判定し、課題が完了しなくなる */
+  if (typed.length > lcp) return { typed, lcp, stage: "delete" };
+  while (i < unitTaps.length && typed.length < unit.word.length && unitTaps[i].key === unit.word[typed.length]) { typed += unitTaps[i].key; i++; }
+  let stage = "type";
+  if (typed === unit.word) stage = (i < unitTaps.length && unitTaps[i].key === "enter") ? "done" : "enter";
+  return { typed, lcp, stage };
+}
+function renderDrillProgress(unit, act) {
+  const st = drillState(unit, taps.slice(sentTapsStart));
+  act.spans.forEach((sp, i) => {
+    const isTyped = i < st.typed.length;
+    sp.textContent = isTyped ? st.typed[i] : unit.word[i];
+    sp.classList.toggle("done", isTyped && (i < st.lcp || st.stage !== "delete"));
+    sp.classList.toggle("wrong", isTyped && i >= st.lcp && st.stage === "delete");
+    sp.classList.toggle("current", !isTyped && i === st.typed.length && st.stage === "type");
+  });
+  if (st.stage === "delete") {
+    $("prompt-key").textContent = "Delete";
+    $("prompt-sub").textContent = "まちがえた字を消す";
+    setTargetKey("delete");
+  } else if (st.stage === "type") {
+    $("prompt-key").textContent = unit.word[st.typed.length].toUpperCase();
+    $("prompt-sub").textContent = "を打つ";
+  } else {
+    $("prompt-key").textContent = "Enter";
+    $("prompt-sub").textContent = "を押して確定";
+    setTargetKey("enter");
+  }
+}
 function renderProgress() {
   const unit = units[sentIdx];
   if (!unit) return;
@@ -1262,21 +1442,37 @@ function renderProgress() {
     const base = sentEls[0] ? sentEls[0].div.offsetTop : 0;
     inner.style.transform = "translateY(" + (base - act.div.offsetTop) + "px)";
   }
-  if (unit.type === "en") {
+  setTargetKey(null);
+  if (unit.type === "drill") {
+    renderDrillProgress(unit, act);
+  } else if (unit.type === "en") {
     act.spans.forEach((sp, i) => {
       sp.classList.toggle("done", i < enPos);
       sp.classList.toggle("current", i === enPos);
     });
-    const ch = unit.text[enPos];
-    $("prompt-key").textContent = ch === undefined ? "✓" : (ch === " " ? "スペース" : ch.toUpperCase());
-    $("prompt-sub").textContent = "を打つ";
+    if (enPos >= unit.text.length) {
+      /* 打ち終えたら Enter で確定する。Enter のタップも計測対象 */
+      $("prompt-key").textContent = "Enter";
+      $("prompt-sub").textContent = "を押して確定";
+      setTargetKey("enter");
+    } else {
+      const ch = unit.text[enPos];
+      $("prompt-key").textContent = ch === " " ? "スペース" : ch.toUpperCase();
+      $("prompt-sub").textContent = "を打つ";
+    }
   } else if (engine) {
     const dp = engine.displayParse();
     paintRomaji(sentIdx, dp);
-    const cur = dp.find(e => e.status === "current");
-    const nextCh = engine.primaryNext();
-    $("prompt-key").textContent = nextCh ? nextCh.toUpperCase() : "✓";
-    $("prompt-sub").textContent = cur ? "「" + cur.kana + "」を打つ" : "";
+    if (engine.isComplete()) {
+      $("prompt-key").textContent = "Enter";
+      $("prompt-sub").textContent = "を押して確定";
+      setTargetKey("enter");
+    } else {
+      const cur = dp.find(e => e.status === "current");
+      const nextCh = engine.primaryNext();
+      $("prompt-key").textContent = nextCh ? (nextCh === "-" ? minusKey() : nextCh.toUpperCase()) : "✓";
+      $("prompt-sub").textContent = cur ? "「" + cur.kana + "」を打つ" : "";
+    }
   }
   $("progress").textContent = (sentIdx + 1) + " / " + units.length + " 文目（セット" + (setsCompleted + 1) + "）";
 }
@@ -1304,8 +1500,8 @@ function selectedWeightPreset() {
 function initSentenceState() {
   const unit = units[sentIdx];
   engineSnaps = [];
-  if (unit && unit.type === "en") { enPos = 0; engine = null; }
-  else if (unit) { engine = TM.createRomajiEngine(unit); }
+  if (unit && unit.type === "romaji") { engine = TM.createRomajiEngine(unit); }
+  else { enPos = 0; engine = null; }   /* en は位置、drill はタップ列から導出 */
 }
 function startSentence(idx) {
   sentIdx = idx;
@@ -1326,7 +1522,7 @@ function startMeasure() {
   excluded.clear();
   setsCompleted = 0; sentencesDone = 0;
   setCompletePending = false;
-  guideRects = TM.standardGuideRects(currentRows(), guideWeights());
+  guideRects = TM.standardMeasureRects(currentRows(), guideWeights());
   layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   resetGifCache();
   clearSave();
@@ -1363,7 +1559,7 @@ function completeSentence() {
   sentencesDone++;
   sentRanges[sentIdx] = { start: sentTapsStart, end: taps.length };
   const prevRects = guideRects;
-  guideRects = TM.adaptGuideRects(TM.robustStats(taps), guideRects, currentRows());
+  guideRects = TM.adaptGuideRects(TM.robustStats(taps), guideRects, TM.measureRows(currentRows()));
   layoutHistory.push({ label: sentencesDone + "文目", rects: snapshotRects(guideRects), taps: taps.length });
   lastAdaptFrom = prevRects;
   if (sentIdx >= units.length - 1) {
@@ -1393,7 +1589,8 @@ $("btn-undo").addEventListener("click", () => {
   taps.pop();
   const p = pins.pop(); if (p) p.remove();
   if (unit.type === "en") enPos--;
-  else { const snap = engineSnaps.pop(); if (snap) engine.restore(snap); }
+  else if (unit.type === "romaji") { const snap = engineSnaps.pop(); if (snap) engine.restore(snap); }
+  /* drill はタップ列から状態を導出するので、 pop だけでよい */
   saveState(); drawLivePlot(); renderProgress();
 });
 $("btn-reset-sentence").addEventListener("click", () => {
@@ -1427,9 +1624,10 @@ function paintRects(container, rects, prevRects) {
     let el = container.querySelector('[data-gkey="' + rc.key + '"]');
     if (!el) {
       el = document.createElement("div");
-      el.className = "guide-key" + (rc.key.startsWith("space") ? " space" : "");
+      el.className = "guide-key" + (rc.key.startsWith("space") ? " space" : "")
+        + (rc.key === "delete" || rc.key === "enter" ? " fn" : "");
       el.dataset.gkey = rc.key;
-      el.textContent = rc.key.startsWith("space") ? "Space" : rc.key.toUpperCase();
+      el.textContent = rc.key.startsWith("space") ? "Space" : TM.displayOf(rc.key);
       container.appendChild(el);
     }
     el.style.left = (rc.x * 100) + "%"; el.style.top = (rc.y * 100) + "%";
@@ -1610,37 +1808,64 @@ guide.addEventListener("pointerdown", ev => {
   const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
   const y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
   let recKey = null, pinLabel = "";
-  if (unit.type === "en") {
-    if (enPos >= unit.text.length) return;
-    const ch = unit.text[enPos];
-    recKey = TM.keyForChar(ch, x);
-    pinLabel = ch === " " ? "\u2423" : ch.toUpperCase();
-    enPos++;
-  } else {
-    /* ローマ字：タップ位置から推定した文字で経路を進める。成立しない場合は、
-       ガイド表示中の経路の次の1文字に寄せて必ず進める（打ち直しは文単位リセットで） */
-    if (!engine || engine.isComplete()) return;
-    const snap = engine.snapshot();
-    const L = inferLetter(x, y);
-    if (L && /^[a-z]$/.test(L) && engine.advance(L)) {
-      recKey = L; engineSnaps.push(snap);
+  if (unit.type === "drill") {
+    /* 打ち直し課題：いま期待される操作（Delete→打ち直し→Enter）を意図として記録する。
+       実際にタップした位置が Delete／Enter の計測データになる */
+    const st = drillState(unit, taps.slice(sentTapsStart));
+    if (st.stage === "done") { completeSentence(); return; }
+    recKey = st.stage === "delete" ? "delete" : st.stage === "type" ? unit.word[st.typed.length] : "enter";
+    pinLabel = recKey === "delete" ? "⌫" : recKey === "enter" ? "⏎" : recKey.toUpperCase();
+  } else if (unit.type === "en") {
+    if (enPos >= unit.text.length) {
+      /* 打ち終えた後のタップは Enter（確定）として記録する */
+      recKey = "enter"; pinLabel = "⏎";
     } else {
-      engine.restore(snap);
-      const C = engine.primaryNext();
-      if (!C) return;
-      const snap2 = engine.snapshot();
-      if (!engine.advance(C)) return;
-      recKey = C; engineSnaps.push(snap2);
+      const ch = unit.text[enPos];
+      recKey = TM.keyForChar(ch, x);
+    pinLabel = ch === " " ? "\u2423" : ch.toUpperCase();
+      enPos++;
     }
-    pinLabel = recKey.toUpperCase();
+  } else {
+    if (!engine) return;
+    if (engine.isComplete()) {
+      /* 打ち終えた後のタップは Enter（確定）として記録する */
+      recKey = "enter"; pinLabel = "⏎";
+    } else {
+      /* ローマ字：タップ位置から推定した文字で経路を進める。成立しない場合は、
+         ガイド表示中の経路の次の1文字に寄せて必ず進める（打ち直しは文単位リセットで）。
+         長音キー（minusKey）は入力文字 "-" として読み替える */
+      const snap = engine.snapshot();
+      const L = inferLetter(x, y);
+      const inputLetter = L === minusKey() ? "-" : (/^[a-z]$/.test(L || "") ? L : null);
+      if (inputLetter && engine.advance(inputLetter)) {
+        recKey = inputLetter === "-" ? minusKey() : inputLetter;
+        engineSnaps.push(snap);
+      } else {
+        engine.restore(snap);
+        const C = engine.primaryNext();
+        if (!C) return;
+        const snap2 = engine.snapshot();
+        if (!engine.advance(C)) return;
+        recKey = C === "-" ? minusKey() : C;
+        engineSnaps.push(snap2);
+      }
+      pinLabel = recKey.toUpperCase();
+    }
   }
   taps.push({ key: recKey, x, y, t: Date.now() });
   playTapSound();
   addPin(recKey, pinLabel, x, y);
   saveState();
   drawLivePlot();
-  const done = unit.type === "en" ? enPos >= unit.text.length : engine.isComplete();
-  if (done) completeSentence(); else renderProgress();
+  /* 文の完了は Enter タップ（課題は Enter までの一連）が引き金になる */
+  if (unit.type === "drill") {
+    if (drillState(unit, taps.slice(sentTapsStart)).stage === "done") completeSentence();
+    else renderProgress();
+  } else if (recKey === "enter") {
+    completeSentence();
+  } else {
+    renderProgress();
+  }
 });
 
 /* 計測時のガイド領域の実寸を記録する。分析キャンバスはこのアスペクト比を保持して描く。
@@ -1687,8 +1912,8 @@ function finishMeasure() {
   show("analysis");
   requestAnimationFrame(drawAnalysis);
   const st = TM.stats(taps); const rc = TM.reach(taps, effectiveLayout().leftSet);
-  const counts = TM.allKeys(currentRows()).filter(k => st[k])
-    .map(k => (k.startsWith("space") ? "Space" : k.toUpperCase()) + ":" + st[k].n).join(" ");
+  const counts = TM.allKeys(TM.measureRows(currentRows())).filter(k => st[k])
+    .map(k => (k.startsWith("space") ? "Space" : TM.displayOf(k)) + ":" + st[k].n).join(" ");
   $("summary").textContent =
     "タップ " + taps.length + " 件（" + setsCompleted + "セット・" + sentencesDone + "文）。" +
     "到達境界：左 x=" + (rc.left_max_x?.toFixed(3) ?? "-") + "／右 x=" + (rc.right_min_x?.toFixed(3) ?? "-") + "。" +
@@ -1727,7 +1952,7 @@ function drawPlot(cv, small) {
     ctx.beginPath(); ctx.ellipse(w * s.cx, h * s.cy, Math.max(3, w * s.sx), Math.max(3, h * s.sy), 0, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#111827";
     ctx.beginPath(); ctx.arc(w * s.cx, h * s.cy, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillText(k.startsWith("space") ? "Space" : k.toUpperCase(), w * s.cx, h * s.cy - (small ? 11 : 14));
+    ctx.fillText(k.startsWith("space") ? "Space" : TM.displayOf(k), w * s.cx, h * s.cy - (small ? 11 : 14));
   }
 }
 function drawAnalysis() { drawPlot($("cv-analysis"), false); }
@@ -1886,16 +2111,31 @@ function initSentenceFromTaps() {
   engineSnaps = [];
   if (!unit) return;
   if (unit.type === "en") {
-    enPos = Math.max(0, taps.length - sentTapsStart);
+    /* Enter タップは文字数に数えない（確定済みかどうかの判定は settleResumedUnit で行う） */
+    enPos = Math.max(0, taps.slice(sentTapsStart).filter(t => t.key !== "enter").length);
     engine = null;
+  } else if (unit.type === "drill") {
+    enPos = 0; engine = null;   /* 課題の状態はタップ列から導出する */
   } else {
     engine = TM.createRomajiEngine(unit);
     for (let i = sentTapsStart; i < taps.length; i++) {
+      const letter = inputLetterForKey(taps[i].key);
+      if (!letter) continue;
       const snap = engine.snapshot();
-      if (engine.advance(taps[i].key)) engineSnaps.push(snap);
-      else break;
+      if (engine.advance(letter)) engineSnaps.push(snap);
     }
   }
+}
+/* 再開時：保存の直前に Enter まで打ち終えていた文は、そのまま完了扱いにして整合させる
+   （タップ保存が文完了処理より先に走るため、その状態の保存がありうる） */
+function settleResumedUnit() {
+  const unit = units[sentIdx];
+  if (!unit || setCompletePending) return;
+  const range = taps.slice(sentTapsStart);
+  if (!range.length || range[range.length - 1].key !== "enter") return;
+  if (unit.type === "en" && enPos >= unit.text.length) completeSentence();
+  else if (unit.type === "romaji" && engine && engine.isComplete()) completeSentence();
+  else if (unit.type === "drill" && drillState(unit, range).stage === "done") completeSentence();
 }
 function resumeFromSave(s) {
   baseLayoutId = s.baseLayoutId || "qwerty-standard";
@@ -1914,7 +2154,7 @@ function resumeFromSave(s) {
   setsCompleted = s.setsCompleted || 0;
   sentencesDone = s.sentencesDone || 0;
   taps = Array.isArray(s.taps) ? s.taps : [];
-  guideRects = s.guideRects || TM.standardGuideRects(currentRows(), guideWeights());
+  guideRects = s.guideRects || TM.standardMeasureRects(currentRows(), guideWeights());
   layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   excluded = new Set(s.excluded || []);
   setCompletePending = !!s.setCompletePending;
@@ -1943,6 +2183,8 @@ function resumeFromSave(s) {
   if (s.phase === "analysis" || s.phase === "proposal") { finishMeasure(); return; }
   initSentenceFromTaps();
   phase = "measure";
+  settleResumedUnit();
+  if (phase !== "measure") return;   /* 最終文の確定まで保存されていた場合は適応画面へ進んだ */
   show("measure");
   renderProgress();
   requestAnimationFrame(() => { recordGuideSize(); drawLivePlot(); });
@@ -2122,7 +2364,7 @@ function gifStageCanvas(rects, label, sub, dots, W) {
     ctx.fillStyle = isSpace ? "#6b7280" : "#1f2937";
     ctx.font = (isSpace ? "600 " : "700 ") + fs + "px " + FONT;
     ctx.textAlign = "center";
-    ctx.fillText(isSpace ? "Space" : rc.key.toUpperCase(), x + w / 2, y + h / 2 + 1);
+    ctx.fillText(isSpace ? "Space" : TM.displayOf(rc.key), x + w / 2, y + h / 2 + 1);
   }
   if (dots && dots.length) {
     /* 点：薄いハローで溜まり具合を、濃い芯＋白リングで1点ずつを読ませる。
