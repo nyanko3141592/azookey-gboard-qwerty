@@ -1672,51 +1672,81 @@ function gifRoundRect(ctx, x, y, w, h, r) {
 /* 1段階分のフレームを描く。見た目は計測ガイド／適応プレビュー（.guide-key）に合わせる。
    dots を渡すと、その時点までの本人のタップ点をキーに重ねて描く。シェア画像の核は
    「自分の点々に、キーが寄って育った」ことが一目で分かること */
-function gifStageCanvas(rects, label, sub, dots) {
-  const W = 960, band = 60;
+function gifStageCanvas(rects, label, sub, dots, W) {
+  W = W || 960;
+  const band = 60;
   const kh = Math.max(120, Math.round(W / guideAspect()));
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = band + kh;
   const ctx = cv.getContext("2d");
+  const FONT = "-apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, band + kh);
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#111827"; ctx.textAlign = "left";
-  ctx.font = "700 30px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+  ctx.font = "700 30px " + FONT;
   ctx.fillText(label, 24, band / 2 + 2);
   ctx.fillStyle = "#6b7280"; ctx.textAlign = "right";
-  ctx.font = "500 22px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+  ctx.font = "500 22px " + FONT;
   ctx.fillText(sub, W - 24, band / 2 + 2);
   ctx.save();
   ctx.translate(0, band);
-  ctx.fillStyle = "#f9fafb"; ctx.fillRect(0, 0, W, kh);
-  ctx.strokeStyle = "rgba(31,41,55,.06)"; ctx.lineWidth = 1; ctx.beginPath();
-  for (let i = 1; i < 30; i++) { ctx.moveTo(W * i / 30, 0); ctx.lineTo(W * i / 30, kh); }
-  for (let i = 1; i < 4; i++) { ctx.moveTo(0, kh * i / 4); ctx.lineTo(W, kh * i / 4); }
-  ctx.stroke();
-  ctx.fillStyle = "#e5e7eb"; ctx.fillRect(0, 0, W, 1);
+  /* 土台：寸法は実測ガイド比のまま歪めない。地を少し落として白いキーを浮かせ、
+     段ごとにごく薄い帯を敷いて「段」が読めるようにする */
+  ctx.fillStyle = "#eceef1"; ctx.fillRect(0, 0, W, kh);
+  const rowTops = [...new Set(rects.map(r => Math.round(r.y * 200) / 200))].sort((a, b) => a - b);
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  rowTops.forEach((ry, i) => {
+    if (i % 2 === 1) return;
+    const y0 = ry * kh, y1 = (i + 1 < rowTops.length ? rowTops[i + 1] : 1) * kh;
+    ctx.fillRect(0, y0, W, y1 - y0);
+  });
+  ctx.fillStyle = "#d8dce1"; ctx.fillRect(0, 0, W, 1);
+  /* キー：配置と寸法は変えない。角丸（短辺比）・落影・下端の厚みでキーキャップらしく見せ、
+     縦長キーでも柱に見えないようにする。ラベルはキー内に収まる大きさに抑える */
   for (const rc of rects) {
     const x = rc.x * W, y = rc.y * kh, w = rc.width * W, h = rc.height * kh;
-    gifRoundRect(ctx, x + 2, y + 2, Math.max(4, w - 4), Math.max(4, h - 4), 10);
+    const inset = Math.max(2, Math.min(6, Math.min(w, h) * 0.07));
+    const kw = Math.max(4, w - inset * 2), khh = Math.max(4, h - inset * 2);
+    const rad = Math.max(6, Math.min(18, Math.min(kw, khh) * 0.26));
+    gifRoundRect(ctx, x + inset, y + inset + Math.max(2, khh * 0.05), kw, khh, rad);
+    ctx.fillStyle = "#bfc6cf"; ctx.fill();
+    gifRoundRect(ctx, x + inset, y + inset, kw, khh, rad);
     ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = "#98a1ab"; ctx.lineWidth = 2; ctx.stroke();
     const isSpace = rc.key.startsWith("space");
+    const fs = Math.max(13, Math.min(isSpace ? 21 : 29, kw * 0.44, khh * 0.36));
     ctx.fillStyle = isSpace ? "#6b7280" : "#1f2937";
-    ctx.font = (isSpace ? "600 20px " : "700 27px ") + "-apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
+    ctx.font = (isSpace ? "600 " : "700 ") + fs + "px " + FONT;
     ctx.textAlign = "center";
     ctx.fillText(isSpace ? "Space" : rc.key.toUpperCase(), x + w / 2, y + h / 2 + 1);
   }
   if (dots && dots.length) {
+    /* 点：薄いハローで溜まり具合を、濃い芯＋白リングで1点ずつを読ませる。
+       白いキーの上でも地の上でも沈まない太さにし、Before ではキーの外にはみ出し、
+       After ではキーの中に収まる——その差が実測比のまま読めることを主眼にする */
+    const R = Math.max(6, W * 0.0078);
     for (const t of dots) {
       ctx.beginPath();
-      ctx.arc(t.x * W, t.y * kh, 6, 0, Math.PI * 2);
-      ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.55)" : "rgba(234,88,12,.55)";
+      ctx.arc(t.x * W, t.y * kh, R * 2.0, 0, Math.PI * 2);
+      ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.15)" : "rgba(234,88,12,.15)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.5; ctx.stroke();
     }
-    ctx.fillStyle = "rgba(31,41,55,.75)";
-    ctx.font = "600 19px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("● わたしのタップ " + dots.length + " 件", 16, kh - 16);
+    for (const t of dots) {
+      ctx.beginPath();
+      ctx.arc(t.x * W, t.y * kh, R, 0, Math.PI * 2);
+      ctx.fillStyle = isLeftKey(t.key) ? "rgba(37,99,235,.88)" : "rgba(234,88,12,.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    /* 凡例はキーの上に直書きせず、白ピルに載せて読めるようにする */
+    const txt = "● わたしのタップ " + dots.length + " 件";
+    ctx.font = "600 19px " + FONT;
+    const tw = ctx.measureText(txt).width;
+    gifRoundRect(ctx, 12, kh - 42, tw + 28, 32, 16);
+    ctx.fillStyle = "rgba(255,255,255,.93)"; ctx.fill();
+    ctx.strokeStyle = "rgba(31,41,55,.25)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "rgba(31,41,55,.85)"; ctx.textAlign = "left";
+    ctx.fillText(txt, 26, kh - 25);
   }
   ctx.restore();
   return cv;
@@ -1858,16 +1888,18 @@ $("btn-share-x").addEventListener("click", () => {
 function buildBeforeAfter() {
   const stages = layoutHistory.length ? layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   const first = stages[0], last = stages[stages.length - 1];
-  const c1 = gifStageCanvas(first.rects, "初期レイアウト", "Before", taps);
-  const c2 = gifStageCanvas(last.rects, last.label === "初期" ? "最終形" : last.label + "（最終形）", "After", taps);
   const W = 1200, gap = 56, half = (W - gap) / 2;
-  const sh = Math.round(c1.height * (half / c1.width));
+  /* 各半分は半分の幅で直接描く（縮小コピーだと文字と点が潰れるため）。
+     キーボード部の比は実測ガイド比のまま */
+  const c1 = gifStageCanvas(first.rects, "初期レイアウト", "Before", taps, half);
+  const c2 = gifStageCanvas(last.rects, last.label === "初期" ? "最終形" : last.label + "（最終形）", "After", taps, half);
+  const sh = c1.height;
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = sh;
   const ctx = cv.getContext("2d");
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, sh);
-  ctx.drawImage(c1, 0, 0, half, sh);
-  ctx.drawImage(c2, half + gap, 0, half, sh);
+  ctx.drawImage(c1, 0, 0);
+  ctx.drawImage(c2, half + gap, 0);
   ctx.fillStyle = "#374151"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "700 44px -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif";
   ctx.fillText("→", W / 2, sh / 2);
