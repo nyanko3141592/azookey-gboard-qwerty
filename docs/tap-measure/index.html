@@ -397,8 +397,10 @@
 /* ========= コアロジック（DOM非依存・検証可能） ========= */
 const TapMeasure = (() => {
   const COLS = 30;
-  /* 上段右端の「-」はローマ字の長音「ー」を打つための正規のキー（適応対象）。
-     大西配列だけは公式並びの中段に「ー」キー自体があるため、そちらが長音キーになる
+  /* 「-」はローマ字の長音「ー」を打つための正規のキー（適応対象）。位置は各配列の
+     標準配置に従う：QWERTY／Colemak では標準で「-」のある上段の右端、Dvorak では
+     ANSI DSK の標準どおり中段（ホーム段）の右端（aoeuidhtns-）。
+     大西配列は公式並びの中段に「ー」キー自体があるため、そちらが長音キーになる
      （BASE_LAYOUTS の minusKey で対応付ける） */
   const ROWS = [
     ["q","w","e","r","t","y","u","i","o","p","-"],
@@ -409,8 +411,8 @@ const TapMeasure = (() => {
   const LEFT = new Set(["q","w","e","r","t","a","s","d","f","g","z","x","c","v","space_left"]);
   /* Dvorak（ANSI DSK）: 上段 ',.pyfgcrl / 中段 aoeuidhtns / 下段 ;qjkxbmwvz の英字のみを抜き出した並び */
   const DVORAK_ROWS = [
-    ["p","y","f","g","c","r","l","-"],
-    ["a","o","e","u","i","d","h","t","n","s"],
+    ["p","y","f","g","c","r","l"],
+    ["a","o","e","u","i","d","h","t","n","s","-"],
     ["q","j","k","x","b","m","w","v","z"],
     ["space_left","space_right"],
   ];
@@ -773,7 +775,7 @@ const TapMeasure = (() => {
   /* ベース配列（作りたいレイアウト）のプリセット。計測はこの配列に沿って最適化していく。
      leftSet は左右のキー群（到達境界と色分け用）、custard は書き出し時の識別子・表示名・ファイル名。
      minusKey はローマ字の長音「ー」（入力文字は "-"）に対応するガイド上のキー。
-     QWERTY／Dvorak／Colemak は上段右端に足した "-" キー、大西配列は公式並びの中段にある
+     QWERTY／Colemak は標準どおり上段右端、Dvorak は ANSI DSK の標準どおり中段右端に足した "-" キー、大西配列は公式並びの中段にある
      "ー" キーそのものが長音キーになる */
   const BASE_LAYOUTS = [
     { id: "qwerty-standard", label: "標準QWERTY（等幅・スペース最下段）", rows: ROWS, leftSet: LEFT, minusKey: "-",
