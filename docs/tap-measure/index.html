@@ -208,17 +208,25 @@
       <label><input type="radio" name="number-row" value="off" checked> なし</label>
       <label><input type="radio" name="number-row" value="on"> あり（最上段）</label>
     </div>
-    <div class="set-select" role="radiogroup" aria-label="行の高さ配分">
-      <span class="options-title">高さ配分</span>
-      <label><input type="radio" name="row-weights" value="equal" checked> 均等</label>
-      <label><input type="radio" name="row-weights" value="space-wide"> スペース段を広く</label>
-      <label><input type="radio" name="row-weights" value="letters-wide"> 文字段を広く</label>
-      <label><input type="radio" name="row-weights" value="custom"> カスタム</label>
+    <div class="set-select" role="radiogroup" aria-label="行の高さ">
+      <span class="options-title">行の高さ</span>
+      <label><input type="radio" name="row-height-mode" value="auto" checked> 自動（計測から提案）</label>
+      <label><input type="radio" name="row-height-mode" value="manual"> 手動で上書き</label>
+      <small>行ごとの高さは、打点の縦の広がりからシステムが提案します。</small>
     </div>
-    <div class="set-select" id="custom-weights-box">
-      <span class="options-title">行ごとの高さ</span>
-      <span id="row-weight-sliders"></span>
-      <small>1〜4（グリッド単位）。スライダーを動かすとカスタムになります。</small>
+    <div id="manual-weights-box" class="hidden">
+      <div class="set-select" role="radiogroup" aria-label="行の高さ配分">
+        <span class="options-title">高さ配分</span>
+        <label><input type="radio" name="row-weights" value="equal" checked> 均等</label>
+        <label><input type="radio" name="row-weights" value="space-wide"> スペース段を広く</label>
+        <label><input type="radio" name="row-weights" value="letters-wide"> 文字段を広く</label>
+        <label><input type="radio" name="row-weights" value="custom"> カスタム</label>
+      </div>
+      <div class="set-select" id="custom-weights-box">
+        <span class="options-title">行ごとの高さ</span>
+        <span id="row-weight-sliders"></span>
+        <small>1〜4（グリッド単位）。スライダーを動かすとカスタムになります。</small>
+      </div>
     </div>
     <div class="set-select" role="radiogroup" aria-label="文章セット">
       <span class="options-title">文章セット</span>
@@ -339,6 +347,10 @@
     <span class="note">改行（Enter）＋ Delete は常に入ります</span>
     <label><input type="checkbox" id="opt-punct" checked> カンマ（,）＋ ピリオド（.）</label>
     <label><input type="checkbox" id="opt-exclude-mode"> キー除外モード（文字キーをタップで除外）</label>
+  </div>
+  <div class="options" aria-label="行の高さ">
+    <span class="options-title">行の高さ</span>
+    <span class="note" id="proposal-heights"></span>
   </div>
   <div id="excluded-bar" class="options hidden" aria-label="除外中のキー">
     <span class="options-title">除外中</span>
@@ -735,6 +747,46 @@ const TapMeasure = (() => {
     else if (preset === "letters-wide") for (let i = 0; i < n - 1; i++) w[i] = 2;
     return w;
   }
+  /* 行の高さのシステム提案：各行の打点の縦の広がり（キーごとの中心±2σ の被覆範囲）から
+     その行に必要な高さを算出し、整数グリッド単位へ割り付ける。
+     予算は合計＝行数×2、全行まず1単位、残りを行の広がりに比例して配る（1行 1〜4単位、
+     手動スライダーと同じ範囲）。サンプルのない行はサンプルあり行の平均の広がりで見積もり、
+     数字段（構造段・常にサンプルなし）は 1 単位に固定する */
+  function proposeRowHeights(st, rows) {
+    const rs = rows || ROWS;
+    const n = rs.length;
+    if (!n) return [];
+    const digit = rs.map(row => isDigitRow(row));
+    const needs = rs.map((row, i) => {
+      if (digit[i]) return 0;
+      let top = Infinity, bottom = -Infinity;
+      for (const k of row) {
+        const s = st[k];
+        if (!s) continue;
+        const sy = s.sy || 0;
+        if (s.cy - 2 * sy < top) top = s.cy - 2 * sy;
+        if (s.cy + 2 * sy > bottom) bottom = s.cy + 2 * sy;
+      }
+      return isFinite(top) ? Math.max(0.02, bottom - top) : null;
+    });
+    const sampled = needs.filter(v => v != null && v > 0);
+    const avg = sampled.length ? sampled.reduce((a, b) => a + b, 0) / sampled.length : 0.25;
+    const eff = needs.map(v => v == null ? avg : v);
+    const gain = rs.map(() => 0);
+    let rest = n;
+    const totalNeed = eff.reduce((a, b) => a + b, 0) || 1;
+    const frac = eff.map((v, i) => digit[i] ? -1 : (v / totalNeed) * rest);
+    frac.forEach((f, i) => { if (f >= 0) gain[i] = Math.min(3, Math.floor(f)); });
+    let used = gain.reduce((a, b) => a + b, 0);
+    const order = frac.map((f, i) => [f - Math.floor(f), i]).filter(([, i]) => !digit[i]).sort((a, b) => b[0] - a[0]);
+    let oi = 0;
+    while (used < rest && order.length && oi <= order.length * 4) {
+      const i = order[oi % order.length][1];
+      if (gain[i] < 3) { gain[i]++; used++; }
+      oi++;
+    }
+    return gain.map(g => 1 + g);
+  }
   /* ガイド一括更新：累積タップの中心を覆うようにキー矩形を組み直す。
      守る制約は3つ：
      1. キーの順序は絶対に変えない（段の中の並びも段の上下も、元の配列のまま。
@@ -967,7 +1019,7 @@ const TapMeasure = (() => {
     spaceHand, keyForChar, allKeys, rowOf, isLeft, displayOf, stats, robustStats, reach, proposal, buildMeasurementJSON, buildCustard,
     parseKanaMorae, romajiMoraeForUnit, createRomajiEngine,
     BASE_LAYOUTS, baseLayoutById, standardGuideRects, adaptGuideRects, buildTapPointsJSON,
-    DIGIT_ROW, DIGIT_LEFT, rowHeightWeights };
+    DIGIT_ROW, DIGIT_LEFT, rowHeightWeights, proposeRowHeights };
 })();
 if (typeof window !== "undefined") window.TapMeasure = TapMeasure;
 </script>
@@ -985,6 +1037,7 @@ let excluded = new Set();   /* 提案から除外中の文字キー（計測デ�
 let baseLayoutId = "qwerty-standard";
 let numberRow = false;      /* 数字段（最上段）を付けるか */
 let weightPreset = "equal";
+let heightMode = "auto"; /* 行の高さ：auto=システム提案（既定） / manual=手動の上書き */
 let customWeights = null; /* カスタム高さ配分（整数グリッド単位）。null ならプリセット */ /* 行の高さ配分プリセット */
 let region = { x: 0, y: 0, w: 1, h: 1 };  /* キーボード領域（#guide-wrap 内の割合 0〜1）。利用者が決める */
 let regionReturn = null;    /* 領域調整の戻り先："start" | "measure" */
@@ -1009,6 +1062,24 @@ function currentWeights() {
   return TM.rowHeightWeights(weightPreset === "custom" ? "equal" : weightPreset, n);
 }
 function totalUnits() { return currentWeights().reduce((a, b) => a + b, 0); }
+function selectedHeightMode() {
+  const el = document.querySelector('input[name="row-height-mode"]:checked');
+  return el && el.value === "manual" ? "manual" : "auto";
+}
+function syncHeightModeUI() {
+  const box = $("manual-weights-box");
+  if (box) box.classList.toggle("hidden", heightMode !== "manual");
+}
+/* ガイド初期形の重み：自動モードでは均等から始め、形の育ちは打点適応に任せる */
+function guideWeights() {
+  if (heightMode === "manual") return currentWeights();
+  return currentRows().map(() => 1);
+}
+/* 配置提案に使う重み：自動モードでは打点の縦の広がりからシステムが決める */
+function proposalWeights() {
+  if (heightMode === "manual") return currentWeights();
+  return TM.proposeRowHeights(proposalStats(), currentRows());
+}
 function isLeftKey(k) { return TM.isLeft(k, effectiveLayout().leftSet); }
 let plannedSets = 1;        /* 開始時に選んだ予定セット数 */
 let setsCompleted = 0;      /* 打ち終えたセット数 */
@@ -1094,6 +1165,9 @@ document.querySelectorAll("input[name=\"row-weights\"]").forEach(el =>
     if (el.value !== "custom") { customWeights = null; weightPreset = el.value; }
     renderWeightSliders();
   }));
+document.querySelectorAll('input[name="row-height-mode"]').forEach(el =>
+  el.addEventListener("change", () => { heightMode = selectedHeightMode(); syncHeightModeUI(); }));
+syncHeightModeUI();
 renderWeightSliders();
 
 /* 文章表示を組み立てる。英語文は文字スパン、ローマ字文は「日本語セグメント＋
@@ -1246,12 +1320,13 @@ function startMeasure() {
   numberRow = selectedNumberRow();
   weightPreset = selectedWeightPreset();
   customWeights = weightPreset === "custom" ? readWeightSliders() : null;
+  heightMode = selectedHeightMode();
   taps = [];
   pins.forEach(p => p.remove()); pins = [];
   excluded.clear();
   setsCompleted = 0; sentencesDone = 0;
   setCompletePending = false;
-  guideRects = TM.standardGuideRects(currentRows(), currentWeights());
+  guideRects = TM.standardGuideRects(currentRows(), guideWeights());
   layoutHistory = [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   resetGifCache();
   clearSave();
@@ -1669,7 +1744,7 @@ function proposalStats() {
   return out;
 }
 function currentProposalRects() {
-  return TM.proposal(proposalStats(), proposalOptions(), currentRows(), currentWeights());
+  return TM.proposal(proposalStats(), proposalOptions(), currentRows(), proposalWeights());
 }
 function excludeMode() { return $("opt-exclude-mode").checked; }
 function toggleExclude(key) {
@@ -1706,6 +1781,13 @@ function pressTryKey(key, el) {
   ta.scrollTop = ta.scrollHeight;
 }
 function buildProposalKeyboard() {
+  const ph = $("proposal-heights");
+  if (ph) {
+    const ws = proposalWeights();
+    const labels = weightRowLabels();
+    ph.textContent = (heightMode === "auto" ? "自動提案：" : "手動：") +
+      ws.map((w, i) => (labels[i] || (i + 1) + "段目") + " " + w).join("・") + "（グリッド単位）";
+  }
   const kb = $("try-keyboard");
   kb.innerHTML = "";
   const rects = currentProposalRects();
@@ -1743,8 +1825,8 @@ $("btn-dl-measure").addEventListener("click", () => {
   const mj = TM.buildMeasurementJSON(taps, undefined, effectiveLayout());
   mj.base_layout = baseLayoutId; mj.base_layout_label = activeLayout().label; mj.sets_completed = setsCompleted;
   mj.number_row = numberRow;
-  mj.row_height_weights = currentWeights();
-  mj.row_height_mode = customWeights ? "custom" : weightPreset;
+  mj.row_height_weights = proposalWeights();
+  mj.row_height_mode = heightMode === "auto" ? "auto" : (customWeights ? "custom" : weightPreset);
   /* 利用者が決めたキーボード領域の寸法（ピクセル実寸と、ステージ内の割合） */
   mj.region = {
     width_px: guideSize ? Math.round(guideSize.w) : null,
@@ -1787,7 +1869,7 @@ function saveState() {
   if (phase === "intro") return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 1, phase, baseLayoutId, numberRow, weightPreset, customWeights, region, setId: TM.activeSentenceSet().id, plannedSets,
+      v: 1, phase, baseLayoutId, numberRow, weightPreset, customWeights, heightMode, region, setId: TM.activeSentenceSet().id, plannedSets,
       setsCompleted, sentencesDone, sentIdx, sentRanges, sentTapsStart,
       taps, guideRects, layoutHistory, excluded: [...excluded],
       setCompletePending, soundOn,
@@ -1820,6 +1902,9 @@ function resumeFromSave(s) {
   numberRow = !!s.numberRow;
   weightPreset = s.weightPreset || "equal";
   customWeights = Array.isArray(s.customWeights) ? s.customWeights : null;
+  heightMode = s.heightMode || ((customWeights || (weightPreset && weightPreset !== "equal")) ? "manual" : "auto");
+  { const mr = document.querySelector('input[name="row-height-mode"][value="' + heightMode + '"]'); if (mr) mr.checked = true; }
+  syncHeightModeUI();
   if (s.region && [s.region.x, s.region.y, s.region.w, s.region.h].every(v => typeof v === "number" && isFinite(v))) {
     region = { x: Math.min(1, Math.max(0, s.region.x)), y: Math.min(1, Math.max(0, s.region.y)),
       w: Math.min(1, Math.max(0.05, s.region.w)), h: Math.min(1, Math.max(0.05, s.region.h)) };
@@ -1829,7 +1914,7 @@ function resumeFromSave(s) {
   setsCompleted = s.setsCompleted || 0;
   sentencesDone = s.sentencesDone || 0;
   taps = Array.isArray(s.taps) ? s.taps : [];
-  guideRects = s.guideRects || TM.standardGuideRects(currentRows(), currentWeights());
+  guideRects = s.guideRects || TM.standardGuideRects(currentRows(), guideWeights());
   layoutHistory = (s.layoutHistory && s.layoutHistory.length) ? s.layoutHistory : [{ label: "初期", rects: snapshotRects(guideRects), taps: 0 }];
   excluded = new Set(s.excluded || []);
   setCompletePending = !!s.setCompletePending;
