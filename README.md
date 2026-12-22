@@ -4,7 +4,7 @@
 
 Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard: flick the top row for digits, flick letter keys for symbols, with dedicated Gboard-style symbol pages.
 
-## 6つの版
+## 7つの版
 
 - **flick_qwerty（オリジナル版）** `flick-qwerty/flick-qwerty.json` — 数字専用行（最上段）＋全英字キーに記号フリックを統合した独自版。JPは土台をGboard日本語QWERTYに合わせ、「ー」専用キーをA段末尾に、「、。?!」フリック句読点キーを下段に配置し、カーソルキー（◀▶）も備えます。さらに ?123 キーとGboard式記号面（専用タブ、言語別2面）も備え、フリックと記号面の二経路で記号が打てます。
 - **完全コピー版** `gboard-copy/gboard-copy.json` — Gboardデフォルト状態の忠実コピーを目指した版。数字行なし（数字は最上段のフリック／長押し）、記号は数字行なし状態の長押しマップ、?123 切替あり。記号面も専用タブ（言語別2面）で再現しています。JPは実機スクリーンショットで確認した日本語QWERTYの並び（2段目末尾の「ー」キー、下段の句読点・カーソルキー配置）に合わせています。
@@ -13,6 +13,7 @@ Gboard-style QWERTY custom tabs (Custard JSON) for the azooKey Japanese keyboard
 - **iPad版 弧バリアント（Arc）** `ipad/flick-qwerty-ipad-arc.json` — 本人の指の到達範囲（弧）の実測に合わせて英字クラスタを再配置した iPad版の独立バリアント。数字行と下段は iPad版と同一で、複製列は実測範囲外の中央に本人の判断で残してある。メイン2タブ（JP／EN）のみで、記号面は iPad版の記号面を流用。詳細は下記「弧バリアント」節。
 - **おふざけキーボード** `ofuzake/ofuzake.json` — ホーム段（A〜L）のキーだけを実キーにした、2段だけの超低背キーボード。上段（Q〜P）は上フリック、下段（Z〜M）は下フリックで出す。メイン2タブ（JP／EN）のみで、記号面は flick_qwerty の記号面を流用します（併せて読み込む前提）。詳細は下記「おふざけキーボード」節。
 - **日本語フリック** `japanese-flick/japanese-flick.json` — 普通の日本語フリック入力（かなテンキー）。電話版は azooKey 組み込みの日本語フリックタブの Custard 移植で、iPad版は左右それぞれの親指の到達範囲内に完全なテンキー1式ずつを置き、どちらの手でも全かなが打てる版。計2タブ（電話／iPad）。詳細は下記「日本語フリック」節。
+- **Agent Control** `agent-control/agent-control.json` — AIコーディングエージェント操作専用の定型文／コマンドキーボード。クイック／コマンド／プロンプト（下書き）の3タブで、フリックにバリエーションを束ねたコンパクト設計（各タブ4行）。詳細は下記「Agent Control」節と `agent-control/README.md`。
 
 ## プレビュー
 
@@ -84,6 +85,14 @@ EN:
 
 ![日本語フリック iPad](japanese-flick/japanese_flick_ipad.png)
 
+### Agent Control
+
+![Agent Control クイック](agent-control/agent_control_quick.png)
+
+![Agent Control コマンド](agent-control/agent_control_command.png)
+
+![Agent Control プロンプト（下書き）](agent-control/agent_control_prompt_draft.png)
+
 ## iPad版（flick-qwerty-ipad.json）
 
 iPad mini を両手で持って分割キーボード的に使う想定の、flick_qwerty の派生セットです。メイン2タブ（JP／EN）＋記号4タブの計6タブで、グリッドは30単位×5段です（通常キー＝幅2＝1キー分）。
@@ -154,6 +163,17 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 - MCP の `generate_keyboard` でも両タブとも生成できます（宣言的レイアウトで電話版タブを再生成し、同梱タブと一致することを smoke test で確認済み）。このためにスキーマを拡張しました: アクションのショートハンド `{"replace_default": ...}`、フリック先キーへの raw ラベル（`system_image` 等）の指定、フリック先の `longpress_repeat`。
 - 実機（iPhone／iPad + azooKey）でのフリック発火・実挙動は、2026-12-20 に本人が実機（iPhone／iPad + azooKey）で動作を確認済みです。
 
+## Agent Control（agent-control.json）
+
+2026-12-22 の本人の指示で追加した、AIコーディングエージェント（Codex 等）をスマホから操作するための定型文／コマンド専用キーボードです。発想の参考元は BananaNL Keyboard ですが、文面・構成・名称はすべて独自に作成しています（詳細は `agent-control/README.md` の「Originality」節）。
+
+- 3タブ（クイック／コマンド／プロンプト）とも 12×4 グリッドの4行構成（タブ切替行＋本文2行＋フッター行）。意味の近いアクションをフリックに束ねています。方向ルールは全タブ統一で、タップ＝一番使うもの、上フリック＝強い／長い／拡張版、下フリック＝逆、左右フリック＝同格のバリエーションです。
+- クイックは定型文20本を5キーに集約（タップ5＋フリック15）。コマンドは `/plan`・`/review`・`/fast`・`/compact` をタップ、`$` は /plan の上フリック、`/fork` は /compact の左フリックに格納。プロンプトは短い依頼文（タップ）と詳細版（上フリック）の2段構えで11本を5キーに集約しています。
+- **プロンプトタブは下書き（本人確認待ち）** で、identifier は `agent_control_prompt_draft`、表示名にも「下書き」と入っています。
+- 元アプリの「戻す」（直前入力を8秒間だけ取り消し）は Custard のアクション仕様に履歴・タイマーがなく再現できないため、代替として削除キーの左フリックに `replace_last_characters`（そのタブで入力できる全テキストを空文字へ置換するテーブル）を割り当てています。挿入した文がカーソル直前に残っている間だけ、その文を消せます（8秒制限はなし。挿入後に他の文字を打つと効きません）。「Codex 切替」「先頭で入力」等のアプリ固有機能も再現できないため置いていません（`agent-control/README.md` の「再現できないもの」節）。
+- フッターのスペースは既存キーボードと同じ実証済みの形（タップ＝半角スペース、左右フリック＝カーソル移動、長押し＝カーソルバー切替）です。
+- 実機（iPhone + azooKey）でのフリック発火・「戻す」の実挙動は未検証です（CustardKit 実デコードは通過済み）。
+
 ## ファイル
 
 - `flick-qwerty/flick-qwerty.json`（6タブ combined）/ `flick-qwerty/flick-qwerty-jp.json` / `flick-qwerty/flick-qwerty-en.json` / `flick-qwerty/flick-qwerty-jp-sym1.json` / `flick-qwerty/flick-qwerty-jp-sym2.json` / `flick-qwerty/flick-qwerty-en-sym1.json` / `flick-qwerty/flick-qwerty-en-sym2.json` — flick_qwerty（combined／個別。sym1＝?123面、sym2＝=\<面）
@@ -162,6 +182,7 @@ iPad mini を両手で持って分割キーボード的に使う想定の、flic
 - `ipad/flick-qwerty-ipad-arc.json`（2タブ combined）/ `ipad/flick-qwerty-ipad-arc-jp.json` / `ipad/flick-qwerty-ipad-arc-en.json` — iPad版 弧バリアント（combined／個別。記号面は iPad版側を流用）
 - `ofuzake/ofuzake.json`（2タブ combined）/ `ofuzake/ofuzake-jp.json` / `ofuzake/ofuzake-en.json` — おふざけキーボード（combined／個別。記号面は flick_qwerty 側を流用）
 - `japanese-flick/japanese-flick.json`（2タブ combined）/ `japanese-flick/japanese-flick-phone.json` / `japanese-flick/japanese-flick-ipad.json` — 日本語フリック（combined／個別）
+- `agent-control/agent-control.json`（3タブ combined）/ `agent-control/agent-control-quick.json` / `agent-control/agent-control-command.json` / `agent-control/agent-control-prompt-draft.json` — Agent Control（combined／個別。プロンプトは下書き）
 - `SPEC.md` — 仕様・調査出典・記号マップ・シフト挙動の調査記録
 - `validate.py` / `check.sh` — JSONの整合性チェック（下記）
 - プレビュー画像（`flick_qwerty_jp.png` 等）— 全24タブのレイアウトプレビュー。各キーボードのフォルダ内にJSONと並べて配置（生成は下記「レンダリング」節）

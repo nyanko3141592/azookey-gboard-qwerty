@@ -1024,6 +1024,67 @@ for k in q["interface"]["keys"]:
 check("jf_ipad_reach", ok, det or "cluster key centres inside measured reach (sa/a top-row centre-side = documented boundary keys)")
 print("japanese_flick_phone keys=", len(p["interface"]["keys"]), " japanese_flick_ipad keys=", len(q["interface"]["keys"]))
 
+
+# ---- Agent Control (2026-12-22): phrase/command keyboard for AI agents.
+# Compact flick-bundled design: 3 tabs x (tab row + 2 content rows +
+# footer) on a 12x4 grid. All phrase texts are original to this
+# project; slash commands are the agents' official commands.
+ACQ = ["\u3044\u3044\u3088\u3001\u305d\u306e\u5185\u5bb9\u3067\u9032\u3081\u3066\u3002",
+       "\u627f\u8a8d\u3059\u308b\u306e\u3067\u9032\u3081\u3066\u3002",
+       "\u4eca\u56de\u306f\u3084\u3081\u3066\u304a\u304d\u307e\u3059\u3002",
+       "\u7d50\u8ad6\u306e\u307f\u3001\u77ed\u304f\u3002",
+       "\u307e\u3060\u5b9f\u884c\u3057\u306a\u3044\u3067\u3002\u5148\u306b\u76f8\u8ac7\u3057\u305f\u3044\u3002"]
+ac = json.load(open(base+"agent-control/agent-control.json"))
+acq = json.load(open(base+"agent-control/agent-control-quick.json"))
+acc = json.load(open(base+"agent-control/agent-control-command.json"))
+acp = json.load(open(base+"agent-control/agent-control-prompt-draft.json"))
+actabs = {t["identifier"]: t for t in ac}
+check("ac_combined_matches", actabs == {"agent_control_quick": acq, "agent_control_command": acc, "agent_control_prompt_draft": acp})
+check("ac_fields", all(t["language"]=="ja_JP" and t["input_style"]=="direct" and t["metadata"]["custard_version"]=="1.0" for t in ac))
+check("ac_layout_12x4", all(t["interface"]["key_layout"]=={"type":"grid_fit","row_count":12,"column_count":4} and t["interface"]["key_style"]=="tenkey_style" for t in ac))
+for ident, t in actabs.items():
+    keys = t["interface"]["keys"]
+    rects = [(k["specifier"]["x"],k["specifier"]["y"],k["specifier"]["width"],k["specifier"]["height"]) for k in keys]
+    ok, det = True, ""
+    for i,(x,y,w,h) in enumerate(rects):
+        if x<0 or y<0 or x+w>12 or y+h>4: ok=False; det="oob %s" % ((x,y,w,h),); break
+        for (x2,y2,w2,h2) in rects[i+1:]:
+            if x < x2+w2 and x2 < x+w and y < y2+h2 and y2 < y+h: ok=False; det="overlap %s vs %s" % ((x,y,w,h),(x2,y2,w2,h2)); break
+    check("ac_geometry_"+ident, ok, det or "%d keys no overlap, within 12x4" % len(rects))
+    mt = sorted(k["key"]["press_actions"][0].get("identifier") for k in keys if k["key_type"]=="custom" and k["key"]["press_actions"][0].get("type")=="move_tab")
+    check("ac_move_tabs_"+ident, mt==["agent_control_command","agent_control_prompt_draft","agent_control_quick"], "move_tabs=%s" % mt)
+    # undo alternative: delete key left flick = replace_last_characters
+    # whose table covers every text this tab can insert
+    inserted = set()
+    for k in keys:
+        if k["key_type"]!="custom": continue
+        for a in k["key"].get("press_actions",[]):
+            if a.get("type")=="input" and a.get("text")!=" ": inserted.add(a["text"])
+        for v in k["key"].get("variations",[]):
+            for a in v["key"].get("press_actions",[]):
+                if a.get("type")=="input": inserted.add(a["text"])
+    undo_tables = [v["key"]["press_actions"][0]["table"] for k in keys if k["key_type"]=="custom" for v in k["key"].get("variations",[]) if v["key"]["press_actions"] and v["key"]["press_actions"][0].get("type")=="replace_last_characters"]
+    check("ac_undo_"+ident, len(undo_tables)==1 and set(undo_tables[0].keys())==inserted and all(v=="" for v in undo_tables[0].values()), "inserted=%d table=%d" % (len(inserted), len(undo_tables[0]) if undo_tables else 0))
+qtexts = set()
+for k in acq["interface"]["keys"]:
+    if k["key_type"]!="custom": continue
+    for a in k["key"].get("press_actions",[]):
+        if a.get("type")=="input": qtexts.add(a["text"])
+    for v in k["key"].get("variations",[]):
+        for a in v["key"].get("press_actions",[]):
+            if a.get("type")=="input": qtexts.add(a["text"])
+check("ac_quick_original5", all(t in qtexts for t in ACQ), "quick texts=%d" % len(qtexts))
+ctexts = set()
+for k in acc["interface"]["keys"]:
+    if k["key_type"]!="custom": continue
+    for a in k["key"].get("press_actions",[]):
+        if a.get("type")=="input": ctexts.add(a["text"])
+    for v in k["key"].get("variations",[]):
+        for a in v["key"].get("press_actions",[]):
+            if a.get("type")=="input": ctexts.add(a["text"])
+check("ac_command_set", {"$", "/plan", "/review", "/fast", "/fork", "/compact"} <= ctexts, "commands=%s" % sorted(c for c in ctexts if c.startswith(("/", "$"))))
+check("ac_prompt_draft_marker", acp["identifier"]=="agent_control_prompt_draft" and "\u4e0b\u66f8\u304d" in acp["metadata"]["display_name"])
+
 # ---- direction labels (2026-12-19, user request 12:21): every custom key
 # with flick variations carries a main_and_directions label whose directions
 # match the variation labels, so azooKey shows the flick labels on the key face.
@@ -1032,7 +1093,7 @@ def _lab_text(lab):
     if not lab: return None
     return lab.get("text") if lab.get("type") == "text" else lab.get("main")
 ok, det = True, ""
-for _path in sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake", "japanese-flick") for p in _glob.glob(base + d + "/*.json")):
+for _path in sorted(p for d in ("flick-qwerty", "gboard-copy", "ipad", "ofuzake", "japanese-flick", "agent-control") for p in _glob.glob(base + d + "/*.json")):
     _data = json.load(open(_path))
     for _t in (_data if isinstance(_data, list) else [_data]):
         for _k in _t["interface"]["keys"]:

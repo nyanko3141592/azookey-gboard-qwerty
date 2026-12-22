@@ -1,0 +1,810 @@
+{
+ "identifier": "agent_control_quick",
+ "language": "ja_JP",
+ "input_style": "direct",
+ "metadata": {
+  "custard_version": "1.0",
+  "display_name": "Agent Control クイック"
+ },
+ "interface": {
+  "key_layout": {
+   "type": "grid_fit",
+   "row_count": 12,
+   "column_count": 4
+  },
+  "key_style": "tenkey_style",
+  "keys": [
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "クイック"
+      },
+      "color": "selected"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_quick"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 4,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "コマンド"
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_command"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "プロンプト"
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_prompt_draft"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "進める",
+       "directions": {
+        "top": "続けて",
+        "bottom": "止めて",
+        "left": "相談"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "いいよ、その内容で進めて。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "続けて"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "そのまま続けて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "bottom",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "止めて"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "いったん止めて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "相談"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "まだ実行しないで。先に相談したい。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 4,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "承認",
+       "directions": {
+        "top": "強い承認",
+        "bottom": "見送り",
+        "left": "保留"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "承認するので進めて。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "強い承認"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "承認します。以降も同じ判断で進めて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "bottom",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "見送り"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "今回はやめておきます。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "保留"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "決める前に確認させて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "短く",
+       "directions": {
+        "top": "詳しく",
+        "left": "要点",
+        "right": "次の一手"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "結論のみ、短く。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳しく"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "詳しく説明して。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "要点"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "要点だけ箇条書きで。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "right",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "次の一手"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "次の一手を提案して。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 2,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "状況",
+       "directions": {
+        "top": "進捗詳細",
+        "left": "理由",
+        "right": "残作業"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "今の状況を教えて。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "進捗詳細"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "進捗を詳しく教えて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "理由"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "なぜそう判断したか教えて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "right",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "残作業"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "残っている作業を教えて。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 6,
+     "y": 2,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "直して",
+       "directions": {
+        "top": "全体を",
+        "bottom": "戻して",
+        "left": "別案"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "その部分を作り直して。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "全体を"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "全体を作り直して。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "bottom",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "戻して"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "直前の変更を戻して。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "別案"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "別の案を出して。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 3,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "スペース",
+       "directions": {
+        "left": "←",
+        "right": "→"
+       }
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": " "
+      }
+     ],
+     "longpress_actions": {
+      "start": [
+       {
+        "type": "toggle_cursor_bar"
+       }
+      ],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "←"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "move_cursor",
+          "count": -1
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": [
+          {
+           "type": "move_cursor",
+           "count": -1
+          }
+         ]
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "right",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "→"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "move_cursor",
+          "count": 1
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": [
+          {
+           "type": "move_cursor",
+           "count": 1
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 6,
+     "y": 3,
+     "width": 2,
+     "height": 1
+    },
+    "key_type": "system",
+    "key": {
+     "type": "change_keyboard"
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 3,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "⌫",
+       "directions": {
+        "left": "戻す"
+       }
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "delete",
+       "count": 1
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": [
+       {
+        "type": "delete",
+        "count": 1
+       }
+      ]
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "戻す"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "replace_last_characters",
+          "table": {
+           "いいよ、その内容で進めて。": "",
+           "そのまま続けて。": "",
+           "いったん止めて。": "",
+           "まだ実行しないで。先に相談したい。": "",
+           "承認するので進めて。": "",
+           "承認します。以降も同じ判断で進めて。": "",
+           "今回はやめておきます。": "",
+           "決める前に確認させて。": "",
+           "結論のみ、短く。": "",
+           "詳しく説明して。": "",
+           "要点だけ箇条書きで。": "",
+           "次の一手を提案して。": "",
+           "今の状況を教えて。": "",
+           "進捗を詳しく教えて。": "",
+           "なぜそう判断したか教えて。": "",
+           "残っている作業を教えて。": "",
+           "その部分を作り直して。": "",
+           "全体を作り直して。": "",
+           "直前の変更を戻して。": "",
+           "別の案を出して。": ""
+          }
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

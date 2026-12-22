@@ -1,0 +1,594 @@
+{
+ "identifier": "agent_control_prompt_draft",
+ "language": "ja_JP",
+ "input_style": "direct",
+ "metadata": {
+  "custard_version": "1.0",
+  "display_name": "Agent Control プロンプト（下書き）"
+ },
+ "interface": {
+  "key_layout": {
+   "type": "grid_fit",
+   "row_count": 12,
+   "column_count": 4
+  },
+  "key_style": "tenkey_style",
+  "keys": [
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "クイック"
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_quick"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 4,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "コマンド"
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_command"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 0,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "text",
+       "text": "プロンプト"
+      },
+      "color": "selected"
+     },
+     "press_actions": [
+      {
+       "type": "move_tab",
+       "tab_type": "custom",
+       "identifier": "agent_control_prompt_draft"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": []
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "計画",
+       "directions": {
+        "top": "詳細版"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "実装前に計画を提示して。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳細版"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "実装に入る前に、まず計画を提示してください。目的、手順、想定リスク、やらないこと（スコープ外）を分けて書き、確認を待ってください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 4,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "レビュー",
+       "directions": {
+        "top": "詳細版"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "検収の観点でレビューして。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳細版"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "検収の観点でレビューしてください。仕様との不一致、壊れていそうな箇所、未検証の項目を、重要度順に指摘してください。問題がなければ、その旨と確認した範囲を書いてください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 1,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "切り分け",
+       "directions": {
+        "top": "詳細版"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "エラーの切り分けをして。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳細版"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "エラーの切り分けをしてください。事実と推測を分け、原因の候補を可能性順に挙げ、各候補を確認する方法と結果を1つずつ報告してください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 2,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "範囲",
+       "directions": {
+        "top": "詳細版"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "やること／やらないことを明示して。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳細版"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "作業前に、やること／やらないことを明示してください。指示にない追加作業は勝手に広げず、必要だと思ったら先に提案してください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 6,
+     "y": 2,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "報告",
+       "directions": {
+        "top": "詳細版",
+        "right": "引き継ぎ"
+       }
+      },
+      "color": "normal"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": "実物パスと検証結果で報告して。"
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "top",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "詳細版"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "完了時は報告文だけで終わらせず、成果物の実物パス、実行した検証コマンドとその結果、未実施の検証と理由を添えてください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "right",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "引き継ぎ"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "input",
+          "text": "別セッションがそのまま続きをやれる形で引き継ぎを書いてください。現在地、完了済み、残作業、次の一手、注意点を、プロジェクトフォルダ内のファイルに残してください。"
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 0,
+     "y": 3,
+     "width": 6,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "スペース",
+       "directions": {
+        "left": "←",
+        "right": "→"
+       }
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "input",
+       "text": " "
+      }
+     ],
+     "longpress_actions": {
+      "start": [
+       {
+        "type": "toggle_cursor_bar"
+       }
+      ],
+      "repeat": []
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "←"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "move_cursor",
+          "count": -1
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": [
+          {
+           "type": "move_cursor",
+           "count": -1
+          }
+         ]
+        }
+       }
+      },
+      {
+       "type": "flick_variation",
+       "direction": "right",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "→"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "move_cursor",
+          "count": 1
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": [
+          {
+           "type": "move_cursor",
+           "count": 1
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 6,
+     "y": 3,
+     "width": 2,
+     "height": 1
+    },
+    "key_type": "system",
+    "key": {
+     "type": "change_keyboard"
+    }
+   },
+   {
+    "specifier_type": "grid_fit",
+    "specifier": {
+     "x": 8,
+     "y": 3,
+     "width": 4,
+     "height": 1
+    },
+    "key_type": "custom",
+    "key": {
+     "design": {
+      "label": {
+       "type": "main_and_directions",
+       "main": "⌫",
+       "directions": {
+        "left": "戻す"
+       }
+      },
+      "color": "special"
+     },
+     "press_actions": [
+      {
+       "type": "delete",
+       "count": 1
+      }
+     ],
+     "longpress_actions": {
+      "start": [],
+      "repeat": [
+       {
+        "type": "delete",
+        "count": 1
+       }
+      ]
+     },
+     "variations": [
+      {
+       "type": "flick_variation",
+       "direction": "left",
+       "key": {
+        "design": {
+         "label": {
+          "type": "text",
+          "text": "戻す"
+         }
+        },
+        "press_actions": [
+         {
+          "type": "replace_last_characters",
+          "table": {
+           "実装前に計画を提示して。": "",
+           "実装に入る前に、まず計画を提示してください。目的、手順、想定リスク、やらないこと（スコープ外）を分けて書き、確認を待ってください。": "",
+           "検収の観点でレビューして。": "",
+           "検収の観点でレビューしてください。仕様との不一致、壊れていそうな箇所、未検証の項目を、重要度順に指摘してください。問題がなければ、その旨と確認した範囲を書いてください。": "",
+           "エラーの切り分けをして。": "",
+           "エラーの切り分けをしてください。事実と推測を分け、原因の候補を可能性順に挙げ、各候補を確認する方法と結果を1つずつ報告してください。": "",
+           "やること／やらないことを明示して。": "",
+           "作業前に、やること／やらないことを明示してください。指示にない追加作業は勝手に広げず、必要だと思ったら先に提案してください。": "",
+           "実物パスと検証結果で報告して。": "",
+           "完了時は報告文だけで終わらせず、成果物の実物パス、実行した検証コマンドとその結果、未実施の検証と理由を添えてください。": "",
+           "別セッションがそのまま続きをやれる形で引き継ぎを書いてください。現在地、完了済み、残作業、次の一手、注意点を、プロジェクトフォルダ内のファイルに残してください。": ""
+          }
+         }
+        ],
+        "longpress_actions": {
+         "start": [],
+         "repeat": []
+        }
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
