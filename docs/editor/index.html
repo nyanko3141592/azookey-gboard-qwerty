@@ -22,6 +22,15 @@
   #brand a { color:#d1d5db; text-decoration:none; }
   #brand a:hover { color:#fff; text-decoration:underline; }
   #brand .here { color:#fff; font-weight:700; }
+  #brand nav a, #brand .here, #brand .name { white-space:nowrap; }
+  /* 狭幅では圧縮して1行に収め、語の途中で折り返さない。それでも収まらない幅では名前を隠す */
+  @media (max-width:560px) {
+    #brand { font-size:12px; padding:6px 8px; gap:6px; }
+    #brand .name { letter-spacing:0; }
+    #brand nav { gap:6px; }
+    #brand img { width:20px !important; height:20px !important; }
+  }
+  @media (max-width:374px) { #brand .name { display:none; } }
 
   header.page { padding:12px 16px 4px; }
   header.page h1 { font-size:20px; margin:0; }

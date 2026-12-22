@@ -36,6 +36,15 @@
   #brand a { color:#d1d5db; text-decoration:none; }
   #brand a:hover { color:#fff; text-decoration:underline; }
   #brand .here { color:#fff; font-weight:700; }
+  #brand nav a, #brand .here, #brand .name { white-space:nowrap; }
+  /* 狭幅では圧縮して1行に収め、語の途中で折り返さない。それでも収まらない幅では名前を隠す */
+  @media (max-width:560px) {
+    #brand { font-size:12px; padding:6px 8px; gap:6px; }
+    #brand .name { letter-spacing:0; }
+    #brand nav { gap:6px; }
+    #brand img { width:20px !important; height:20px !important; }
+  }
+  @media (max-width:374px) { #brand .name { display:none; } }
   #app { position:relative; flex:1; min-height:0; }
   #stage { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:#fff; }
   #stage-hint { padding:10px 16px; color:var(--sub); font-size:14px; line-height:1.6; }
@@ -113,7 +122,7 @@
   /* 計測画面は固定レイアウト：スクロールさせず、今打っている文章を常に一番上に置く */
   #scr-measure { overflow:hidden; }
   #passage { position:relative; flex:none; height:126px; overflow:hidden; background:#fff; border-bottom:1px solid var(--line); padding:10px 16px 12px;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em; }
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:21px; line-height:1.75; letter-spacing:.02em; transition:height .35s ease; }
   #passage-inner { transition: transform .35s ease; will-change: transform; }
   #passage .sent { margin:2px 0; color:#9ca3af; }
   #passage .sent.active { color:var(--ink); }
@@ -1305,6 +1314,10 @@ function buildPassage() {
         sp.className = "ch" + (ch === " " ? " space" : "");
         sp.textContent = ch === " " ? "\u00a0" : ch;
         div.appendChild(sp); spans.push(sp);
+        /* 空白は NBSP で幅を保つが、NBSP だけだと文中に改行可能位置が一切なく、
+           狭幅で文が1行のまま右端で見切れる。空白の直後に <wbr> を置いて
+           そこでだけ折り返せるようにする */
+        if (ch === " ") div.appendChild(document.createElement("wbr"));
       }
       sentEls.push({ div, spans });
     } else if (unit.type === "drill") {
@@ -1444,6 +1457,14 @@ function renderProgress() {
        1文目の自然な位置を基準に、今の文がその位置へ来る transform を計算する */
     const base = sentEls[0] ? sentEls[0].div.offsetTop : 0;
     inner.style.transform = "translateY(" + (base - act.div.offsetTop) + "px)";
+  }
+  /* 折り返しで今の文が既定の高さ（126px）に収まらないときは、文が全部見える
+     高さまで文章欄を広げる。下の要素は flex で縮むので配置は崩れない。
+     収まる文に戻ったら既定の高さへ戻す */
+  const pwrap = $("passage");
+  if (pwrap && act) {
+    const need = act.div.offsetHeight + 26; /* padding 10+12 ＋ .sent の margin 上下 4 */
+    pwrap.style.height = need > 126 ? need + "px" : "";
   }
   setTargetKey(null);
   if (unit.type === "drill") {
@@ -2084,7 +2105,7 @@ const restart = () => { excluded.clear(); resetGifCache(); clearSave(); phase = 
 $("btn-restart1").addEventListener("click", restart);
 $("btn-restart2").addEventListener("click", restart);
 window.addEventListener("resize", () => {
-  if (screens.measure.classList.contains("active")) { recordGuideSize(); drawLivePlot(); if (phase === "region") updateRegionSizeLabel(); }
+  if (screens.measure.classList.contains("active")) { recordGuideSize(); drawLivePlot(); if (phase === "region") updateRegionSizeLabel(); if (units.length) renderProgress(); }
   if (screens.analysis.classList.contains("active")) drawAnalysis();
 });
 
